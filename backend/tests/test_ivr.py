@@ -98,3 +98,19 @@ def test_twilio_error_message_surfaces(monkeypatch):
     _patch_httpx(monkeypatch, lambda req: httpx.Response(400, json={"code": 21219, "message": "The number is unverified."}))
     with pytest.raises(RuntimeError, match="21219.*unverified"):
         asyncio.run(ivr_service._twilio_dial(_call()))
+
+
+def test_trial_account_retry_without_callbacks(monkeypatch):
+    _twilio_settings(monkeypatch)
+    monkeypatch.setattr(settings, "public_base_url", "https://fw.example.com")
+    bodies = []
+
+    def handler(req):
+        body = dict(httpx.QueryParams(req.content.decode()))
+        bodies.append(body)
+        if "StatusCallback" in body:
+            return httpx.Response(400, json={"code": 0, "message": "Invalid or disallowed parameters provided - trial accounts have limited parameter access"})
+        return httpx.Response(201, json={"sid": "CA9"})
+    _patch_httpx(monkeypatch, handler)
+    assert asyncio.run(ivr_service._twilio_dial(_call())) == "CA9"
+    assert len(bodies) == 2 and "StatusCallback" not in bodies[1] and "Gather" in bodies[1]["Twiml"]

@@ -184,7 +184,10 @@
       if (!FW.api.linked()) return ivr.incoming(session, target);
       let res;
       try {
-        res = await FW.api.post("/ivr/call", { phone: target.phone, language: target.language || "ta" }, { timeout: 20000 });
+        const running = session && session.status === "running";
+        if (running) await FW.sync.now();   // the server must know this run so key 1 can switch it off
+        res = await FW.api.post("/ivr/call", { phone: target.phone, language: target.language || "ta",
+          session_client_id: running ? session.id : null }, { timeout: 25000 });
       } catch (e) {
         FW.ui.toast(e.offline ? FW.t("server_unreachable") : FW.t("ivr_failed", { err: e.message }), "error");
         return null;
@@ -196,6 +199,8 @@
         s.ivrCalls = s.ivrCalls.slice(0, 40);
       }, { local: true });
       FW.ui.toast(FW.t("ivr_real_placed", { name: target.name }), "ok");
+      // Pick up the keypress result (1 = motor off, 2 = +10 min) soon after the call
+      [30, 60, 90, 150].forEach((sec) => setTimeout(() => FW.sync.now(), sec * 1000));
       return res;
     },
 

@@ -94,7 +94,12 @@ def _resolve_target(db: Session, user: User, body: IvrScheduleIn) -> tuple[str, 
     return phone, lang, fm_id
 
 
-def _owned_session_id(db: Session, user: User, session_id: int | None) -> int | None:
+def _owned_session_id(db: Session, user: User, session_id: int | None, client_id: str | None = None) -> int | None:
+    if session_id is None and client_id:
+        row = db.query(IrrigationSession).filter_by(user_id=user.id, client_id=client_id).first()
+        if row is None:
+            raise HTTPException(status.HTTP_409_CONFLICT, "This irrigation is not on the server yet - check internet and try again")
+        return row.id
     if session_id is None:
         return None
     s = db.get(IrrigationSession, session_id)
@@ -117,8 +122,8 @@ def ivr_schedule(body: IvrScheduleIn, db: Session = Depends(get_db), user: User 
 async def ivr_call_now(body: IvrScheduleIn, db: Session = Depends(get_db),
                        user: User = Depends(current_user)) -> dict:
     phone, lang, fm_id = _resolve_target(db, user, body)
-    call = ivr_service.create_call(db, user=user, phone=phone, language=lang,
-                                   session_id=_owned_session_id(db, user, body.session_id), family_member_id=fm_id)
+    call = ivr_service.create_call(db, user=user, phone=phone, language=lang, family_member_id=fm_id,
+                                   session_id=_owned_session_id(db, user, body.session_id, body.session_client_id))
     await ivr_service.place_call(db, call)
     if call.call_status == "failed":
         raise HTTPException(status.HTTP_502_BAD_GATEWAY, call.error or "Call failed")

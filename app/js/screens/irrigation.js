@@ -36,6 +36,7 @@
           ? '<p class="timer-msg alert">' + FW.icon("alert") + esc(FW.t("switch_off_now")) + "</p>"
           : '<p class="timer-msg">' + esc(FW.t("ends_at", { t: FW.fmt.time(run.planned_end) })) + " · " + esc(FW.t("water_so_far")) + ' <b id="soFar">0 L</b></p>') +
         '<div class="row gap wrap center">' +
+        '<button class="btn btn-soft" id="tCall">' + FW.icon("phone-call") + esc(FW.t("call_me")) + "</button>" +
         '<button class="btn btn-soft" id="tExtend">' + FW.icon("plus") + esc(FW.t("add_10_min")) + "</button>" +
         '<button class="btn btn-danger btn-lg" id="tOff">' + FW.icon("power") + esc(FW.t("motor_off_done")) + "</button></div>" +
         '<button class="link muted" id="tCancel">' + esc(FW.t("cancel_run")) + "</button></div>";
@@ -117,6 +118,15 @@
       FW.irrigation.start(field, state.minutes, litres);
       FW.mascot.cheer(FW.t("mascot_started"));
       renderBody(root);
+    });
+    on("#tCall", async () => {
+      const run = FW.store.runningSession(field.id);
+      if (!run) return;
+      const p = FW.store.get().profile;
+      const btn = root.querySelector("#tCall");
+      btn.disabled = true; btn.classList.add("loading");
+      try { await FW.ivr.call({ name: p.name, phone: p.phone, language: p.language, self: true }, run); }
+      finally { if (btn.isConnected) { btn.disabled = false; btn.classList.remove("loading"); } }
     });
     on("#tExtend", () => { const run = FW.store.runningSession(field.id); if (run) { FW.irrigation.extend(run, 10); renderBody(root); } });
     on("#tOff", () => { const run = FW.store.runningSession(field.id); if (run) { FW.irrigation.complete(run, "app"); renderBody(root); } });

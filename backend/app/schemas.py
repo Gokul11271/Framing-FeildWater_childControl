@@ -115,6 +115,7 @@ class IvrScheduleIn(BaseModel):
     phone: str | None = F(default=None, pattern=PHONE)
     family_member_id: int | None = None
     session_id: int | None = None
+    session_client_id: str | None = None   # the phone's id for a running irrigation
     scheduled_at: str | None = None
     language: Lang | None = None
 

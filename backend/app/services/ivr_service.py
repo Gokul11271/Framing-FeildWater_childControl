@@ -133,6 +133,11 @@ async def _twilio_dial(call: IvrCall) -> str:
         data["StatusCallbackEvent"] = "completed"
     async with httpx.AsyncClient(timeout=15.0) as client:
         resp = await client.post(url, auth=(settings.twilio_account_sid, settings.twilio_auth_token), data=data)
+        if resp.status_code >= 400 and "StatusCallback" in data:
+            # Trial accounts reject optional parameters ("limited parameter access"): retry with the basics.
+            log.warning("Twilio rejected the call with callbacks (%s); retrying without them", resp.status_code)
+            data = {k: v for k, v in data.items() if not k.startswith("StatusCallback")}
+            resp = await client.post(url, auth=(settings.twilio_account_sid, settings.twilio_auth_token), data=data)
     if resp.status_code >= 400:
         try:
             err = resp.json()
