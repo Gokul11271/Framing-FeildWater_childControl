@@ -50,6 +50,11 @@ class Settings:
     scheduler_enabled: bool = _bool("SCHEDULER_ENABLED", True)
     scheduler_interval_sec: int = int(os.getenv("SCHEDULER_INTERVAL_SEC", "20"))
     ivr_extend_minutes: int = int(os.getenv("IVR_EXTEND_MINUTES", "10"))
+    # SMS uses the same provider/account as IVR unless set ("mock" or "twilio").
+    sms_provider: str = os.getenv("SMS_PROVIDER", os.getenv("IVR_PROVIDER", "mock")).lower()
+    # Free hosts (Render) sleep when idle; while irrigation runs the server pings itself so
+    # the timer-end call/SMS still goes out. Uses RENDER_EXTERNAL_URL / PUBLIC_BASE_URL.
+    keep_awake: bool = _bool("KEEP_AWAKE", True)
 
 
 settings = Settings()

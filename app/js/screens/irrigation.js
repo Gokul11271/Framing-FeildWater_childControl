@@ -56,8 +56,15 @@
   }
 
   function reminderText() {
-    const ivr = FW.irrigation.ivrTargets();
-    return ivr.length ? FW.t("reminder_with_ivr", { names: ivr.map((x) => x.name).join(", ") }) : FW.t("reminder_app_only");
+    const names = (list) => list.map((x) => (x.self ? FW.t("you") : x.name)).join(", ");
+    const ivr = FW.irrigation.ivrTargets(), sms = FW.irrigation.smsTargets();
+    const parts = [FW.t("reminder_app_only")];
+    if (sms.length) parts.push(FW.t("reminder_sms", { names: names(sms) }));
+    if (ivr.length) parts.push(FW.t("reminder_call", { names: names(ivr) }));
+    if ((sms.length || ivr.length) && !FW.api.linked()) parts.push(FW.t("reminder_needs_server"));
+    const fam = FW.store.get().family.filter((m) => m.channel !== "app").length;
+    if (fam) parts.push(FW.t("reminder_on_off"));
+    return parts.join(" ");
   }
 
   function timeline(field) {

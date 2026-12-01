@@ -65,6 +65,15 @@
     return slots.find((d) => d - now > -30 * 60000) || slots[slots.length - 1];
   }
 
+  /** Everyone who gets an SMS when the timer ends (farmer if chosen + family on SMS). */
+  function smsTargets() {
+    const s = S();
+    const out = [];
+    if (s.profile.reminder_channel === "sms") out.push({ name: s.profile.name, phone: s.profile.phone, language: s.profile.language, self: true });
+    s.family.filter((m) => m.channel === "sms").forEach((m) => out.push(m));
+    return out;
+  }
+
   function ivrTargets() {
     const s = S();
     const out = [];
@@ -84,6 +93,7 @@
     FW.store.update((s) => { s.sessions.unshift(session); s.sessions = s.sessions.slice(0, 200); });
     FW.reminders.schedule(session, FW.t("notif_motor_off_title"), FW.t("notif_motor_off_body", { field: field.name }));
     FW.store.log("started", FW.t("act_started", { field: field.name, min: FW.fmt.duration(minutes) }));
+    FW.sync.now();   // server must know about the run to call/SMS at the end, even if this phone goes offline
     FW.notify.askPermission();
     return session;
   }
@@ -114,6 +124,7 @@
     FW.store.log("completed", FW.t("act_completed", { field: field.name, via: (via || "app").toUpperCase() }));
     FW.mascot.cheer(FW.t("mascot_done"));
     FW.events.emit("session-changed");
+    FW.sync.now();
   }
 
   function cancel(session) {
@@ -134,6 +145,8 @@
     FW.store.log("reminder", FW.t("act_reminder", { field: field.name }));
     FW.mascot.alert(FW.t("notif_motor_off_title"));
     FW.events.emit("timer-ended", session);
+    const sms = smsTargets();
+    if (sms.length && FW.api.linked()) FW.store.log("reminder", FW.t("sms_reminder_sent", { names: sms.map((x) => x.name).join(", ") }));
     const targets = ivrTargets();
     if (!targets.length) return;
     if (FW.api.realIvr()) {
@@ -249,6 +262,6 @@
     },
   };
 
-  FW.irrigation = { recommend, nextSlot, start, extend, complete, cancel, fieldLocation, currentStage, ivrTargets };
+  FW.irrigation = { recommend, nextSlot, start, extend, complete, cancel, fieldLocation, currentStage, ivrTargets, smsTargets };
   FW.ivr = ivr;
 })();

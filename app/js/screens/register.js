@@ -6,6 +6,7 @@
   const langOptions = () => ["ta", "en", "kn", "ml"].map((l) => ({ value: l, label: FW.t("lang_" + l) }));
   const channelOptions = () => [
     { value: "app", label: FW.t("channel_app"), icon: FW.icon("bell") },
+    { value: "sms", label: FW.t("channel_sms"), icon: FW.icon("message") },
     { value: "ivr", label: FW.t("channel_ivr"), icon: FW.icon("phone-call") },
   ];
 

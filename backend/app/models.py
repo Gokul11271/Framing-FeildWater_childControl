@@ -18,7 +18,7 @@ class User(Base):
     district: Mapped[str | None] = mapped_column(String(80))
     village: Mapped[str | None] = mapped_column(String(120))
     language: Mapped[str] = mapped_column(String(5), default="ta")
-    reminder_channel: Mapped[str] = mapped_column(String(10), default="app")  # app | ivr
+    reminder_channel: Mapped[str] = mapped_column(String(10), default="app")  # app | sms | ivr
     lat: Mapped[float | None] = mapped_column(Float)
     lng: Mapped[float | None] = mapped_column(Float)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
@@ -132,7 +132,7 @@ class FamilyMember(Base):
     name: Mapped[str] = mapped_column(String(120))
     relation: Mapped[str | None] = mapped_column(String(40))
     phone: Mapped[str] = mapped_column(String(20))
-    channel: Mapped[str] = mapped_column(String(10), default="app")  # app | ivr
+    channel: Mapped[str] = mapped_column(String(10), default="app")  # app | sms | ivr
     language: Mapped[str] = mapped_column(String(5), default="ta")
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
 
@@ -147,6 +147,24 @@ class Notification(Base):
     message: Mapped[str] = mapped_column(Text)
     status: Mapped[str] = mapped_column(String(12), default="queued")  # queued | sent | read
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+
+
+class SmsMessage(Base):
+    """Outgoing SMS, queued in the DB and sent by the scheduler (restart-safe)."""
+    __tablename__ = "sms_messages"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    family_member_id: Mapped[int | None] = mapped_column(ForeignKey("family_members.id", ondelete="SET NULL"))
+    session_id: Mapped[int | None] = mapped_column(ForeignKey("irrigation_sessions.id", ondelete="SET NULL"))
+    phone: Mapped[str] = mapped_column(String(20))
+    kind: Mapped[str] = mapped_column(String(30))          # motor_off_reminder | irrigation_completed | irrigation_started | test
+    body: Mapped[str] = mapped_column(Text)
+    status: Mapped[str] = mapped_column(String(12), default="queued")  # queued | sent | failed
+    provider: Mapped[str] = mapped_column(String(12))
+    provider_ref: Mapped[str | None] = mapped_column(String(64))
+    error: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+    sent_at: Mapped[datetime | None] = mapped_column(DateTime)
 
 
 class IvrCall(Base):

@@ -134,6 +134,23 @@ create table if not exists notifications (
   created_at       timestamp not null default now()
 );
 
+create table if not exists sms_messages (
+  id               serial primary key,
+  user_id          integer not null references users(id) on delete cascade,
+  family_member_id integer references family_members(id) on delete set null,
+  session_id       integer references irrigation_sessions(id) on delete set null,
+  phone            varchar(20) not null,
+  kind             varchar(30) not null,
+  body             text not null,
+  status           varchar(12) not null default 'queued',
+  provider         varchar(12) not null,
+  provider_ref     varchar(64),
+  error            text,
+  created_at       timestamp not null default now(),
+  sent_at          timestamp
+);
+create index if not exists sms_queue_idx on sms_messages (status);
+
 create table if not exists ivr_calls (
   id               varchar(36) primary key,
   user_id          integer not null references users(id) on delete cascade,

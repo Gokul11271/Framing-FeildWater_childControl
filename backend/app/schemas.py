@@ -9,7 +9,7 @@ from .database import iso
 from .models import Field, FamilyMember, IrrigationSession, IvrCall, Notification, User
 
 Lang = Literal["ta", "en", "kn", "ml"]
-Channel = Literal["app", "ivr"]
+Channel = Literal["app", "sms", "ivr"]
 PHONE = r"^\+?[0-9]{10,13}$"
 
 

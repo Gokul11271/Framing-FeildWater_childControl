@@ -19,7 +19,7 @@ from . import models  # noqa: F401  (registers tables)
 from .config import settings
 from .database import Base, engine
 from .routers import auth, family, fields, reference, sync, water
-from .services import ivr_service, scheduler
+from .services import ivr_service, scheduler, sms_service
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(levelname)s %(message)s")
 
@@ -60,7 +60,7 @@ for r in (auth.router, fields.router, reference.router, water.router, family.rou
 
 @app.get("/api/health", tags=["System"])
 def health() -> dict:
-    return {"status": "ok", "ivr_provider": settings.ivr_provider, "ivr": ivr_service.status(),
+    return {"status": "ok", "ivr_provider": settings.ivr_provider, "ivr": ivr_service.status(), "sms": sms_service.status(),
             "database": engine.dialect.name}
 
 

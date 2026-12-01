@@ -130,7 +130,7 @@
           '<div class="card"><div class="card-head"><h3>' + FW.icon("language") + esc(FW.t("app_language")) + "</h3></div>" +
           FW.ui.chips("plang", ["ta", "en", "kn", "ml"].map((l) => ({ value: l, label: FW.t("lang_" + l) })), s.lang) + "</div>" +
           '<div class="card"><div class="card-head"><h3>' + FW.icon("bell") + esc(FW.t("reminder_method")) + "</h3></div>" +
-          FW.ui.chips("pch", [{ value: "app", label: FW.t("channel_app"), icon: FW.icon("bell") }, { value: "ivr", label: FW.t("channel_ivr"), icon: FW.icon("phone-call") }], p.reminder_channel, { cls: "chips-lg" }) +
+          FW.ui.chips("pch", [{ value: "app", label: FW.t("channel_app"), icon: FW.icon("bell") }, { value: "sms", label: FW.t("channel_sms"), icon: FW.icon("message") }, { value: "ivr", label: FW.t("channel_ivr"), icon: FW.icon("phone-call") }], p.reminder_channel, { cls: "chips-lg" }) +
           '<label class="switch row-switch"><input type="checkbox" id="pSound"' + (s.settings.sound ? " checked" : "") + "><span></span>" + esc(FW.t("sound_voice")) + "</label></div>" +
           "</div><div class=\"col\">" +
           '<div class="card"><div class="card-head"><h3>' + FW.icon("server") + esc(FW.t("cloud_server")) + "</h3>" +

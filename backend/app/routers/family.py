@@ -6,11 +6,12 @@ from fastapi.responses import Response
 from sqlalchemy.orm import Session
 
 from ..database import get_db, parse_iso
-from ..models import FamilyMember, Field, IrrigationSession, IvrCall, Notification, User
+from ..database import iso
+from ..models import FamilyMember, Field, IrrigationSession, IvrCall, Notification, SmsMessage, User
 from ..schemas import (FamilyIn, IvrScheduleIn, IvrWebhookIn, call_out, family_out, field_out,
                        notification_out, session_out)
 from ..security import current_user
-from ..services import ivr_service
+from ..services import ivr_service, sms_service
 
 router = APIRouter(tags=["Family & IVR"])
 
@@ -145,7 +146,29 @@ async def ivr_status_callback(request: Request, db: Session = Depends(get_db)) -
 
 @router.get("/ivr/status")
 def ivr_status() -> dict:
-    return ivr_service.status()
+    return {**ivr_service.status(), "sms": sms_service.status()}
+
+
+# --------------------------------------------------------------------- SMS
+def _sms_out(m: SmsMessage) -> dict:
+    return {"id": m.id, "phone": m.phone, "kind": m.kind, "body": m.body, "status": m.status, "error": m.error,
+            "provider": m.provider, "created_at": iso(m.created_at), "sent_at": iso(m.sent_at)}
+
+
+@router.post("/sms/test", status_code=status.HTTP_201_CREATED)
+async def sms_test(body: IvrScheduleIn, db: Session = Depends(get_db), user: User = Depends(current_user)) -> dict:
+    phone, lang, fm_id = _resolve_target(db, user, body)
+    msg = sms_service.queue(db, user=user, phone=phone, language=lang, kind="test", family_member_id=fm_id)
+    await sms_service.send(db, msg)
+    if msg.status == "failed":
+        raise HTTPException(status.HTTP_502_BAD_GATEWAY, msg.error or "SMS failed")
+    return _sms_out(msg)
+
+
+@router.get("/sms/history")
+def sms_history(db: Session = Depends(get_db), user: User = Depends(current_user)) -> list[dict]:
+    rows = db.query(SmsMessage).filter_by(user_id=user.id).order_by(SmsMessage.id.desc()).limit(50)
+    return [_sms_out(m) for m in rows]
 
 
 @router.get("/ivr/history")

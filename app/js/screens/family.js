@@ -33,9 +33,10 @@
     return '<ul class="members">' + s.family.map((m) =>
       '<li><span class="avatar" style="background:' + color(m.name) + '">' + esc(initials(m.name)) + "</span>" +
       '<div class="m-info"><b>' + esc(m.name) + "</b><small>" + esc(FW.t("rel_" + (m.relation || "other"))) + " · +91 " + esc(m.phone) + "</small>" +
-      '<span class="tag ' + (m.channel === "ivr" ? "amber" : "ok") + '">' + FW.icon(m.channel === "ivr" ? "phone-call" : "bell") +
-      esc(m.channel === "ivr" ? FW.t("ivr_in_lang", { lang: FW.t("lang_" + m.language) }) : FW.t("channel_app")) + "</span></div>" +
+      '<span class="tag ' + ({ ivr: "amber", sms: "info" }[m.channel] || "ok") + '">' + FW.icon({ ivr: "phone-call", sms: "message" }[m.channel] || "bell") +
+      esc(m.channel === "ivr" ? FW.t("ivr_in_lang", { lang: FW.t("lang_" + m.language) }) : m.channel === "sms" ? FW.t("sms_in_lang", { lang: FW.t("lang_" + m.language) }) : FW.t("channel_app")) + "</span></div>" +
       '<div class="m-actions">' + (m.channel === "ivr" ? '<button class="icon-btn" data-call="' + esc(m.id) + '" aria-label="' + esc(FW.t("test_call")) + '">' + FW.icon("phone") + "</button>" : "") +
+      (m.channel === "sms" ? '<button class="icon-btn" data-sms="' + esc(m.id) + '" aria-label="' + esc(FW.t("test_sms")) + '">' + FW.icon("message") + "</button>" : "") +
       '<button class="icon-btn" data-remove="' + esc(m.id) + '" aria-label="' + esc(FW.t("remove")) + '">' + FW.icon("trash") + "</button></div></li>").join("") + "</ul>";
   }
 
@@ -100,7 +101,7 @@
       '<div class="grid-2">' + FW.ui.field(FW.t("relation"), '<select id="mRel" class="input">' + RELATIONS.map((r) => '<option value="' + r + '">' + esc(FW.t("rel_" + r)) + "</option>").join("") + "</select>") +
       FW.ui.field(FW.t("mobile"), '<div class="input-group"><span class="prefix">+91</span><input id="mPhone" class="input" inputmode="numeric" maxlength="10"></div>') + "</div>" +
       '<span class="field-label">' + esc(FW.t("member_alerts_via")) + "</span>" +
-      FW.ui.chips("mch", [{ value: "app", label: FW.t("channel_app"), icon: FW.icon("bell") }, { value: "ivr", label: FW.t("channel_ivr"), icon: FW.icon("phone-call") }], "app") +
+      FW.ui.chips("mch", [{ value: "app", label: FW.t("channel_app"), icon: FW.icon("bell") }, { value: "sms", label: FW.t("channel_sms"), icon: FW.icon("message") }, { value: "ivr", label: FW.t("channel_ivr"), icon: FW.icon("phone-call") }], "app") +
       '<p class="field-hint">' + esc(FW.t("ivr_for_basic_phone")) + "</p>" +
       '<span class="field-label">' + esc(FW.t("call_language")) + "</span>" +
       FW.ui.chips("mlang", ["ta", "en", "kn", "ml"].map((l) => ({ value: l, label: FW.t("lang_" + l) })), v.language) +
@@ -133,6 +134,16 @@
         FW.store.update((s) => { s.family = s.family.filter((x) => x.id !== m.id); });
         paint(root);
       }
+    }));
+    box.querySelectorAll("[data-sms]").forEach((b) => b.addEventListener("click", async () => {
+      const m = FW.store.get().family.find((x) => x.id === b.dataset.sms);
+      if (!FW.api.linked()) return FW.ui.toast(FW.t("sms_needs_server"), "error");
+      b.disabled = true;
+      try {
+        const r = await FW.api.post("/sms/test", { phone: m.phone, language: m.language }, { timeout: 20000 });
+        FW.ui.toast(r.provider === "mock" ? FW.t("sms_mock_sent") : FW.t("sms_sent", { name: m.name }), "ok");
+      } catch (e) { FW.ui.toast(FW.t("sms_failed", { err: e.message }), "error"); }
+      finally { b.disabled = false; }
     }));
     box.querySelectorAll("[data-call]").forEach((b) => b.addEventListener("click", () => {
       const m = FW.store.get().family.find((x) => x.id === b.dataset.call);

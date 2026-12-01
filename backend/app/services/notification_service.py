@@ -36,13 +36,17 @@ def _field_name(db: Session, session: IrrigationSession) -> str:
 
 
 def irrigation_started(db: Session, user: User, session: IrrigationSession) -> None:
+    from . import sms_service  # local import: avoids a cycle via ivr_service
     notify(db, user, "irrigation_started", f"Irrigation started: {_field_name(db, session)}",
            f"{user.name} started irrigation for about {session.planned_minutes} minutes.")
+    sms_service.on_started(db, user, session)
 
 
 def irrigation_completed(db: Session, user: User, session: IrrigationSession, via: str = "app") -> None:
+    from . import sms_service
     notify(db, user, "irrigation_completed", f"Irrigation completed: {_field_name(db, session)}",
            f"Motor switched off (confirmed via {via.upper()}).")
+    sms_service.on_completed(db, user, session)
 
 
 def motor_off_reminder(db: Session, user: User, session: IrrigationSession) -> None:
