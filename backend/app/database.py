@@ -15,8 +15,10 @@ if "://" not in _url:  # a plain file path such as "farmwater.db" -> SQLite in b
     from pathlib import Path
     p = Path(_url)
     _url = "sqlite:///" + (p if p.is_absolute() else BACKEND_DIR / p).as_posix()
-if _url.startswith("postgres://"):  # Supabase/Render style URL
-    _url = "postgresql://" + _url[len("postgres://"):]
+# Use the psycopg2 driver explicitly (newer SQLAlchemy defaults to psycopg 3, which isn't installed)
+for _prefix in ("postgres://", "postgresql://"):
+    if _url.startswith(_prefix):
+        _url = "postgresql+psycopg2://" + _url[len(_prefix):]
 
 _connect_args = {"check_same_thread": False} if _url.startswith("sqlite") else {}
 engine = create_engine(_url, connect_args=_connect_args, pool_pre_ping=True)
