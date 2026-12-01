@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">FarmWater 360</string>
+    <string name="welcome_title">Plan water, grow better crops.</string>
+    <string name="step1_title">Register &amp; Setup</string>
+    <string name="step2_title">Map &amp; Field Profile</string>
+    <string name="step3_title">Crop &amp; Plan</string>
+    <string name="step4_title">Smart Water Recommendation</string>
+    <string name="step5_title">Weather-Aware Irrigation</string>
+    <string name="step6_title">Irrigation &amp; Motor Management</string>
+    <string name="step7_title">Family Monitoring &amp; IVR Alerts</string>
+    <string name="step8_title">Continuous Monitoring</string>
+    <string name="motor_started">Motor Started</string>
+    <string name="motor_off">Motor Off</string>
+    <string name="trigger_ivr_call">Trigger Tamil IVR Call</string>
+</resources>

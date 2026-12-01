@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ஃபார்ம்வாட்டர் 360</string>
+    <string name="welcome_title">நீரைத் திட்டமிடுங்கள், சிறந்த பயிர் வளருங்கள்.</string>
+    <string name="step1_title">பதிவு மற்றும் அமைப்பு</string>
+    <string name="step2_title">வரைபடம் மற்றும் வயல் விவரம்</string>
+    <string name="step3_title">பயிர் மற்றும் திட்டம்</string>
+    <string name="step4_title">துல்லிய நீர் பாசன பரிந்துரை</string>
+    <string name="step5_title">வானிலை சார்ந்த பாசனம்</string>
+    <string name="step6_title">மின்மோட்டார் மேலாண்மை</string>
+    <string name="step7_title">குடும்ப கண்காணிப்பு மற்றும் IVR அழைப்பு</string>
+    <string name="step8_title">தொடர் கண்காணிப்பு</string>
+    <string name="motor_started">மோட்டார் இயக்கப்பட்டது</string>
+    <string name="motor_off">மோட்டார் அணைக்கப்பட்டது</string>
+    <string name="trigger_ivr_call">தமிழ் IVR அழைப்பை தொடங்கு</string>
+</resources>

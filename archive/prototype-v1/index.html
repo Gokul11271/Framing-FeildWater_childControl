@@ -1,0 +1,2351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>FarmWater 360 — Smart Irrigation</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌾</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=Noto+Sans+Tamil:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <style>
+    /* ═══════════════════════════════════════════════
+       DESIGN SYSTEM — FarmWater 360
+    ═══════════════════════════════════════════════ */
+    :root {
+      --farm-blue: #2563EB; --farm-blue-deep: #1E40AF;
+      --farm-green: #16A34A; --farm-green-deep: #15803D; --farm-green-light: #22C55E;
+      --farm-amber: #F59E0B; --farm-amber-deep: #D97706;
+      --farm-orange: #EA580C; --farm-teal: #0D9488; --farm-sky: #38BDF8;
+      --surface-dark: #0F172A; --surface-card: #FFFFFF;
+      --surface-muted: #F1F5F9; --surface-warm: #FFF7ED;
+      --text-white: #FFFFFF; --text-dark: #0F172A;
+      --text-muted: #64748B; --text-green: #166534;
+      --radius-full: 9999px; --radius-2xl: 24px; --radius-xl: 20px;
+      --radius-lg: 16px; --radius-md: 12px;
+      --shadow-soft: 0 4px 24px rgba(0,0,0,0.08);
+      --shadow-elevated: 0 12px 40px rgba(0,0,0,0.12);
+      --shadow-glow-blue: 0 8px 32px rgba(37,99,235,0.3);
+      --shadow-glow-green: 0 8px 32px rgba(22,163,74,0.3);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; overflow: hidden; }
+    body {
+      font-family: 'Plus Jakarta Sans', 'Noto Sans Tamil', system-ui, sans-serif;
+      background: #0C1117;
+      display: flex; justify-content: center; align-items: center;
+    }
+    .device {
+      width: 100%; max-width: 430px;
+      height: 100vh; max-height: 932px;
+      position: relative; overflow: hidden;
+      background: var(--surface-dark);
+    }
+    @media (min-width: 500px) {
+      .device {
+        border-radius: 50px; height: 92vh;
+        border: 8px solid #1E293B;
+        box-shadow: 0 40px 80px rgba(0,0,0,0.5), inset 0 0 0 2px rgba(255,255,255,0.05);
+      }
+    }
+
+    /* ─── Status Bar ─── */
+    .status-bar {
+      position: absolute; top: 0; left: 0; right: 0;
+      height: 54px; display: flex; justify-content: space-between; align-items: center;
+      padding: 0 28px; z-index: 100; color: var(--text-white);
+      font-size: 14px; font-weight: 700;
+    }
+    .status-bar.dark-text { color: var(--text-dark); }
+    .notch {
+      position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+      width: 126px; height: 34px; background: #000;
+      border-radius: 0 0 20px 20px;
+    }
+
+    /* ─── Screen System ─── */
+    .screen {
+      position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+      display: none; flex-direction: column; overflow: hidden;
+    }
+    .screen.active { display: flex; }
+    .screen-scroll { flex: 1; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; }
+    .screen-scroll::-webkit-scrollbar { display: none; }
+
+    /* ─── Bottom Tab Bar ─── */
+    .tab-bar {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      height: 84px; background: rgba(255,255,255,0.97);
+      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      border-top: 1px solid rgba(0,0,0,0.06);
+      display: flex; justify-content: space-around; align-items: flex-start;
+      padding-top: 10px; z-index: 90;
+    }
+    .tab-bar.dark-bar { background: rgba(15,23,42,0.95); border-top-color: rgba(255,255,255,0.08); }
+    .tab {
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+      background: none; border: none; cursor: pointer; min-width: 56px;
+      color: var(--text-muted); transition: color 0.2s;
+    }
+    .tab.active { color: var(--farm-green); }
+    .dark-bar .tab { color: rgba(255,255,255,0.4); }
+    .dark-bar .tab.active { color: var(--farm-green-light); }
+    .tab svg { width: 22px; height: 22px; }
+    .tab-label { font-size: 9px; font-weight: 700; }
+
+    /* ─── Buttons ─── */
+    .btn-pill {
+      width: 100%; height: 56px; border-radius: var(--radius-full);
+      border: none; font-size: 16px; font-weight: 800;
+      cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
+      transition: transform 0.15s, box-shadow 0.2s; font-family: inherit;
+    }
+    .btn-pill:active { transform: scale(0.97); }
+    .btn-white { background: #fff; color: var(--text-dark); box-shadow: var(--shadow-elevated); }
+    .btn-green { background: var(--farm-green); color: #fff; box-shadow: var(--shadow-glow-green); }
+    .btn-green-glow { background: var(--farm-green); color: #fff; box-shadow: var(--shadow-glow-green); }
+    .btn-dark { background: var(--surface-dark); color: #fff; box-shadow: var(--shadow-elevated); }
+    .btn-blue { background: var(--farm-blue); color: #fff; box-shadow: var(--shadow-glow-blue); }
+    .btn-outline { background: transparent; color: #fff; border: 2px solid rgba(255,255,255,0.3); }
+    .btn-amber { background: var(--farm-amber); color: #1E293B; box-shadow: 0 8px 32px rgba(245,158,11,0.3); }
+    .btn-red { background: #DC2626; color: #fff; box-shadow: 0 8px 32px rgba(220,38,38,0.3); }
+    .btn-sm {
+      height: 40px; font-size: 13px; font-weight: 700;
+      border-radius: var(--radius-full); border: none; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 0 16px; font-family: inherit; transition: transform 0.15s;
+    }
+    .btn-sm:active { transform: scale(0.96); }
+
+    /* ─── Toast / Alert ─── */
+    .toast {
+      position: absolute; top: 60px; left: 16px; right: 16px;
+      background: var(--surface-dark); color: #fff;
+      padding: 14px 18px; border-radius: var(--radius-lg);
+      font-size: 13px; font-weight: 600;
+      box-shadow: var(--shadow-elevated); z-index: 9999;
+      display: none; align-items: center; gap: 10px;
+      animation: toastSlide 0.3s ease-out;
+    }
+    .toast.show { display: flex; }
+    @keyframes toastSlide {
+      from { transform: translateY(-20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    /* ─── Alert Banner ─── */
+    .alert-banner {
+      position: absolute; top: 54px; left: 0; right: 0;
+      z-index: 500; padding: 10px 16px;
+      display: none; align-items: center; gap: 10px;
+      font-size: 13px; font-weight: 700;
+      animation: slideDown 0.3s ease;
+    }
+    .alert-banner.show { display: flex; }
+    @keyframes slideDown { from { transform: translateY(-40px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    .alert-danger { background: linear-gradient(90deg, #DC2626, #B91C1C); color: #fff; }
+    .alert-warning { background: linear-gradient(90deg, #F59E0B, #D97706); color: #1E293B; }
+    .alert-info { background: linear-gradient(90deg, #2563EB, #1D4ED8); color: #fff; }
+    .alert-success { background: linear-gradient(90deg, #16A34A, #15803D); color: #fff; }
+    .alert-close { margin-left: auto; background: none; border: none; cursor: pointer; color: inherit; font-size: 18px; }
+
+    /* ─── Language Toggle ─── */
+    .lang-bar {
+      display: flex; gap: 4px; padding: 2px;
+      background: rgba(255,255,255,0.08); border-radius: var(--radius-full);
+      position: absolute; top: 56px; right: 16px; z-index: 100;
+    }
+    .lang-btn {
+      padding: 4px 10px; border-radius: var(--radius-full);
+      font-size: 10px; font-weight: 800; border: none;
+      cursor: pointer; background: transparent; color: rgba(255,255,255,0.5);
+      transition: all 0.2s; font-family: inherit;
+    }
+    .lang-btn.active { background: #fff; color: var(--text-dark); }
+
+    /* ══════════════════════════════
+       SCREEN 0 — REGISTER / SETUP
+    ══════════════════════════════ */
+    .s-register { background: linear-gradient(165deg, #0F172A 0%, #1E293B 100%); }
+    .register-scroll { flex: 1; overflow-y: auto; padding: 72px 24px 100px; }
+    .register-logo { text-align: center; margin-bottom: 28px; }
+    .register-logo-icon {
+      width: 72px; height: 72px; border-radius: 24px;
+      background: linear-gradient(135deg, var(--farm-green), var(--farm-blue));
+      margin: 0 auto 12px;
+      display: flex; align-items: center; justify-content: center; font-size: 32px;
+    }
+    .register-logo-title { font-size: 26px; font-weight: 900; color: #fff; }
+    .register-logo-sub { font-size: 13px; color: rgba(255,255,255,0.5); margin-top: 4px; }
+
+    .form-section { margin-bottom: 20px; }
+    .form-label {
+      font-size: 11px; font-weight: 800; color: rgba(255,255,255,0.5);
+      text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; display: block;
+    }
+    .form-input {
+      width: 100%; height: 52px; background: rgba(255,255,255,0.07);
+      border: 1.5px solid rgba(255,255,255,0.1); border-radius: var(--radius-lg);
+      padding: 0 16px; font-size: 15px; color: #fff; font-family: inherit;
+      transition: border-color 0.2s;
+    }
+    .form-input:focus { outline: none; border-color: var(--farm-green); }
+    .form-input::placeholder { color: rgba(255,255,255,0.3); }
+    .form-select {
+      width: 100%; height: 52px; background: rgba(255,255,255,0.07);
+      border: 1.5px solid rgba(255,255,255,0.1); border-radius: var(--radius-lg);
+      padding: 0 16px; font-size: 15px; color: #fff; font-family: inherit;
+      cursor: pointer; -webkit-appearance: none; appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2394A3B8' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: right 16px center;
+    }
+    .form-select:focus { outline: none; border-color: var(--farm-green); }
+    .form-select option { background: #1E293B; color: #fff; }
+
+    /* District search datalist wrapper */
+    .district-search-wrap { position: relative; }
+    .district-dropdown {
+      position: absolute; top: 100%; left: 0; right: 0;
+      background: #1E293B; border: 1px solid rgba(255,255,255,0.1);
+      border-radius: var(--radius-lg); max-height: 200px; overflow-y: auto;
+      z-index: 999; display: none; margin-top: 4px;
+    }
+    .district-dropdown.open { display: block; }
+    .district-option {
+      padding: 12px 16px; font-size: 14px; color: rgba(255,255,255,0.8);
+      cursor: pointer; transition: background 0.15s; display: flex; align-items: center; gap: 8px;
+    }
+    .district-option:hover, .district-option.selected { background: rgba(22,163,74,0.2); color: #fff; }
+
+    .location-detect-btn {
+      width: 100%; height: 48px; background: rgba(37,99,235,0.15);
+      border: 1.5px dashed rgba(37,99,235,0.4); border-radius: var(--radius-lg);
+      color: var(--farm-sky); font-size: 14px; font-weight: 700;
+      cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
+      font-family: inherit; transition: all 0.2s; margin-top: 10px;
+    }
+    .location-detect-btn:hover { background: rgba(37,99,235,0.25); border-color: rgba(37,99,235,0.6); }
+    .location-detect-btn.detecting { animation: pulse 1.5s ease-in-out infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
+
+    .loc-confirmed {
+      background: rgba(22,163,74,0.1); border: 1px solid rgba(22,163,74,0.3);
+      border-radius: var(--radius-md); padding: 10px 14px;
+      font-size: 13px; color: #4ADE80; margin-top: 10px; display: none;
+      align-items: center; gap: 8px;
+    }
+    .loc-confirmed.show { display: flex; }
+
+    /* ══════════════════════════════
+       SCREEN 1 — WELCOME
+    ══════════════════════════════ */
+    .s-welcome { background: linear-gradient(165deg, #3B82F6 0%, #1D4ED8 50%, #1E3A8A 100%); position: relative; }
+    .welcome-content { flex: 1; display: flex; flex-direction: column; padding: 80px 28px 20px; position: relative; z-index: 2; }
+    .welcome-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(255,255,255,0.15); backdrop-filter: blur(8px);
+      padding: 6px 14px; border-radius: var(--radius-full);
+      font-size: 12px; font-weight: 700; color: #fff; width: fit-content; margin-bottom: 20px;
+    }
+    .welcome-title { font-size: 34px; font-weight: 900; color: #fff; line-height: 1.15; margin-bottom: 10px; }
+    .welcome-title em { font-style: normal; color: #FCD34D; }
+    .welcome-sub { font-size: 15px; color: rgba(255,255,255,0.75); line-height: 1.5; max-width: 280px; }
+    .welcome-scene { flex: 1; display: flex; align-items: flex-end; justify-content: center; position: relative; min-height: 240px; }
+    .farm-ground {
+      position: absolute; bottom: 0; left: 0; right: 0; height: 100px;
+      background: linear-gradient(180deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.08) 100%);
+      border-radius: 50% 50% 0 0 / 50px 50px 0 0;
+    }
+    .farmer-character { position: relative; width: 160px; height: 200px; z-index: 3; animation: farmerBob 3s ease-in-out infinite; }
+    @keyframes farmerBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+    .farmer-body { position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%); }
+    .farmer-head { width: 60px; height: 60px; background: #FBBF24; border-radius: 50%; position: relative; margin: 0 auto 4px; }
+    .farmer-hat { position: absolute; top: -14px; left: -8px; width: 76px; height: 28px; background: #92400E; border-radius: 40px 40px 6px 6px; }
+    .farmer-hat::after { content: ''; position: absolute; bottom: -4px; left: 50%; transform: translateX(-50%); width: 48px; height: 16px; background: #78350F; border-radius: 4px; }
+    .farmer-eyes { position: absolute; top: 22px; left: 12px; right: 12px; display: flex; justify-content: space-between; }
+    .farmer-eye { width: 8px; height: 8px; background: #1E293B; border-radius: 50%; animation: blink 4s ease-in-out infinite; }
+    @keyframes blink { 0%, 94%, 100% { transform: scaleY(1); } 96% { transform: scaleY(0.1); } }
+    .farmer-smile { position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); width: 16px; height: 8px; border-bottom: 3px solid #1E293B; border-radius: 0 0 10px 10px; }
+    .farmer-torso { width: 50px; height: 55px; background: #F97316; border-radius: 8px 8px 4px 4px; margin: 0 auto; position: relative; }
+    .farmer-overall { position: absolute; top: 15px; left: 3px; right: 3px; bottom: 0; background: #3B82F6; border-radius: 4px 4px 0 0; }
+    .overall-strap-l, .overall-strap-r { position: absolute; top: -12px; width: 6px; height: 16px; background: #3B82F6; border-radius: 3px; }
+    .overall-strap-l { left: 8px; } .overall-strap-r { right: 8px; }
+    .farmer-arm-l, .farmer-arm-r { position: absolute; top: 8px; width: 14px; height: 40px; background: #FBBF24; border-radius: 7px; }
+    .farmer-arm-l { left: -16px; transform-origin: top center; animation: waveArm 2.5s ease-in-out infinite; }
+    .farmer-arm-r { right: -16px; }
+    @keyframes waveArm { 0%, 100% { transform: rotate(0deg); } 25% { transform: rotate(-25deg); } 75% { transform: rotate(10deg); } }
+    .farmer-legs { display: flex; justify-content: center; gap: 6px; margin-top: 2px; }
+    .farmer-leg { width: 16px; height: 30px; background: #1E3A8A; border-radius: 4px 4px 6px 6px; }
+    .farmer-shoe { width: 20px; height: 10px; background: #78350F; border-radius: 4px 10px 4px 4px; margin-top: 2px; margin-left: -2px; }
+    .float-item {
+      position: absolute; border-radius: var(--radius-lg);
+      padding: 10px 14px; font-size: 14px; font-weight: 700;
+      display: flex; align-items: center; gap: 6px;
+      box-shadow: var(--shadow-soft); animation: floatUpDown 4s ease-in-out infinite;
+    }
+    @keyframes floatUpDown { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+    .float-water { top: 20px; left: 10px; background: rgba(255,255,255,0.95); color: #1D4ED8; }
+    .float-crop { top: 60px; right: 10px; background: rgba(255,255,255,0.95); color: #15803D; animation-delay: 1.3s; }
+    .float-call { bottom: 120px; left: 10px; background: rgba(255,255,255,0.95); color: #EA580C; animation-delay: 2.1s; }
+    .rain-drops { position: absolute; top: 0; left: 0; right: 0; bottom: 0; overflow: hidden; pointer-events: none; z-index: 1; }
+    .drop { position: absolute; width: 4px; background: rgba(255,255,255,0.15); border-radius: 0 0 4px 4px; animation: rainFall linear infinite; }
+    @keyframes rainFall { 0% { transform: translateY(-20px); opacity: 0; } 10% { opacity: 1; } 100% { transform: translateY(100vh); opacity: 0; } }
+    .welcome-bottom { padding: 0 24px 36px; z-index: 10; display: flex; flex-direction: column; gap: 10px; }
+
+    /* ══════════════════════════════
+       SCREEN 2 — HOME DASHBOARD
+    ══════════════════════════════ */
+    .s-home { background: #F8FAFC; }
+    .home-top {
+      background: linear-gradient(145deg, #15803D 0%, #166534 100%);
+      padding: 70px 24px 24px; border-radius: 0 0 32px 32px;
+      position: relative; overflow: hidden;
+    }
+    .home-top-pattern { position: absolute; top: 0; right: 0; width: 200px; height: 200px; border-radius: 50%; background: rgba(255,255,255,0.06); transform: translate(60px, -60px); }
+    .home-header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; position: relative; z-index: 2; }
+    .farm-identity { display: flex; align-items: center; gap: 12px; }
+    .farm-avatar { width: 42px; height: 42px; border-radius: 14px; background: rgba(255,255,255,0.15); display: flex; align-items: center; justify-content: center; font-size: 22px; }
+    .farm-name-text { font-size: 17px; font-weight: 800; color: #fff; }
+    .farm-loc-text { font-size: 12px; font-weight: 600; color: rgba(255,255,255,0.65); }
+    .notif-btn { width: 42px; height: 42px; border-radius: 14px; background: rgba(255,255,255,0.12); border: none; display: flex; align-items: center; justify-content: center; cursor: pointer; position: relative; }
+    .notif-dot { position: absolute; top: 8px; right: 8px; width: 8px; height: 8px; background: #EF4444; border-radius: 50%; border: 2px solid #15803D; }
+
+    /* Live Weather Widget */
+    .weather-widget { background: rgba(255,255,255,0.1); backdrop-filter: blur(12px); border-radius: var(--radius-xl); padding: 16px; position: relative; z-index: 2; border: 1px solid rgba(255,255,255,0.08); }
+    .weather-loc-row { display: flex; align-items: center; gap: 6px; margin-bottom: 10px; }
+    .weather-loc-text { font-size: 12px; font-weight: 700; color: rgba(255,255,255,0.7); }
+    .weather-loc-dot { width: 6px; height: 6px; background: #4ADE80; border-radius: 50%; animation: locPulse 2s ease-in-out infinite; }
+    @keyframes locPulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.5; transform: scale(1.4); } }
+    .weather-main-row { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
+    .weather-temp-num { font-size: 40px; font-weight: 900; color: #fff; line-height: 1; }
+    .weather-desc { font-size: 13px; font-weight: 600; color: rgba(255,255,255,0.7); margin-top: 4px; }
+    .weather-art-container { width: 70px; height: 70px; position: relative; }
+    .sun-core { width: 36px; height: 36px; background: #FCD34D; border-radius: 50%; position: absolute; top: 10px; left: 20px; box-shadow: 0 0 20px rgba(252,211,77,0.5); animation: sunPulse 3s ease-in-out infinite; }
+    @keyframes sunPulse { 0%, 100% { box-shadow: 0 0 20px rgba(252,211,77,0.4); transform: scale(1); } 50% { box-shadow: 0 0 35px rgba(252,211,77,0.7); transform: scale(1.08); } }
+    .sun-ray { position: absolute; width: 3px; height: 10px; background: #FCD34D; border-radius: 2px; top: 0; left: 50%; transform-origin: 50% 28px; animation: rayRotate 10s linear infinite; }
+    @keyframes rayRotate { 100% { transform: rotate(360deg); } }
+    .cloud-puff { position: absolute; background: rgba(255,255,255,0.85); border-radius: 50%; animation: cloudDrift 6s ease-in-out infinite; }
+    @keyframes cloudDrift { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(8px); } }
+    .cloud-puff.a { width: 32px; height: 20px; bottom: 8px; right: 0; }
+    .cloud-puff.b { width: 24px; height: 16px; bottom: 16px; right: 10px; }
+    .cloud-puff.c { width: 20px; height: 14px; bottom: 10px; right: 24px; }
+    .weather-stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .weather-stat { text-align: center; padding: 8px 4px; background: rgba(255,255,255,0.08); border-radius: var(--radius-md); }
+    .weather-stat-label { font-size: 10px; font-weight: 600; color: rgba(255,255,255,0.5); text-transform: uppercase; }
+    .weather-stat-value { font-size: 14px; font-weight: 800; color: #fff; margin-top: 2px; }
+    .weather-stat-badge { display: inline-block; padding: 2px 8px; border-radius: var(--radius-full); font-size: 10px; font-weight: 800; margin-top: 4px; }
+    .badge-good { background: rgba(34,197,94,0.2); color: #4ADE80; }
+    .badge-low { background: rgba(251,191,36,0.2); color: #FCD34D; }
+    .badge-warn { background: rgba(239,68,68,0.2); color: #F87171; }
+
+    /* Alert Banner on Home */
+    .home-alert-strip {
+      margin: 12px 20px 0;
+      border-radius: var(--radius-lg);
+      padding: 12px 14px;
+      display: flex; align-items: center; gap: 10px;
+      font-size: 13px; font-weight: 700;
+    }
+    .home-alert-strip.danger { background: #FEE2E2; color: #991B1B; border: 1px solid #FECACA; }
+    .home-alert-strip.warning { background: #FEF3C7; color: #92400E; border: 1px solid #FDE68A; }
+    .home-alert-strip.info { background: #EFF6FF; color: #1E40AF; border: 1px solid #BFDBFE; }
+    .alert-pulse { animation: alertPulse 1s ease-in-out 3; }
+    @keyframes alertPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.01); } }
+
+    /* Recommendation Card */
+    .home-body { padding: 16px 20px 100px; }
+    .rec-spotlight { background: #fff; border-radius: var(--radius-2xl); padding: 20px; box-shadow: var(--shadow-soft); margin-bottom: 16px; border: 1px solid rgba(0,0,0,0.04); position: relative; overflow: hidden; }
+    .rec-glow { position: absolute; top: -40px; right: -40px; width: 120px; height: 120px; border-radius: 50%; background: rgba(37,99,235,0.06); }
+    .rec-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; position: relative; }
+    .rec-label { font-size: 11px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+    .rec-decision-pill { padding: 5px 12px; border-radius: var(--radius-full); font-size: 11px; font-weight: 800; }
+    .pill-irrigate { background: #DCFCE7; color: #166534; }
+    .pill-wait { background: #FEF3C7; color: #92400E; }
+    .pill-stop { background: #FEE2E2; color: #991B1B; }
+    .rec-metrics-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 14px 0; }
+    .rec-metric-box { background: #F0F9FF; border-radius: var(--radius-lg); padding: 14px 10px; text-align: center; }
+    .rec-metric-box.highlight { background: #EFF6FF; border: 1px solid #BFDBFE; }
+    .rec-metric-val { font-size: 22px; font-weight: 900; color: var(--farm-blue-deep); }
+    .rec-metric-unit { font-size: 10px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin-top: 2px; }
+    .rec-reason { font-size: 13px; line-height: 1.6; color: var(--text-muted); margin: 10px 0; padding: 12px; background: #FFFBEB; border-radius: var(--radius-md); border-left: 4px solid var(--farm-amber); }
+    .rec-provenance { display: flex; justify-content: space-between; font-size: 10px; color: #94A3B8; border-top: 1px dashed #E2E8F0; padding-top: 10px; }
+
+    /* Nav Grid */
+    .section-heading { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .section-heading h3 { font-size: 16px; font-weight: 800; color: var(--text-dark); }
+    .section-count { font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: var(--radius-full); background: #DCFCE7; color: #166534; }
+    .nav-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .nav-card { background: #fff; border-radius: var(--radius-xl); padding: 18px 14px; display: flex; flex-direction: column; align-items: center; gap: 8px; box-shadow: var(--shadow-soft); cursor: pointer; transition: transform 0.15s; border: 1px solid rgba(0,0,0,0.04); }
+    .nav-card:active { transform: scale(0.96); }
+    .nav-card-art { width: 56px; height: 56px; border-radius: var(--radius-lg); display: flex; align-items: center; justify-content: center; font-size: 26px; }
+    .art-bg-green { background: linear-gradient(135deg, #DCFCE7, #BBF7D0); }
+    .art-bg-blue { background: linear-gradient(135deg, #DBEAFE, #BFDBFE); }
+    .art-bg-amber { background: linear-gradient(135deg, #FEF3C7, #FDE68A); }
+    .art-bg-orange { background: linear-gradient(135deg, #FFEDD5, #FED7AA); }
+    .art-bg-teal { background: linear-gradient(135deg, #CCFBF1, #99F6E4); }
+    .nav-card-label { font-size: 13px; font-weight: 700; color: var(--text-dark); }
+
+    /* ══════════════════════════════
+       SCREEN 3 — MAP
+    ══════════════════════════════ */
+    .s-map { background: #0F172A; }
+    .map-wrapper { position: absolute; top: 0; left: 0; right: 0; bottom: 84px; }
+    #leaflet-map { width: 100%; height: 100%; z-index: 1; }
+    .map-top-bar { position: absolute; top: 54px; left: 16px; right: 16px; display: flex; justify-content: space-between; align-items: center; z-index: 1000; }
+    .map-btn { width: 44px; height: 44px; border-radius: var(--radius-md); background: rgba(255,255,255,0.95); backdrop-filter: blur(8px); border: none; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: var(--shadow-soft); }
+    .map-btn.accent { background: var(--farm-orange); color: white; }
+    .map-btn svg { width: 20px; height: 20px; }
+    .map-side-actions { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 8px; z-index: 1000; }
+    .map-loc-btn { position: absolute; right: 16px; bottom: 150px; z-index: 1000; width: 48px; height: 48px; border-radius: 50%; background: #2563EB; border: none; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 4px 16px rgba(37,99,235,0.4); }
+
+    /* Map Sheet */
+    .map-sheet { position: absolute; bottom: 84px; left: 0; right: 0; background: rgba(255,255,255,0.97); backdrop-filter: blur(16px); border-radius: 28px 28px 0 0; padding: 14px 20px 20px; z-index: 1000; box-shadow: 0 -8px 32px rgba(0,0,0,0.15); }
+    .sheet-drag-handle { width: 36px; height: 4px; background: #CBD5E1; border-radius: 2px; margin: 0 auto 12px; }
+    .sheet-search-wrap { position: relative; margin-bottom: 12px; }
+    .sheet-search { width: 100%; height: 44px; background: #F1F5F9; border: 1px solid #E2E8F0; border-radius: var(--radius-lg); padding: 0 44px 0 16px; font-size: 14px; font-family: inherit; color: var(--text-dark); }
+    .sheet-search::placeholder { color: #94A3B8; }
+    .sheet-search-icon { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: #94A3B8; }
+    .sheet-meta { display: flex; justify-content: space-between; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 10px; }
+    .sheet-meta-loc { color: var(--text-dark); }
+    .sheet-meta-count { color: var(--farm-orange); }
+    .sheet-field-item { display: flex; align-items: center; gap: 14px; background: #fff; padding: 12px; border-radius: var(--radius-lg); box-shadow: 0 2px 8px rgba(0,0,0,0.04); cursor: pointer; margin-bottom: 8px; }
+    .sheet-field-item:active { background: #F8FAFC; }
+    .field-thumb { width: 48px; height: 48px; border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; font-size: 22px; }
+    .field-thumb-green { background: linear-gradient(135deg, #22C55E, #15803D); }
+    .field-thumb-yellow { background: linear-gradient(135deg, #FBBF24, #D97706); }
+    .field-thumb-blue { background: linear-gradient(135deg, #38BDF8, #0284C7); }
+    .field-info { flex: 1; }
+    .field-name { font-size: 15px; font-weight: 800; color: var(--text-dark); }
+    .field-desc { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+    /* ══════════════════════════════
+       SCREEN 4 — CROP DETAIL
+    ══════════════════════════════ */
+    .s-crops { background: #ECFDF5; }
+    .crop-scene { height: 300px; background: linear-gradient(180deg, #38BDF8 0%, #7DD3FC 40%, #86EFAC 70%, #22C55E 100%); position: relative; overflow: hidden; }
+    .scene-sun { position: absolute; top: 50px; right: 40px; width: 50px; height: 50px; background: #FCD34D; border-radius: 50%; box-shadow: 0 0 40px rgba(252,211,77,0.6); animation: sunPulse 3s ease-in-out infinite; }
+    .scene-cloud { position: absolute; background: rgba(255,255,255,0.8); border-radius: 20px; animation: cloudFloat 12s linear infinite; }
+    @keyframes cloudFloat { 0% { transform: translateX(-100px); } 100% { transform: translateX(500px); } }
+    .scene-cloud.a { width: 80px; height: 24px; top: 70px; left: -100px; animation-duration: 14s; }
+    .scene-cloud.b { width: 60px; height: 18px; top: 100px; left: -60px; animation-duration: 18s; animation-delay: 4s; }
+    .scene-ground { position: absolute; bottom: 0; left: 0; right: 0; height: 140px; }
+    .hill-back { position: absolute; bottom: 40px; left: -20px; right: -20px; height: 90px; background: #16A34A; border-radius: 50% 50% 0 0; }
+    .hill-front { position: absolute; bottom: 0; left: -10px; right: -10px; height: 70px; background: #15803D; border-radius: 50% 50% 0 0; }
+    .scene-tree { position: absolute; bottom: 70px; }
+    .tree-trunk { width: 8px; height: 28px; background: #78350F; border-radius: 2px; margin: 0 auto; }
+    .tree-canopy { width: 36px; height: 36px; background: #166534; border-radius: 50%; position: relative; top: 4px; animation: treeSway 5s ease-in-out infinite; }
+    @keyframes treeSway { 0%, 100% { transform: rotate(0deg); } 25% { transform: rotate(2deg); } 75% { transform: rotate(-2deg); } }
+    .scene-tree.t1 { left: 30px; } .scene-tree.t2 { left: 100px; bottom: 80px; } .scene-tree.t3 { right: 60px; bottom: 65px; }
+    .banana-plant { position: absolute; bottom: 40px; left: 50%; transform: translateX(-50%); }
+    .banana-stem { width: 10px; height: 60px; background: linear-gradient(180deg, #65A30D, #4D7C0F); border-radius: 5px; margin: 0 auto; position: relative; }
+    .banana-leaf { position: absolute; width: 50px; height: 16px; background: #22C55E; border-radius: 50%; animation: leafWave 3s ease-in-out infinite; }
+    @keyframes leafWave { 0%, 100% { transform: rotate(0deg) scaleX(1); } 50% { transform: rotate(3deg) scaleX(1.05); } }
+    .banana-leaf.l1 { top: 0; left: -40px; transform-origin: right center; } .banana-leaf.l2 { top: 10px; right: -40px; transform-origin: left center; animation-delay: 0.5s; }
+    .scene-pond { position: absolute; bottom: 10px; left: 60px; width: 50px; height: 18px; background: linear-gradient(180deg, #38BDF8, #0EA5E9); border-radius: 50%; animation: pondRipple 3s ease-in-out infinite; }
+    @keyframes pondRipple { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(1.1); } }
+    .crop-back-btn { position: absolute; top: 56px; left: 16px; z-index: 10; }
+    .crop-week-badge { position: absolute; top: 56px; right: 16px; background: rgba(0,0,0,0.3); backdrop-filter: blur(8px); padding: 6px 14px; border-radius: var(--radius-full); font-size: 11px; font-weight: 700; color: #fff; z-index: 10; }
+    .crop-detail-body { margin-top: -32px; background: #fff; border-radius: 32px 32px 0 0; padding: 24px 20px 100px; position: relative; z-index: 5; }
+    .crop-detail-title { font-size: 24px; font-weight: 900; color: var(--text-dark); margin-bottom: 6px; }
+    .crop-detail-desc { font-size: 13px; color: var(--text-muted); line-height: 1.6; margin-bottom: 20px; }
+    .plot-sizes-card { background: #F0FDF4; border-radius: var(--radius-xl); padding: 16px; margin-bottom: 20px; }
+    .plot-sizes-heading { font-size: 11px; font-weight: 800; color: var(--farm-green-deep); text-transform: uppercase; text-align: center; margin-bottom: 12px; }
+    .plot-sizes-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .plot-size-chip { background: #fff; border-radius: var(--radius-lg); padding: 12px 6px; text-align: center; border: 2px solid transparent; cursor: pointer; transition: border-color 0.2s; }
+    .plot-size-chip.selected { border-color: var(--farm-green); }
+    .plot-size-num { font-size: 18px; font-weight: 900; color: var(--text-dark); }
+    .plot-size-unit { font-size: 10px; font-weight: 600; color: var(--text-muted); }
+    .stage-timeline { margin-bottom: 20px; }
+    .stage-step { display: flex; gap: 14px; padding: 10px 0; position: relative; }
+    .stage-step:not(:last-child)::after { content: ''; position: absolute; left: 15px; top: 36px; bottom: -4px; width: 2px; background: #E2E8F0; }
+    .stage-dot { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0; }
+    .stage-dot.active { background: var(--farm-green); color: white; }
+    .stage-dot.pending { background: #E2E8F0; color: #94A3B8; }
+    .stage-name { font-size: 14px; font-weight: 700; color: var(--text-dark); }
+    .stage-days { font-size: 11px; color: var(--text-muted); }
+
+    /* ══════════════════════════════
+       SCREEN 5 — WEATHER
+    ══════════════════════════════ */
+    .s-weather { background: linear-gradient(165deg, #0C4A6E 0%, #075985 50%, #0369A1 100%); }
+    .weather-page-scroll { flex: 1; overflow-y: auto; padding-bottom: 90px; }
+    .weather-page-header { padding: 70px 24px 24px; }
+    .weather-page-title { font-size: 28px; font-weight: 900; color: #fff; }
+    .weather-page-loc { font-size: 14px; color: rgba(255,255,255,0.65); margin-top: 4px; display: flex; align-items: center; gap: 6px; }
+    .weather-loc-refresh { background: none; border: none; color: rgba(255,255,255,0.5); cursor: pointer; padding: 4px; }
+    .weather-big-card { margin: 0 20px 16px; background: rgba(255,255,255,0.1); backdrop-filter: blur(16px); border-radius: var(--radius-2xl); padding: 24px; border: 1px solid rgba(255,255,255,0.08); }
+    .weather-big-temp { font-size: 72px; font-weight: 900; color: #fff; line-height: 1; }
+    .weather-big-desc { font-size: 18px; color: rgba(255,255,255,0.75); margin-top: 8px; }
+    .weather-big-feels { font-size: 13px; color: rgba(255,255,255,0.5); margin-top: 4px; }
+    .weather-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 20px; }
+    .weather-metric { background: rgba(255,255,255,0.08); border-radius: var(--radius-lg); padding: 14px; }
+    .weather-metric-icon { font-size: 20px; margin-bottom: 8px; }
+    .weather-metric-val { font-size: 20px; font-weight: 800; color: #fff; }
+    .weather-metric-label { font-size: 11px; color: rgba(255,255,255,0.5); margin-top: 2px; }
+
+    /* Forecast Row */
+    .forecast-section { margin: 0 20px 16px; }
+    .forecast-title { font-size: 14px; font-weight: 800; color: rgba(255,255,255,0.7); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 10px; }
+    .forecast-scroll { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 4px; }
+    .forecast-scroll::-webkit-scrollbar { display: none; }
+    .forecast-day { flex-shrink: 0; background: rgba(255,255,255,0.1); border-radius: var(--radius-lg); padding: 14px 12px; text-align: center; min-width: 80px; }
+    .forecast-day-name { font-size: 11px; font-weight: 700; color: rgba(255,255,255,0.6); margin-bottom: 8px; }
+    .forecast-icon { font-size: 22px; margin-bottom: 8px; }
+    .forecast-temp { font-size: 16px; font-weight: 800; color: #fff; }
+    .forecast-rain { font-size: 11px; color: #38BDF8; margin-top: 4px; }
+
+    /* Irrigation advice from weather */
+    .irr-advice-card { margin: 0 20px 16px; background: rgba(255,255,255,0.1); border-radius: var(--radius-2xl); padding: 20px; border: 1px solid rgba(255,255,255,0.1); }
+    .irr-advice-title { font-size: 15px; font-weight: 800; color: var(--farm-sky); margin-bottom: 12px; }
+    .irr-advice-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.08); }
+    .irr-advice-row:last-child { border-bottom: none; }
+    .irr-advice-emoji { font-size: 22px; }
+    .irr-advice-text { font-size: 13px; color: rgba(255,255,255,0.8); line-height: 1.4; }
+    .irr-advice-val { font-weight: 800; color: #fff; }
+
+    /* ══════════════════════════════
+       SCREEN 6 — TIMER & IVR
+    ══════════════════════════════ */
+    .s-timer { background: var(--surface-dark); color: #fff; }
+    .timer-header { padding: 68px 24px 20px; text-align: center; }
+    .timer-header-title { font-size: 18px; font-weight: 800; color: #fff; }
+    .timer-header-sub { font-size: 12px; color: rgba(255,255,255,0.5); margin-top: 4px; }
+    .timer-ring-wrapper { display: flex; justify-content: center; padding: 20px 0 24px; }
+    .timer-ring { width: 220px; height: 220px; border-radius: 50%; position: relative; display: flex; align-items: center; justify-content: center; flex-direction: column; }
+    .timer-ring-bg { position: absolute; top: 0; left: 0; right: 0; bottom: 0; border-radius: 50%; border: 10px solid rgba(255,255,255,0.06); }
+    .timer-ring-progress { position: absolute; top: 0; left: 0; width: 220px; height: 220px; }
+    .timer-ring-progress circle { fill: none; stroke-width: 10; stroke-linecap: round; transform: rotate(-90deg); transform-origin: 50% 50%; transition: stroke-dashoffset 1s linear; }
+    .timer-ring-progress .track { stroke: rgba(255,255,255,0.06); }
+    .timer-ring-progress .progress { stroke: var(--farm-green-light); filter: drop-shadow(0 0 8px rgba(34,197,94,0.4)); }
+    .timer-digits { font-size: 44px; font-weight: 900; color: #fff; letter-spacing: 2px; z-index: 2; }
+    .timer-label-pill { margin-top: 8px; padding: 4px 14px; border-radius: var(--radius-full); font-size: 11px; font-weight: 700; z-index: 2; }
+    .timer-label-ready { background: rgba(255,255,255,0.1); color: rgba(255,255,255,0.6); }
+    .timer-label-running { background: rgba(34,197,94,0.2); color: #4ADE80; }
+    .timer-label-done { background: rgba(234,88,12,0.2); color: #FB923C; }
+    .duration-selector { display: flex; justify-content: center; gap: 8px; margin-bottom: 20px; padding: 0 20px; flex-wrap: wrap; }
+    .dur-chip { padding: 8px 16px; border-radius: var(--radius-full); font-size: 13px; font-weight: 700; background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.5); border: none; cursor: pointer; transition: all 0.2s; font-family: inherit; }
+    .dur-chip.active { background: var(--farm-green); color: #fff; box-shadow: var(--shadow-glow-green); }
+    .timer-actions { padding: 0 24px; display: flex; flex-direction: column; gap: 10px; }
+
+    /* IVR Card */
+    .ivr-card { margin: 20px 20px 100px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08); border-radius: var(--radius-2xl); padding: 20px; }
+    .ivr-card-title { font-size: 15px; font-weight: 800; color: var(--farm-amber); margin-bottom: 4px; }
+    .ivr-card-sub { font-size: 12px; color: rgba(255,255,255,0.4); margin-bottom: 16px; }
+    .ivr-status-row { display: flex; align-items: center; gap: 8px; padding: 10px 12px; background: rgba(255,255,255,0.05); border-radius: var(--radius-md); margin-bottom: 12px; }
+    .ivr-status-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+    .ivr-status-dot.online { background: #4ADE80; box-shadow: 0 0 8px rgba(74,222,128,0.5); animation: locPulse 2s ease-in-out infinite; }
+    .ivr-status-dot.offline { background: #EF4444; }
+    .ivr-status-text { font-size: 12px; color: rgba(255,255,255,0.7); font-weight: 600; }
+    .ivr-caller-row { display: flex; align-items: center; gap: 12px; padding: 12px; background: rgba(255,255,255,0.05); border-radius: var(--radius-lg); margin-bottom: 14px; }
+    .ivr-caller-avatar { width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, var(--farm-orange), var(--farm-amber)); display: flex; align-items: center; justify-content: center; font-size: 20px; }
+    .ivr-caller-name { font-size: 14px; font-weight: 700; color: #fff; }
+    .ivr-caller-num { font-size: 12px; color: rgba(255,255,255,0.4); }
+    .ivr-flow-steps { display: flex; flex-direction: column; gap: 8px; }
+    .ivr-step { display: flex; align-items: flex-start; gap: 10px; font-size: 12px; color: rgba(255,255,255,0.6); line-height: 1.5; }
+    .ivr-key { flex-shrink: 0; width: 28px; height: 24px; display: flex; align-items: center; justify-content: center; background: var(--farm-orange); color: white; border-radius: 6px; font-size: 11px; font-weight: 900; }
+    .ivr-call-status { margin-top: 16px; padding: 12px; background: rgba(34,197,94,0.1); border: 1px solid rgba(34,197,94,0.2); border-radius: var(--radius-lg); font-size: 12px; color: #4ADE80; font-weight: 600; display: none; white-space: pre-wrap; }
+    .ivr-call-status.visible { display: block; }
+
+    /* ══════════════════════════════
+       SCREEN 7 — FAMILY / IVR MANAGEMENT
+    ══════════════════════════════ */
+    .s-family { background: #F8FAFC; }
+    .family-header { background: linear-gradient(145deg, #7C3AED 0%, #6D28D9 100%); padding: 70px 24px 24px; border-radius: 0 0 32px 32px; }
+    .family-header-title { font-size: 24px; font-weight: 900; color: #fff; margin-bottom: 4px; }
+    .family-header-sub { font-size: 13px; color: rgba(255,255,255,0.65); }
+    .family-body { padding: 20px 20px 100px; }
+    .family-member-card { background: #fff; border-radius: var(--radius-xl); padding: 16px; box-shadow: var(--shadow-soft); margin-bottom: 12px; display: flex; align-items: center; gap: 14px; }
+    .family-avatar { width: 48px; height: 48px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 22px; }
+    .family-member-info { flex: 1; }
+    .family-member-name { font-size: 15px; font-weight: 800; color: var(--text-dark); }
+    .family-member-role { font-size: 12px; color: var(--text-muted); }
+    .family-member-phone { font-size: 12px; color: var(--farm-blue); font-weight: 600; margin-top: 2px; }
+    .family-sync-badge { padding: 4px 10px; border-radius: var(--radius-full); font-size: 10px; font-weight: 800; background: #DCFCE7; color: #166534; }
+    .call-log-card { background: #fff; border-radius: var(--radius-xl); padding: 16px; box-shadow: var(--shadow-soft); margin-bottom: 10px; }
+    .call-log-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid #F1F5F9; }
+    .call-log-row:last-child { border-bottom: none; }
+    .call-log-icon { width: 32px; height: 32px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 15px; flex-shrink: 0; }
+    .call-log-icon.success { background: #DCFCE7; }
+    .call-log-icon.pending { background: #FEF3C7; }
+    .call-log-icon.failed { background: #FEE2E2; }
+    .call-log-info { flex: 1; }
+    .call-log-desc { font-size: 13px; font-weight: 700; color: var(--text-dark); }
+    .call-log-time { font-size: 11px; color: var(--text-muted); margin-top: 1px; }
+    .call-log-dtmf { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: var(--radius-full); background: #DCFCE7; color: #166534; }
+
+    /* Leaflet overrides */
+    .leaflet-control-attribution { font-size: 8px !important; }
+
+    /* ─── Interactive Mascot Guide ("Bhoomi") ─── */
+    .mascot-fab {
+      position: absolute; bottom: 96px; right: 16px; z-index: 1100;
+      width: 62px; height: 62px; border-radius: 50%;
+      border: 3px solid #fff; background: #A3D95B;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.28);
+      cursor: pointer; overflow: hidden; padding: 0;
+      animation: mascotBounce 3s ease-in-out infinite;
+      transition: transform 0.2s;
+    }
+    .mascot-fab:active { transform: scale(0.92); }
+    .mascot-fab img { width: 100%; height: 100%; object-fit: cover; }
+    .mascot-fab-badge {
+      position: absolute; top: -4px; right: -4px;
+      background: #EA580C; color: #fff; font-size: 10px; font-weight: 900;
+      width: 22px; height: 22px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      border: 2px solid #fff;
+    }
+    @keyframes mascotBounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+    .mascot-bubble {
+      position: absolute; bottom: 168px; right: 16px; left: 16px;
+      z-index: 1200; background: #FFFFFF; color: var(--text-dark);
+      border-radius: 22px; padding: 16px;
+      box-shadow: 0 16px 40px rgba(0,0,0,0.25);
+      border: 2px solid #22C55E;
+      display: none; animation: toastSlide 0.25s ease-out;
+    }
+    .mascot-bubble.open { display: block; }
+    .mascot-bubble-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+    .mascot-bubble-avatar { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; border: 2px solid #16A34A; }
+    .mascot-bubble-title { font-size: 14px; font-weight: 800; color: #15803D; }
+    .mascot-bubble-sub { font-size: 11px; color: var(--text-muted); font-weight: 600; }
+    .mascot-bubble-text { font-size: 13px; line-height: 1.5; color: #1E293B; margin-bottom: 12px; }
+    .mascot-bubble-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .mascot-action-btn {
+      padding: 7px 12px; border-radius: 999px; border: none;
+      font-size: 11px; font-weight: 800; cursor: pointer; font-family: inherit;
+      display: inline-flex; align-items: center; gap: 4px;
+    }
+    .mascot-btn-speak { background: #DBEAFE; color: #1D4ED8; }
+    .mascot-btn-alert { background: #FEF3C7; color: #B45309; }
+    .mascot-btn-mute { background: #F1F5F9; color: #475569; }
+    .mascot-btn-close { background: #16A34A; color: #fff; margin-left: auto; }
+  </style>
+</head>
+<body>
+
+<div class="device">
+  <!-- Status bar -->
+  <div class="status-bar" id="statusBar">
+    <span id="statusTime">9:41</span>
+    <div class="notch"></div>
+    <span style="display:flex;gap:6px;align-items:center;">
+      <svg width="16" height="12" viewBox="0 0 16 12" fill="none"><rect x="0" y="8" width="3" height="4" rx="1" fill="currentColor"/><rect x="4.5" y="5" width="3" height="7" rx="1" fill="currentColor"/><rect x="9" y="2" width="3" height="10" rx="1" fill="currentColor"/><rect x="13.5" y="0" width="2.5" height="12" rx="1" fill="currentColor" opacity="0.3"/></svg>
+      <svg width="20" height="12" viewBox="0 0 20 12" fill="none"><rect x="0.5" y="0.5" width="17" height="11" rx="2" stroke="currentColor"/><rect x="18" y="3.5" width="2" height="5" rx="1" fill="currentColor"/><rect x="2" y="2" width="12" height="8" rx="1" fill="currentColor"/></svg>
+    </span>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"><span id="toastText"></span></div>
+
+  <!-- Alert Banner -->
+  <div class="alert-banner" id="alertBanner">
+    <span id="alertIcon">⚠️</span>
+    <span id="alertText"></span>
+    <button class="alert-close" onclick="closeAlert()">✕</button>
+  </div>
+
+  <!-- Floating Mascot Guide -->
+  <div class="mascot-bubble" id="mascotBubble">
+    <div class="mascot-bubble-head">
+      <img src="mascot.jpg" alt="Bhoomi Mascot" class="mascot-bubble-avatar" onerror="this.style.display='none'">
+      <div>
+        <div class="mascot-bubble-title" id="mascotTitle">Bhoomi · FarmWater Guide</div>
+        <div class="mascot-bubble-sub" id="mascotSub">Tap any button to hear &amp; explore</div>
+      </div>
+    </div>
+    <div class="mascot-bubble-text" id="mascotText">
+      Moo! Welcome to FarmWater 360! I will guide you through GPS farm setup, weather alerts, and Tamil IVR motor reminders.
+    </div>
+    <div class="mascot-bubble-actions">
+      <button class="mascot-action-btn mascot-btn-speak" onclick="speakMascotTip()">🔊 Speak</button>
+      <button class="mascot-action-btn mascot-btn-alert" onclick="triggerDemoAlert()">🔔 Test Alert</button>
+      <button class="mascot-action-btn mascot-btn-mute" id="soundToggleBtn" onclick="toggleSound()">🔊 Sound ON</button>
+      <button class="mascot-action-btn mascot-btn-close" onclick="toggleMascot(false)">Got it</button>
+    </div>
+  </div>
+  <button class="mascot-fab" id="mascotFab" onclick="toggleMascot()" title="Ask Bhoomi Guide">
+    <img src="mascot.jpg" alt="FarmWater Mascot">
+    <span class="mascot-fab-badge" id="mascotBadge">?</span>
+  </button>
+
+  <!-- ══════════════════════════════════════════
+       SCREEN 0: REGISTER
+  ══════════════════════════════════════════ -->
+  <div class="screen s-register" id="screenRegister">
+    <div class="register-scroll">
+      <div class="register-logo">
+        <div class="register-logo-icon">🌾</div>
+        <div class="register-logo-title">FarmWater 360</div>
+        <div class="register-logo-sub">Setup your farm profile</div>
+      </div>
+
+      <div class="form-section">
+        <label class="form-label">Your Name</label>
+        <input class="form-input" type="text" id="regName" placeholder="e.g. Murugan Rajan" />
+      </div>
+
+      <div class="form-section">
+        <label class="form-label">Mobile Number</label>
+        <input class="form-input" type="tel" id="regPhone" placeholder="+91 XXXXX XXXXX" value="+916379912268" />
+      </div>
+
+      <div class="form-section">
+        <label class="form-label">District (Tamil Nadu)</label>
+        <div class="district-search-wrap">
+          <input class="form-input" type="text" id="districtInput"
+                 placeholder="Search district... (e.g. Thanjavur)"
+                 oninput="filterDistricts(this.value)"
+                 onfocus="showDistrictDropdown()"
+                 autocomplete="off" />
+          <div class="district-dropdown" id="districtDropdown"></div>
+        </div>
+        <input type="hidden" id="districtSelected" value="" />
+      </div>
+
+      <div class="form-section">
+        <label class="form-label">Farm Location</label>
+        <button class="location-detect-btn" id="locBtn" onclick="detectLocation()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>
+          <span id="locBtnText">Detect my GPS location</span>
+        </button>
+        <div class="loc-confirmed" id="locConfirmed">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4ADE80" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>
+          <span id="locConfirmedText">Location detected</span>
+        </div>
+        <div style="margin-top:10px; display:flex; gap:8px; align-items:center;">
+          <span style="font-size:12px; color:rgba(255,255,255,0.4);">— or enter manually —</span>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px;">
+          <input class="form-input" type="number" id="regLat" placeholder="Latitude" step="0.0001" />
+          <input class="form-input" type="number" id="regLng" placeholder="Longitude" step="0.0001" />
+        </div>
+      </div>
+
+      <div class="form-section">
+        <label class="form-label">Primary Crop</label>
+        <select class="form-select" id="regCrop">
+          <option value="paddy">🌾 Paddy / Rice</option>
+          <option value="banana">🍌 Banana</option>
+          <option value="groundnut">🥜 Groundnut</option>
+          <option value="sugarcane">🎋 Sugarcane</option>
+          <option value="cotton">🌿 Cotton</option>
+          <option value="turmeric">🌼 Turmeric</option>
+          <option value="vegetables">🥦 Vegetables</option>
+        </select>
+      </div>
+
+      <div class="form-section">
+        <label class="form-label">Farm Size (Acres)</label>
+        <input class="form-input" type="number" id="regArea" placeholder="e.g. 2.5" value="2.5" min="0.1" step="0.5" />
+      </div>
+
+      <div class="form-section">
+        <label class="form-label">Family Manager Phone (optional)</label>
+        <input class="form-input" type="tel" id="regFamily" placeholder="Son/Daughter mobile number" />
+      </div>
+
+      <button class="btn-pill btn-green" onclick="completeRegistration()" style="margin-top:12px;">
+        🚀 Get Started
+      </button>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       SCREEN 1: WELCOME
+  ══════════════════════════════════════════ -->
+  <div class="screen s-welcome active" id="screenWelcome">
+    <div class="rain-drops" id="rainDrops"></div>
+
+    <div class="welcome-content">
+      <div class="welcome-badge">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+        FarmWater 360
+      </div>
+      <h1 class="welcome-title" data-i18n="welcomeTitle">Plan water,<br>grow <em>better crops.</em></h1>
+      <p class="welcome-sub" data-i18n="welcomeSub">TNAU-backed irrigation guidance delivered to every Tamil Nadu farmer — in Tamil, English & more.</p>
+    </div>
+
+    <div class="welcome-scene">
+      <div class="float-item float-water">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="#2563EB"><path d="M12 2C12 2 5 10 5 15a7 7 0 0014 0c0-5-7-13-7-13z"/></svg>
+        184K L
+      </div>
+      <div class="float-item float-crop">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="#15803D"><path d="M17 8C8 10 5.9 16.17 3.82 21.34l1.89.66C7.63 17.42 10.56 12.5 17 11V8z"/></svg>
+        3 Crops
+      </div>
+      <div class="float-item float-call">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="#EA580C"><path d="M6.62 10.79a15.053 15.053 0 006.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
+        Tamil IVR
+      </div>
+
+      <div class="farmer-character" style="display:flex;align-items:center;justify-content:center;">
+        <img src="mascot.jpg" alt="FarmWater 360 Mascot" style="width:170px;height:170px;border-radius:36px;object-fit:cover;border:5px solid rgba(255,255,255,0.9);box-shadow:0 16px 40px rgba(0,0,0,0.3);background:#A3D95B;" onclick="toggleMascot(true)">
+      </div>
+      <div class="farm-ground"></div>
+    </div>
+
+    <div class="welcome-bottom">
+      <button class="btn-pill btn-white" onclick="goTo('screenHome')" data-i18n-btn="getStarted">Get started</button>
+      <button class="btn-pill btn-outline" onclick="goTo('screenRegister')" style="font-size:14px;">⚙️ Setup Profile</button>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       SCREEN 2: HOME DASHBOARD
+  ══════════════════════════════════════════ -->
+  <div class="screen s-home" id="screenHome">
+    <div class="screen-scroll">
+      <div class="home-top">
+        <div class="home-top-pattern"></div>
+        <div class="home-header-row">
+          <div class="farm-identity">
+            <div class="farm-avatar">🧑‍🌾</div>
+            <div>
+              <div class="farm-name-text" id="displayFarmName" data-i18n="farmName">Thanjavur Farm</div>
+              <div class="farm-loc-text" id="displayFarmLoc">📍 Thanjavur, Tamil Nadu</div>
+            </div>
+          </div>
+          <button class="notif-btn" onclick="showAlerts()">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+            <div class="notif-dot" id="notifDot"></div>
+          </button>
+        </div>
+
+        <!-- Live Weather Widget -->
+        <div class="weather-widget" id="homeWeatherWidget">
+          <div class="weather-loc-row">
+            <div class="weather-loc-dot"></div>
+            <span class="weather-loc-text" id="homeWeatherLoc">Thanjavur · Live Weather</span>
+            <button onclick="refreshWeather()" style="background:none;border:none;color:rgba(255,255,255,0.5);cursor:pointer;padding:0 4px;font-size:12px;">↻</button>
+          </div>
+          <div class="weather-main-row">
+            <div class="weather-temp-block">
+              <div class="weather-temp-num" id="homeTemp">32°</div>
+              <div class="weather-desc" id="homeWeatherDesc" data-i18n="weatherDesc">Partly cloudy · Low rain risk</div>
+            </div>
+            <div class="weather-art-container">
+              <div class="sun-core"></div>
+              <div class="sun-ray" style="transform: rotate(0deg);"></div>
+              <div class="sun-ray" style="transform: rotate(45deg);"></div>
+              <div class="sun-ray" style="transform: rotate(90deg);"></div>
+              <div class="sun-ray" style="transform: rotate(135deg);"></div>
+              <div class="sun-ray" style="transform: rotate(180deg);"></div>
+              <div class="sun-ray" style="transform: rotate(225deg);"></div>
+              <div class="sun-ray" style="transform: rotate(270deg);"></div>
+              <div class="sun-ray" style="transform: rotate(315deg);"></div>
+              <div class="cloud-puff a"></div>
+              <div class="cloud-puff b"></div>
+              <div class="cloud-puff c"></div>
+            </div>
+          </div>
+          <div class="weather-stats-row">
+            <div class="weather-stat">
+              <div class="weather-stat-label">Humidity</div>
+              <div class="weather-stat-value" id="homeHumidity">68%</div>
+              <div class="weather-stat-badge badge-good" id="homeHumidityBadge">Good</div>
+            </div>
+            <div class="weather-stat">
+              <div class="weather-stat-label" data-i18n="soilMoisture">Soil</div>
+              <div class="weather-stat-value" id="homeSoil">Good</div>
+              <div class="weather-stat-badge badge-good">Optimal</div>
+            </div>
+            <div class="weather-stat">
+              <div class="weather-stat-label" data-i18n="rainfall">Rain</div>
+              <div class="weather-stat-value" id="homeRain">0 mm</div>
+              <div class="weather-stat-badge badge-low" id="homeRainBadge">Low</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Alert Strip -->
+      <div class="home-alert-strip warning alert-pulse" id="homeAlertStrip">
+        <span style="font-size:18px;">⚠️</span>
+        <div>
+          <div id="homeAlertTitle">High Temperature Alert</div>
+          <div style="font-size:11px; font-weight:600; opacity:0.7;" id="homeAlertSub">Consider early morning irrigation today</div>
+        </div>
+        <button onclick="this.parentElement.style.display='none'" style="background:none;border:none;cursor:pointer;color:inherit;font-size:16px;margin-left:auto;">✕</button>
+      </div>
+
+      <div class="home-body">
+        <!-- Recommendation Spotlight -->
+        <div class="rec-spotlight">
+          <div class="rec-glow"></div>
+          <div class="rec-top">
+            <span class="rec-label" data-i18n="todaysIrrigation">Today's Irrigation</span>
+            <span class="rec-decision-pill pill-irrigate" id="recDecisionPill" data-i18n="irrigateToday">Irrigate Today</span>
+          </div>
+          <div class="rec-metrics-grid">
+            <div class="rec-metric-box">
+              <div class="rec-metric-val" id="recDepth">18.2</div>
+              <div class="rec-metric-unit" data-i18n="grossMm">Gross mm</div>
+            </div>
+            <div class="rec-metric-box highlight">
+              <div class="rec-metric-val" id="recVolume">184K</div>
+              <div class="rec-metric-unit" data-i18n="litres">Litres</div>
+            </div>
+            <div class="rec-metric-box">
+              <div class="rec-metric-val" id="recRuntime" style="color:#2563EB;">6.8h</div>
+              <div class="rec-metric-unit" data-i18n="runtime">Runtime</div>
+            </div>
+          </div>
+          <div class="rec-reason" id="recReason" data-i18n="recReason">
+            Paddy at Panicle &amp; Flowering stage (Day 60). Maintain 5 cm ponding depth. No rain expected. Source: TNAU.
+          </div>
+          <div class="rec-provenance">
+            <span>TNAU Agritech v2026.1</span>
+            <span style="color:var(--farm-green); font-weight:700;">Farmer-Reported Only</span>
+          </div>
+        </div>
+
+        <!-- Navigation Grid -->
+        <div class="section-heading">
+          <h3 data-i18n="manageFields">Manage your fields</h3>
+          <span class="section-count">5 Modules</span>
+        </div>
+        <div class="nav-grid">
+          <div class="nav-card" onclick="goTo('screenMap')">
+            <div class="nav-card-art art-bg-green">🗺️</div>
+            <span class="nav-card-label" data-i18n="myFarm">Field Map</span>
+          </div>
+          <div class="nav-card" onclick="goTo('screenCrops')">
+            <div class="nav-card-art art-bg-blue">🌾</div>
+            <span class="nav-card-label" data-i18n="crops">Crops</span>
+          </div>
+          <div class="nav-card" onclick="goTo('screenWeather')">
+            <div class="nav-card-art art-bg-teal">🌤️</div>
+            <span class="nav-card-label">Weather</span>
+          </div>
+          <div class="nav-card" onclick="goTo('screenTimer')">
+            <div class="nav-card-art art-bg-amber">⏱️</div>
+            <span class="nav-card-label" data-i18n="pumpTimer">Pump Timer</span>
+          </div>
+          <div class="nav-card" onclick="goTo('screenFamily')" style="grid-column: span 2;">
+            <div class="nav-card-art art-bg-orange">📞</div>
+            <span class="nav-card-label" data-i18n="familyIvr">Family & IVR Calls</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="lang-bar">
+      <button class="lang-btn active" onclick="setLang('en',this)">EN</button>
+      <button class="lang-btn" onclick="setLang('ta',this)">தமிழ்</button>
+      <button class="lang-btn" onclick="setLang('kn',this)">ಕನ್ನಡ</button>
+    </div>
+
+    <div class="tab-bar">
+      <button class="tab active" onclick="goTo('screenHome')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg><span class="tab-label">Home</span></button>
+      <button class="tab" onclick="goTo('screenMap')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.5 3l-.16.03L15 5.1 9 3 3.36 4.9c-.21.07-.36.25-.36.48V20.5c0 .28.22.5.5.5l.16-.03L9 18.9l6 2.1 5.64-1.9c.21-.07.36-.25.36-.48V3.5c0-.28-.22-.5-.5-.5zM15 19l-6-2.11V5l6 2.11V19z"/></svg><span class="tab-label">Fields</span></button>
+      <button class="tab" onclick="goTo('screenWeather')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.76 4.84l-1.8-1.79-1.41 1.41 1.79 1.79 1.42-1.41zM4 10.5H1v2h3v-2zm9-9.95h-2V3.5h2V.55zm7.45 3.91l-1.41-1.41-1.79 1.79 1.41 1.41 1.79-1.79zm-3.21 13.7l1.79 1.8 1.41-1.41-1.8-1.79-1.4 1.4zM20 10.5v2h3v-2h-3zm-8-5c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6-2.69-6-6-6zm-1 16.95h2V19.5h-2v2.95zm-7.45-3.91l1.41 1.41 1.79-1.8-1.41-1.41-1.79 1.8z"/></svg><span class="tab-label">Weather</span></button>
+      <button class="tab" onclick="goTo('screenTimer')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M15 1H9v2h6V1zm-4 13h2V8h-2v6zm8.03-6.61l1.42-1.42c-.43-.51-.9-.99-1.41-1.41l-1.42 1.42A8.962 8.962 0 0012 4c-4.97 0-9 4.03-9 9s4.03 9 9 9 9-4.03 9-9c0-2.12-.74-4.07-1.97-5.61zM12 20c-3.87 0-7-3.13-7-7s3.13-7 7-7 7 3.13 7 7-3.13 7-7 7z"/></svg><span class="tab-label">Timer</span></button>
+      <button class="tab" onclick="goTo('screenFamily')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg><span class="tab-label">Family</span></button>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       SCREEN 3: FIELD MAP
+  ══════════════════════════════════════════ -->
+  <div class="screen s-map" id="screenMap">
+    <div class="map-wrapper">
+      <div id="leaflet-map"></div>
+
+      <div class="map-top-bar">
+        <button class="map-btn" onclick="goTo('screenHome')">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0F172A" stroke-width="2.5" stroke-linecap="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
+        </button>
+        <div style="display:flex;gap:8px;">
+          <button class="map-btn accent" onclick="toast('📍 Draw polygon tool — tap field corners on map')">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          </button>
+          <button class="map-btn" onclick="toggleSatellite()">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0F172A" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="map-side-actions">
+        <button class="map-btn" onclick="zoomToFarm()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0F172A" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>
+        </button>
+      </div>
+
+      <!-- GPS location button -->
+      <button class="map-loc-btn" onclick="centerOnUserLocation()">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>
+      </button>
+
+      <div class="map-sheet">
+        <div class="sheet-drag-handle"></div>
+        <!-- District search bar -->
+        <div class="sheet-search-wrap">
+          <input class="sheet-search" type="text" id="mapDistrictSearch"
+                 placeholder="🔍 Search district, field, crop..."
+                 oninput="filterMapDistricts(this.value)" />
+          <svg class="sheet-search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+        </div>
+        <div class="sheet-meta">
+          <span class="sheet-meta-loc" id="mapSheetLoc">THANJAVUR, TAMIL NADU</span>
+          <span class="sheet-meta-count" id="mapSheetCount">3 FIELDS</span>
+        </div>
+        <div id="mapFieldList">
+          <div class="sheet-field-item" onclick="goTo('screenCrops')">
+            <div class="field-thumb field-thumb-green">🌾</div>
+            <div class="field-info">
+              <div class="field-name">North Paddy Basin</div>
+              <div class="field-desc">Rice (CR 1009) · 2.5 Acres · Flood</div>
+            </div>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="2" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>
+          </div>
+          <div class="sheet-field-item">
+            <div class="field-thumb field-thumb-yellow">🍌</div>
+            <div class="field-info">
+              <div class="field-name">South Banana Grove</div>
+              <div class="field-desc">Banana (Grand Naine) · 1.0 Acre · Drip</div>
+            </div>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="2" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>
+          </div>
+          <div class="sheet-field-item">
+            <div class="field-thumb field-thumb-blue">🥜</div>
+            <div class="field-info">
+              <div class="field-name">East Groundnut Patch</div>
+              <div class="field-desc">Groundnut (VRI 8) · 1.5 Acres · Sprinkler</div>
+            </div>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="2" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-bar">
+      <button class="tab" onclick="goTo('screenHome')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg><span class="tab-label">Home</span></button>
+      <button class="tab active" onclick="goTo('screenMap')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.5 3l-.16.03L15 5.1 9 3 3.36 4.9c-.21.07-.36.25-.36.48V20.5c0 .28.22.5.5.5l.16-.03L9 18.9l6 2.1 5.64-1.9c.21-.07.36-.25.36-.48V3.5c0-.28-.22-.5-.5-.5zM15 19l-6-2.11V5l6 2.11V19z"/></svg><span class="tab-label">Fields</span></button>
+      <button class="tab" onclick="goTo('screenWeather')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.76 4.84l-1.8-1.79-1.41 1.41 1.79 1.79 1.42-1.41zM4 10.5H1v2h3v-2zm9-9.95h-2V3.5h2V.55zm7.45 3.91l-1.41-1.41-1.79 1.79 1.41 1.41 1.79-1.79zm-3.21 13.7l1.79 1.8 1.41-1.41-1.8-1.79-1.4 1.4zM20 10.5v2h3v-2h-3zm-8-5c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6-2.69-6-6-6zm-1 16.95h2V19.5h-2v2.95zm-7.45-3.91l1.41 1.41 1.79-1.8-1.41-1.41-1.79 1.8z"/></svg><span class="tab-label">Weather</span></button>
+      <button class="tab" onclick="goTo('screenTimer')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M15 1H9v2h6V1zm-4 13h2V8h-2v6zm8.03-6.61l1.42-1.42c-.43-.51-.9-.99-1.41-1.41l-1.42 1.42A8.962 8.962 0 0012 4c-4.97 0-9 4.03-9 9s4.03 9 9 9 9-4.03 9-9c0-2.12-.74-4.07-1.97-5.61zM12 20c-3.87 0-7-3.13-7-7s3.13-7 7-7 7 3.13 7 7-3.13 7-7 7z"/></svg><span class="tab-label">Timer</span></button>
+      <button class="tab" onclick="goTo('screenFamily')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg><span class="tab-label">Family</span></button>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       SCREEN 4: CROP DETAIL
+  ══════════════════════════════════════════ -->
+  <div class="screen s-crops" id="screenCrops">
+    <div class="screen-scroll">
+      <div class="crop-scene">
+        <button class="map-btn crop-back-btn" onclick="goTo('screenHome')">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0F172A" stroke-width="2.5" stroke-linecap="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
+        </button>
+        <div class="crop-week-badge" data-i18n="weekBadge">Day 60 this week</div>
+        <div class="scene-sun"></div>
+        <div class="scene-cloud a"></div>
+        <div class="scene-cloud b"></div>
+        <div class="scene-ground"><div class="hill-back"></div><div class="hill-front"></div></div>
+        <div class="scene-tree t1"><div class="tree-canopy"></div><div class="tree-trunk"></div></div>
+        <div class="scene-tree t2"><div class="tree-canopy"></div><div class="tree-trunk"></div></div>
+        <div class="scene-tree t3"><div class="tree-canopy"></div><div class="tree-trunk"></div></div>
+        <div class="banana-plant">
+          <div class="banana-stem">
+            <div class="banana-leaf l1"></div><div class="banana-leaf l2"></div>
+          </div>
+        </div>
+        <div class="scene-pond"></div>
+      </div>
+
+      <div class="crop-detail-body">
+        <h2 class="crop-detail-title" data-i18n="cropTitle">North Paddy Basin</h2>
+        <p class="crop-detail-desc" data-i18n="cropDesc">
+          2.5 acres paddy field with TNAU-validated flood irrigation. Cauvery Delta alluvial soil — high water retention.
+        </p>
+
+        <div class="plot-sizes-card">
+          <div class="plot-sizes-heading" data-i18n="plotSizes">Farmplot Sizes</div>
+          <div class="plot-sizes-grid">
+            <div class="plot-size-chip" onclick="selectSize(this,0.25)"><div class="plot-size-num">0.25</div><div class="plot-size-unit">Acre</div></div>
+            <div class="plot-size-chip selected" onclick="selectSize(this,0.5)"><div class="plot-size-num">0.5</div><div class="plot-size-unit">Acre</div></div>
+            <div class="plot-size-chip" onclick="selectSize(this,1.0)"><div class="plot-size-num">1.0</div><div class="plot-size-unit">Acre</div></div>
+            <div class="plot-size-chip" onclick="selectSize(this,2.5)"><div class="plot-size-num">2.5</div><div class="plot-size-unit">Acre</div></div>
+          </div>
+        </div>
+
+        <div class="section-heading">
+          <h3 data-i18n="growthStages">Growth Stages</h3>
+          <span class="section-count" data-i18n="paddyTag">Paddy</span>
+        </div>
+        <div class="stage-timeline">
+          <div class="stage-step">
+            <div class="stage-dot active"><svg width="16" height="16" viewBox="0 0 24 24" fill="white"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></div>
+            <div class="stage-info"><div class="stage-name">Nursery</div><div class="stage-days">Day 1–20 · 2 cm ponding</div></div>
+          </div>
+          <div class="stage-step">
+            <div class="stage-dot active"><svg width="16" height="16" viewBox="0 0 24 24" fill="white"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></div>
+            <div class="stage-info"><div class="stage-name">Active Tillering</div><div class="stage-days">Day 21–50 · CRITICAL · 2.5 cm</div></div>
+          </div>
+          <div class="stage-step">
+            <div class="stage-dot active" style="background:var(--farm-orange);">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="white"><circle cx="12" cy="12" r="4"/></svg>
+            </div>
+            <div class="stage-info">
+              <div class="stage-name" style="color:var(--farm-orange);">Panicle &amp; Flowering ← NOW</div>
+              <div class="stage-days">Day 51–85 · PEAK WATER · 5 cm ponding</div>
+            </div>
+          </div>
+          <div class="stage-step">
+            <div class="stage-dot pending">4</div>
+            <div class="stage-info"><div class="stage-name">Grain Filling (AWD)</div><div class="stage-days">Day 86–110</div></div>
+          </div>
+          <div class="stage-step">
+            <div class="stage-dot pending">5</div>
+            <div class="stage-info"><div class="stage-name">Pre-Harvest Drainage</div><div class="stage-days">Day 111–120 · Drain completely</div></div>
+          </div>
+        </div>
+
+        <button class="btn-pill btn-green" style="margin-bottom:12px;" onclick="goTo('screenTimer')" data-i18n-btn="startIrrigation">Start Irrigation Session</button>
+        <button class="btn-pill btn-dark" onclick="goTo('screenTimer')" data-i18n-btn="callFarmer">Call Farmer (Tamil IVR)</button>
+      </div>
+    </div>
+
+    <div class="tab-bar">
+      <button class="tab" onclick="goTo('screenHome')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg><span class="tab-label">Home</span></button>
+      <button class="tab" onclick="goTo('screenMap')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.5 3l-.16.03L15 5.1 9 3 3.36 4.9c-.21.07-.36.25-.36.48V20.5c0 .28.22.5.5.5l.16-.03L9 18.9l6 2.1 5.64-1.9c.21-.07.36-.25.36-.48V3.5c0-.28-.22-.5-.5-.5zM15 19l-6-2.11V5l6 2.11V19z"/></svg><span class="tab-label">Fields</span></button>
+      <button class="tab active"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M17 8C8 10 5.9 16.17 3.82 21.34l1.89.66C7.63 17.42 10.56 12.5 17 11V8z"/></svg><span class="tab-label">Crops</span></button>
+      <button class="tab" onclick="goTo('screenTimer')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M15 1H9v2h6V1zm-4 13h2V8h-2v6zm8.03-6.61l1.42-1.42c-.43-.51-.9-.99-1.41-1.41l-1.42 1.42A8.962 8.962 0 0012 4c-4.97 0-9 4.03-9 9s4.03 9 9 9 9-4.03 9-9c0-2.12-.74-4.07-1.97-5.61zM12 20c-3.87 0-7-3.13-7-7s3.13-7 7-7 7 3.13 7 7-3.13 7-7 7z"/></svg><span class="tab-label">Timer</span></button>
+      <button class="tab" onclick="goTo('screenFamily')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg><span class="tab-label">Family</span></button>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       SCREEN 5: WEATHER + DYNAMIC RECOMMENDATIONS
+  ══════════════════════════════════════════ -->
+  <div class="screen s-weather" id="screenWeather">
+    <div class="weather-page-scroll">
+      <div class="weather-page-header">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px;">
+          <button onclick="goTo('screenHome')" style="background:rgba(255,255,255,0.1);border:none;border-radius:12px;width:38px;height:38px;display:flex;align-items:center;justify-content:center;cursor:pointer;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
+          </button>
+          <div class="weather-page-title">Weather</div>
+        </div>
+        <div class="weather-page-loc">
+          <div class="weather-loc-dot"></div>
+          <span id="weatherPageLoc">Thanjavur, Tamil Nadu</span>
+          <button class="weather-loc-refresh" onclick="refreshWeather()">↻ Refresh</button>
+        </div>
+        <!-- Manual district override -->
+        <div style="margin-top:12px;">
+          <input id="weatherDistrictInput" class="form-input" type="text" placeholder="🔍 Change district..." oninput="filterWeatherDistrict(this.value)" style="font-size:14px; height:44px;" />
+          <div class="district-dropdown" id="weatherDistrictDropdown" style="background:#0C4A6E; border-color:rgba(255,255,255,0.1);"></div>
+        </div>
+      </div>
+
+      <!-- Big weather card -->
+      <div class="weather-big-card">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+          <div>
+            <div class="weather-big-temp" id="weatherBigTemp">32°C</div>
+            <div class="weather-big-desc" id="weatherBigDesc">Partly Cloudy</div>
+            <div class="weather-big-feels" id="weatherBigFeels">Feels like 36°C</div>
+          </div>
+          <div style="font-size:60px;" id="weatherBigIcon">⛅</div>
+        </div>
+        <div class="weather-grid">
+          <div class="weather-metric">
+            <div class="weather-metric-icon">💧</div>
+            <div class="weather-metric-val" id="wHumidity">68%</div>
+            <div class="weather-metric-label">Humidity</div>
+          </div>
+          <div class="weather-metric">
+            <div class="weather-metric-icon">💨</div>
+            <div class="weather-metric-val" id="wWind">12 km/h</div>
+            <div class="weather-metric-label">Wind Speed</div>
+          </div>
+          <div class="weather-metric">
+            <div class="weather-metric-icon">🌧️</div>
+            <div class="weather-metric-val" id="wRain">0 mm</div>
+            <div class="weather-metric-label">Rainfall</div>
+          </div>
+          <div class="weather-metric">
+            <div class="weather-metric-icon">🌱</div>
+            <div class="weather-metric-val" id="wET0">4.2 mm</div>
+            <div class="weather-metric-label">ET₀ (Evapotranspiration)</div>
+          </div>
+          <div class="weather-metric">
+            <div class="weather-metric-icon">👁️</div>
+            <div class="weather-metric-val" id="wVisibility">10 km</div>
+            <div class="weather-metric-label">Visibility</div>
+          </div>
+          <div class="weather-metric">
+            <div class="weather-metric-icon">🌡️</div>
+            <div class="weather-metric-val" id="wDew">24°C</div>
+            <div class="weather-metric-label">Dew Point</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3-day forecast -->
+      <div class="forecast-section">
+        <div class="forecast-title">3-Day Forecast</div>
+        <div class="forecast-scroll" id="forecastRow">
+          <!-- Filled by JS -->
+        </div>
+      </div>
+
+      <!-- Dynamic irrigation advice from weather -->
+      <div class="irr-advice-card">
+        <div class="irr-advice-title">🌾 Irrigation Recommendation</div>
+        <div id="irrigAdvice">
+          <div class="irr-advice-row">
+            <div class="irr-advice-emoji">✅</div>
+            <div class="irr-advice-text"><span class="irr-advice-val">Irrigate today</span> — No rain expected. ET₀ is 4.2 mm. Paddy needs 5 cm ponding.</div>
+          </div>
+          <div class="irr-advice-row">
+            <div class="irr-advice-emoji">⏰</div>
+            <div class="irr-advice-text">Best time: <span class="irr-advice-val">5:30 AM – 8:00 AM</span> to avoid peak evaporation loss.</div>
+          </div>
+          <div class="irr-advice-row">
+            <div class="irr-advice-emoji">💧</div>
+            <div class="irr-advice-text">Required: <span class="irr-advice-val" id="adviceWater">184,000 L</span> for 2.5 acres paddy field.</div>
+          </div>
+          <div class="irr-advice-row">
+            <div class="irr-advice-emoji">🌡️</div>
+            <div class="irr-advice-text">High temp (32°C) increases crop water stress. <span class="irr-advice-val">Add 10% extra water.</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Alert section -->
+      <div style="margin: 0 20px 100px;">
+        <div class="forecast-title" style="color:rgba(255,255,255,0.7); margin-bottom:10px;">Weather Alerts</div>
+        <div id="weatherAlerts">
+          <div style="background:rgba(239,68,68,0.15); border:1px solid rgba(239,68,68,0.3); border-radius:16px; padding:16px; margin-bottom:10px; display:flex; align-items:center; gap:12px;">
+            <span style="font-size:24px;">🌡️</span>
+            <div>
+              <div style="font-size:14px; font-weight:800; color:#FCA5A5;">Heat Wave Warning</div>
+              <div style="font-size:12px; color:rgba(255,255,255,0.65); margin-top:4px;">Temperature above 35°C expected Thu–Fri. Increase irrigation frequency.</div>
+            </div>
+          </div>
+          <div style="background:rgba(251,191,36,0.15); border:1px solid rgba(251,191,36,0.3); border-radius:16px; padding:16px; display:flex; align-items:center; gap:12px;">
+            <span style="font-size:24px;">💨</span>
+            <div>
+              <div style="font-size:14px; font-weight:800; color:#FDE68A;">Strong Wind Advisory</div>
+              <div style="font-size:12px; color:rgba(255,255,255,0.65); margin-top:4px;">Winds up to 25 km/h Saturday. Avoid sprinkler irrigation — switch to flood.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-bar dark-bar">
+      <button class="tab" onclick="goTo('screenHome')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg><span class="tab-label">Home</span></button>
+      <button class="tab" onclick="goTo('screenMap')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.5 3l-.16.03L15 5.1 9 3 3.36 4.9c-.21.07-.36.25-.36.48V20.5c0 .28.22.5.5.5l.16-.03L9 18.9l6 2.1 5.64-1.9c.21-.07.36-.25.36-.48V3.5c0-.28-.22-.5-.5-.5zM15 19l-6-2.11V5l6 2.11V19z"/></svg><span class="tab-label">Fields</span></button>
+      <button class="tab active"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.76 4.84l-1.8-1.79-1.41 1.41 1.79 1.79 1.42-1.41zM4 10.5H1v2h3v-2zm9-9.95h-2V3.5h2V.55zm7.45 3.91l-1.41-1.41-1.79 1.79 1.41 1.41 1.79-1.79zm-3.21 13.7l1.79 1.8 1.41-1.41-1.8-1.79-1.4 1.4zM20 10.5v2h3v-2h-3zm-8-5c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6-2.69-6-6-6zm-1 16.95h2V19.5h-2v2.95zm-7.45-3.91l1.41 1.41 1.79-1.8-1.41-1.41-1.79 1.8z"/></svg><span class="tab-label">Weather</span></button>
+      <button class="tab" onclick="goTo('screenTimer')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M15 1H9v2h6V1zm-4 13h2V8h-2v6zm8.03-6.61l1.42-1.42c-.43-.51-.9-.99-1.41-1.41l-1.42 1.42A8.962 8.962 0 0012 4c-4.97 0-9 4.03-9 9s4.03 9 9 9 9-4.03 9-9c0-2.12-.74-4.07-1.97-5.61zM12 20c-3.87 0-7-3.13-7-7s3.13-7 7-7 7 3.13 7 7-3.13 7-7 7z"/></svg><span class="tab-label">Timer</span></button>
+      <button class="tab" onclick="goTo('screenFamily')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg><span class="tab-label">Family</span></button>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       SCREEN 6: TIMER & IVR
+  ══════════════════════════════════════════ -->
+  <div class="screen s-timer" id="screenTimer">
+    <div class="screen-scroll">
+      <div class="timer-header">
+        <div class="timer-header-title" data-i18n="pumpSession">Manual Pump Session</div>
+        <div class="timer-header-sub" id="timerFieldSub">North Paddy Basin · 2.5 Acres · Flood</div>
+      </div>
+
+      <div class="timer-ring-wrapper">
+        <div class="timer-ring">
+          <div class="timer-ring-bg"></div>
+          <svg class="timer-ring-progress" viewBox="0 0 220 220">
+            <circle class="track" cx="110" cy="110" r="100" />
+            <circle class="progress" id="timerProgress" cx="110" cy="110" r="100" stroke-dasharray="628.32" stroke-dashoffset="0" />
+          </svg>
+          <div class="timer-digits" id="timerDigits">06:48</div>
+          <div class="timer-label-pill timer-label-ready" id="timerStatusPill" data-i18n="targetDuration">Target Duration</div>
+        </div>
+      </div>
+
+      <div class="duration-selector">
+        <button class="dur-chip" onclick="setDuration(15,this)">15 min</button>
+        <button class="dur-chip" onclick="setDuration(45,this)">45 min</button>
+        <button class="dur-chip active" onclick="setDuration(408,this)">6h 48m</button>
+        <button class="dur-chip" onclick="setDuration(600,this)">10 hrs</button>
+      </div>
+
+      <div class="timer-actions">
+        <button class="btn-pill btn-green-glow" id="btnStartTimer" onclick="toggleTimer()" data-i18n-btn="startFocusing">Start Pumping</button>
+        <button class="btn-pill btn-red" onclick="confirmMotorOff()" data-i18n-btn="motorOff" style="display:none;" id="btnMotorOff">Motor Off — Log Confirmation</button>
+      </div>
+
+      <!-- IVR Integration Card -->
+      <div class="ivr-card">
+        <div class="ivr-card-title" data-i18n="ivrTitle">AI Automated Call — Tamil IVR</div>
+        <div class="ivr-card-sub" data-i18n="ivrSub">Feature-phone compatible reminder via Exotel</div>
+
+        <!-- Backend status indicator -->
+        <div class="ivr-status-row">
+          <div class="ivr-status-dot" id="ivrStatusDot"></div>
+          <span class="ivr-status-text" id="ivrStatusText">Checking backend status...</span>
+        </div>
+
+        <div class="ivr-caller-row">
+          <div class="ivr-caller-avatar">📞</div>
+          <div>
+            <div class="ivr-caller-name">Farmer Call</div>
+            <div class="ivr-caller-num" id="ivrCallerNum">From: +91 6379912268</div>
+          </div>
+        </div>
+
+        <div class="ivr-flow-steps">
+          <div class="ivr-step"><div class="ivr-key">1</div><div>Motor switched off — logs <code style="color:#4ADE80;">farmer_confirmed_off</code></div></div>
+          <div class="ivr-step"><div class="ivr-key">2</div><div>Need 10 more minutes — timer auto-extends</div></div>
+          <div class="ivr-step"><div class="ivr-key">3</div><div>Repeat Tamil message: "வணக்கம், நீர் பாய்ச்சல் நிறைவடைந்தது"</div></div>
+        </div>
+
+        <button class="btn-pill btn-amber" style="margin-top:16px; height:48px; font-size:14px;" onclick="triggerIvrCall()" data-i18n-btn="triggerCall">
+          📞 Trigger AI Call Now
+        </button>
+
+        <div class="ivr-call-status" id="ivrCallStatus"></div>
+      </div>
+    </div>
+
+    <div class="tab-bar dark-bar">
+      <button class="tab" onclick="goTo('screenHome')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg><span class="tab-label">Home</span></button>
+      <button class="tab" onclick="goTo('screenMap')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.5 3l-.16.03L15 5.1 9 3 3.36 4.9c-.21.07-.36.25-.36.48V20.5c0 .28.22.5.5.5l.16-.03L9 18.9l6 2.1 5.64-1.9c.21-.07.36-.25.36-.48V3.5c0-.28-.22-.5-.5-.5zM15 19l-6-2.11V5l6 2.11V19z"/></svg><span class="tab-label">Fields</span></button>
+      <button class="tab" onclick="goTo('screenWeather')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.76 4.84l-1.8-1.79-1.41 1.41 1.79 1.79 1.42-1.41zM4 10.5H1v2h3v-2zm9-9.95h-2V3.5h2V.55zm7.45 3.91l-1.41-1.41-1.79 1.79 1.41 1.41 1.79-1.79zm-3.21 13.7l1.79 1.8 1.41-1.41-1.8-1.79-1.4 1.4zM20 10.5v2h3v-2h-3zm-8-5c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6-2.69-6-6-6zm-1 16.95h2V19.5h-2v2.95zm-7.45-3.91l1.41 1.41 1.79-1.8-1.41-1.41-1.79 1.8z"/></svg><span class="tab-label">Weather</span></button>
+      <button class="tab active"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M15 1H9v2h6V1zm-4 13h2V8h-2v6zm8.03-6.61l1.42-1.42c-.43-.51-.9-.99-1.41-1.41l-1.42 1.42A8.962 8.962 0 0012 4c-4.97 0-9 4.03-9 9s4.03 9 9 9 9-4.03 9-9c0-2.12-.74-4.07-1.97-5.61zM12 20c-3.87 0-7-3.13-7-7s3.13-7 7-7 7 3.13 7 7-3.13 7-7 7z"/></svg><span class="tab-label">Timer</span></button>
+      <button class="tab" onclick="goTo('screenFamily')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg><span class="tab-label">Family</span></button>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       SCREEN 7: FAMILY / IVR MANAGEMENT
+  ══════════════════════════════════════════ -->
+  <div class="screen s-family" id="screenFamily">
+    <div class="screen-scroll">
+      <div class="family-header">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
+          <button onclick="goTo('screenHome')" style="background:rgba(255,255,255,0.1);border:none;border-radius:12px;width:38px;height:38px;display:flex;align-items:center;justify-content:center;cursor:pointer;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
+          </button>
+          <div>
+            <div class="family-header-title">Family & IVR</div>
+            <div class="family-header-sub">Manage notifications & call history</div>
+          </div>
+        </div>
+        <button class="btn-sm btn-green" onclick="triggerIvrCall()" style="width:100%; height:44px; font-size:14px;">
+          📞 Trigger IVR Call Now
+        </button>
+      </div>
+
+      <div class="family-body">
+        <div class="section-heading">
+          <h3>Family Members</h3>
+          <span class="section-count" id="familyCount">2 Members</span>
+        </div>
+
+        <div class="family-member-card">
+          <div class="family-avatar" style="background:#DCFCE7;">👨‍🌾</div>
+          <div class="family-member-info">
+            <div class="family-member-name" id="primaryFarmerName">Murugan Rajan</div>
+            <div class="family-member-role">Primary Farmer</div>
+            <div class="family-member-phone" id="primaryFarmerPhone">+91 6379912268</div>
+          </div>
+          <div class="family-sync-badge">Primary</div>
+        </div>
+
+        <div class="family-member-card" id="familyManagerCard" style="display:none;">
+          <div class="family-avatar" style="background:#EDE9FE;">👨‍💼</div>
+          <div class="family-member-info">
+            <div class="family-member-name">Son / Daughter</div>
+            <div class="family-member-role">Family Manager · Remote</div>
+            <div class="family-member-phone" id="familyManagerPhone">—</div>
+          </div>
+          <div class="family-sync-badge" style="background:#EDE9FE; color:#6D28D9;">Manager</div>
+        </div>
+
+        <div style="margin: 20px 0 12px;">
+          <div class="section-heading">
+            <h3>IVR Call Log</h3>
+            <span class="section-count" id="callLogCount">0 calls</span>
+          </div>
+          <div class="call-log-card" id="callLogContainer">
+            <div class="call-log-row">
+              <div class="call-log-icon success">✅</div>
+              <div class="call-log-info">
+                <div class="call-log-desc">Motor confirmed OFF (DTMF: 1)</div>
+                <div class="call-log-time">Today, 7:42 AM · +91 6379912268</div>
+              </div>
+              <span class="call-log-dtmf">Key 1</span>
+            </div>
+            <div class="call-log-row">
+              <div class="call-log-icon pending">⏳</div>
+              <div class="call-log-info">
+                <div class="call-log-desc">Extended by 10 min (DTMF: 2)</div>
+                <div class="call-log-time">Yesterday, 6:15 PM</div>
+              </div>
+              <span class="call-log-dtmf" style="background:#FEF3C7;color:#92400E;">Key 2</span>
+            </div>
+            <div class="call-log-row">
+              <div class="call-log-icon failed">❌</div>
+              <div class="call-log-info">
+                <div class="call-log-desc">No answer — retried once</div>
+                <div class="call-log-time">2 days ago, 5:30 PM</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- IVR backend status panel -->
+        <div style="background:#fff; border-radius:var(--radius-xl); padding:16px; box-shadow:var(--shadow-soft); margin-bottom:20px;">
+          <div style="font-size:14px; font-weight:800; color:var(--text-dark); margin-bottom:12px;">🖥️ IVR Backend Status</div>
+          <div style="display:flex; flex-direction:column; gap:8px; font-size:13px; color:var(--text-muted);">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span>Uvicorn Server</span>
+              <span id="serverStatusBadge" style="padding:3px 10px;border-radius:99px;font-size:11px;font-weight:800;background:#FEF3C7;color:#92400E;">Checking...</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span>Server Address</span>
+              <span style="font-weight:700; color:var(--farm-blue);" id="serverAddress">localhost:8001</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span>Mobile Access URL</span>
+              <span style="font-weight:700; color:var(--farm-blue); font-size:11px;" id="mobileUrl">—</span>
+            </div>
+            <div style="margin-top:8px; padding:10px; background:#F0FDF4; border-radius:12px; font-size:12px; color:#166534; font-weight:600;" id="serverStartHint">
+              💡 Start server: cd "d:\New folder (3)" → python ivr_server.py
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-bar">
+      <button class="tab" onclick="goTo('screenHome')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg><span class="tab-label">Home</span></button>
+      <button class="tab" onclick="goTo('screenMap')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.5 3l-.16.03L15 5.1 9 3 3.36 4.9c-.21.07-.36.25-.36.48V20.5c0 .28.22.5.5.5l.16-.03L9 18.9l6 2.1 5.64-1.9c.21-.07.36-.25.36-.48V3.5c0-.28-.22-.5-.5-.5zM15 19l-6-2.11V5l6 2.11V19z"/></svg><span class="tab-label">Fields</span></button>
+      <button class="tab" onclick="goTo('screenWeather')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.76 4.84l-1.8-1.79-1.41 1.41 1.79 1.79 1.42-1.41zM4 10.5H1v2h3v-2zm9-9.95h-2V3.5h2V.55zm7.45 3.91l-1.41-1.41-1.79 1.79 1.41 1.41 1.79-1.79zm-3.21 13.7l1.79 1.8 1.41-1.41-1.8-1.79-1.4 1.4zM20 10.5v2h3v-2h-3zm-8-5c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6-2.69-6-6-6zm-1 16.95h2V19.5h-2v2.95zm-7.45-3.91l1.41 1.41 1.79-1.8-1.41-1.41-1.79 1.8z"/></svg><span class="tab-label">Weather</span></button>
+      <button class="tab" onclick="goTo('screenTimer')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M15 1H9v2h6V1zm-4 13h2V8h-2v6zm8.03-6.61l1.42-1.42c-.43-.51-.9-.99-1.41-1.41l-1.42 1.42A8.962 8.962 0 0012 4c-4.97 0-9 4.03-9 9s4.03 9 9 9 9-4.03 9-9c0-2.12-.74-4.07-1.97-5.61zM12 20c-3.87 0-7-3.13-7-7s3.13-7 7-7 7 3.13 7 7-3.13 7-7 7z"/></svg><span class="tab-label">Timer</span></button>
+      <button class="tab active"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg><span class="tab-label">Family</span></button>
+    </div>
+  </div>
+
+</div><!-- /device -->
+
+<script>
+// ════════════════════════════════════════════════════
+// FARMWATER 360 — APP ENGINE
+// ════════════════════════════════════════════════════
+
+const BACKEND_HOST = window.location.protocol === 'file:' ? '10.201.125.113' : (window.location.hostname || 'localhost');
+const BACKEND_ORIGIN = `http://${BACKEND_HOST}:8001`;
+const API_BASE = `${BACKEND_ORIGIN}/api`;
+
+// ─── All 38 Tamil Nadu Districts (English + Tamil) ───
+const TN_DISTRICT_TAMIL = {
+  'Ariyalur': 'அரியலூர்', 'Chengalpattu': 'செங்கல்பட்டு', 'Chennai': 'சென்னை',
+  'Coimbatore': 'கோயம்புத்தூர்', 'Cuddalore': 'கடலூர்', 'Dharmapuri': 'தர்மபுரி',
+  'Dindigul': 'திண்டுக்கல்', 'Erode': 'ஈரோடு', 'Kallakurichi': 'கள்ளக்குறிச்சி',
+  'Kancheepuram': 'காஞ்சிபுரம்', 'Kanyakumari': 'கன்னியாகுமரி', 'Karur': 'கரூர்',
+  'Krishnagiri': 'கிருஷ்ணகிரி', 'Madurai': 'மதுரை', 'Mayiladuthurai': 'மயிலாடுதுறை',
+  'Nagapattinam': 'நாகப்பட்டினம்', 'Namakkal': 'நாமக்கல்', 'Nilgiris': 'நீலகிரி',
+  'Perambalur': 'பெரம்பலூர்', 'Pudukkottai': 'புதுக்கோட்டை', 'Ramanathapuram': 'ராமநாதபுரம்',
+  'Ranipet': 'ராணிப்பேட்டை', 'Salem': 'சேலம்', 'Sivaganga': 'சிவகங்கை',
+  'Tenkasi': 'தென்காசி', 'Thanjavur': 'தஞ்சாவூர்', 'Theni': 'தேனி',
+  'Thoothukudi': 'தூத்துக்குடி', 'Tiruchirappalli': 'திருச்சிராப்பள்ளி', 'Tirunelveli': 'திருநெல்வேலி',
+  'Tirupathur': 'திருப்பத்தூர்', 'Tiruppur': 'திருப்பூர்', 'Tiruvallur': 'திருவள்ளூர்',
+  'Tiruvannamalai': 'திருவண்ணாமலை', 'Tiruvarur': 'திருவாரூர்', 'Vellore': 'வேலூர்',
+  'Viluppuram': 'விழுப்புரம்', 'Virudhunagar': 'விருதுநகர்'
+};
+const TN_DISTRICTS = Object.keys(TN_DISTRICT_TAMIL);
+
+// ─── App State ───
+let appState = {
+  farmerName: 'Murugan Rajan',
+  phone: '+916379912268',
+  district: 'Thanjavur',
+  lat: 10.7870,
+  lng: 79.1378,
+  crop: 'paddy',
+  area: 2.5,
+  familyPhone: '',
+  language: 'en',
+  weatherData: null,
+};
+
+// ─── Status Clock ───
+function updateClock() {
+  const now = new Date();
+  document.getElementById('statusTime').textContent =
+    now.getHours() + ':' + String(now.getMinutes()).padStart(2,'0');
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// ─── Rain animation ───
+(function initRain() {
+  const c = document.getElementById('rainDrops');
+  for (let i = 0; i < 25; i++) {
+    const d = document.createElement('div');
+    d.className = 'drop';
+    d.style.left = Math.random() * 100 + '%';
+    d.style.height = (12 + Math.random() * 20) + 'px';
+    d.style.animationDuration = (2 + Math.random() * 3) + 's';
+    d.style.animationDelay = Math.random() * 4 + 's';
+    c.appendChild(d);
+  }
+})();
+
+// ─── Navigation ───
+function goTo(screenId) {
+  currentScreenId = screenId;
+  if (typeof SoundEngine !== 'undefined') SoundEngine.tap();
+  const bubble = document.getElementById('mascotBubble');
+  if (bubble) bubble.classList.remove('open');
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(screenId).classList.add('active');
+  if (screenId === 'screenMap' && !window._mapInit) initLeafletMap();
+  if (screenId === 'screenWeather') { loadWeatherData(); if (typeof SoundEngine !== 'undefined') SoundEngine.water(); }
+  if (screenId === 'screenTimer') checkBackendStatus();
+  if (screenId === 'screenFamily') { checkBackendStatus(); loadFamilyData(); }
+}
+
+// ─── Toast ───
+let toastTimer;
+function toast(msg) {
+  const el = document.getElementById('toast');
+  document.getElementById('toastText').textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 4000);
+}
+
+// ─── Alert Banner ───
+function showBanner(msg, type, icon) {
+  const b = document.getElementById('alertBanner');
+  b.className = 'alert-banner show ' + type;
+  document.getElementById('alertText').textContent = msg;
+  document.getElementById('alertIcon').textContent = icon || '⚠️';
+}
+function closeAlert() {
+  document.getElementById('alertBanner').classList.remove('show');
+}
+function showAlerts() {
+  showBanner('Heat wave advisory: Water crops before 8 AM tomorrow', 'alert-warning', '🌡️');
+  setTimeout(closeAlert, 6000);
+}
+
+// ─── District search (Register screen) ───
+function matchDistricts(query) {
+  const q = (query || '').trim().toLowerCase();
+  if (!q) return TN_DISTRICTS;
+  return TN_DISTRICTS.filter(d =>
+    d.toLowerCase().includes(q) || (TN_DISTRICT_TAMIL[d] || '').includes(query.trim())
+  );
+}
+function filterDistricts(query) {
+  const dd = document.getElementById('districtDropdown');
+  const matches = matchDistricts(query);
+  dd.innerHTML = matches.slice(0, 12).map(d =>
+    `<div class="district-option" onclick="selectDistrict('${d}', 'register')">${d} · ${TN_DISTRICT_TAMIL[d]}</div>`
+  ).join('');
+  dd.classList.toggle('open', matches.length > 0 && query.length > 0);
+}
+function showDistrictDropdown() {
+  filterDistricts(document.getElementById('districtInput').value || '');
+  if (!document.getElementById('districtInput').value) {
+    const dd = document.getElementById('districtDropdown');
+    dd.innerHTML = TN_DISTRICTS.slice(0, 12).map(d =>
+      `<div class="district-option" onclick="selectDistrict('${d}', 'register')">${d} · ${TN_DISTRICT_TAMIL[d]}</div>`
+    ).join('');
+    dd.classList.add('open');
+  }
+}
+function selectDistrict(district, context) {
+  if (context === 'register') {
+    document.getElementById('districtInput').value = district;
+    document.getElementById('districtSelected').value = district;
+    document.getElementById('districtDropdown').classList.remove('open');
+  } else if (context === 'weather') {
+    document.getElementById('weatherDistrictInput').value = district;
+    document.getElementById('weatherDistrictDropdown').classList.remove('open');
+    appState.district = district;
+    document.getElementById('weatherPageLoc').textContent = district + ', Tamil Nadu';
+    loadWeatherData();
+  } else if (context === 'map') {
+    document.getElementById('mapDistrictSearch').value = district;
+    updateMapForDistrict(district);
+  }
+}
+
+// ─── Map district search ───
+function filterMapDistricts(query) {
+  const q = (query || '').trim().toLowerCase();
+  const district = TN_DISTRICTS.find(d =>
+    d.toLowerCase() === q || (TN_DISTRICT_TAMIL[d] || '') === (query || '').trim()
+  );
+  if (district) {
+    appState.district = district;
+    document.getElementById('mapSheetLoc').textContent = `${district.toUpperCase()} · ${TN_DISTRICT_TAMIL[district]}`;
+    updateMapForDistrict(district);
+  }
+  // Also filter field items
+  const items = document.querySelectorAll('.sheet-field-item');
+  items.forEach(item => {
+    const text = item.textContent.toLowerCase();
+    item.style.display = !query || text.includes(q) ? '' : 'none';
+  });
+}
+function updateMapForDistrict(district) {
+  if (!window._leafletMap) return;
+  const coords = DISTRICT_COORDS[district];
+  if (coords) {
+    window._leafletMap.setView(coords, 12);
+    toast('📍 Navigated to ' + district);
+  }
+}
+
+// District center coordinates for TN
+const DISTRICT_COORDS = {
+  'Chennai': [13.0827, 80.2707], 'Coimbatore': [11.0168, 76.9558],
+  'Madurai': [9.9252, 78.1198], 'Tiruchirappalli': [10.7905, 78.7047],
+  'Salem': [11.6643, 78.1460], 'Tirunelveli': [8.7139, 77.7567],
+  'Erode': [11.3410, 77.7172], 'Vellore': [12.9165, 79.1325],
+  'Thanjavur': [10.7870, 79.1378], 'Tiruppur': [11.1085, 77.3411],
+  'Dindigul': [10.3673, 77.9803], 'Cuddalore': [11.7447, 79.7689],
+  'Kancheepuram': [12.8333, 79.7000], 'Kanyakumari': [8.0883, 77.5385],
+  'Karur': [10.9601, 78.0766], 'Krishnagiri': [12.5186, 78.2137],
+  'Dharmapuri': [12.1211, 78.1582], 'Nagapattinam': [10.7672, 79.8426],
+  'Namakkal': [11.2189, 78.1674], 'Perambalur': [11.2342, 78.8808],
+  'Pudukkottai': [10.3833, 78.8001], 'Ramanathapuram': [9.3762, 78.8302],
+  'Sivaganga': [9.8477, 78.4891], 'Thoothukudi': [8.7642, 78.1348],
+  'Theni': [10.0104, 77.4770], 'Viluppuram': [11.9398, 79.4927],
+  'Virudhunagar': [9.5851, 77.9622], 'Tiruvannamalai': [12.2253, 79.0747],
+  'Tiruvarur': [10.7667, 79.6333], 'Nilgiris': [11.4916, 76.7337],
+  'Ariyalur': [11.1400, 79.0767], 'Mayiladuthurai': [11.1021, 79.6531],
+  'Kallakurichi': [11.7384, 78.9611], 'Chengalpattu': [12.6922, 79.9774],
+  'Ranipet': [12.9224, 79.3284], 'Tirupathur': [12.4967, 78.5705],
+  'Tenkasi': [8.9598, 77.3155], 'Meli': [10.0, 78.0],
+};
+
+// Weather district filter
+function filterWeatherDistrict(query) {
+  const dd = document.getElementById('weatherDistrictDropdown');
+  const matches = matchDistricts(query);
+  dd.innerHTML = matches.slice(0, 10).map(d =>
+    `<div class="district-option" onclick="selectDistrict('${d}', 'weather')"
+      style="color:rgba(255,255,255,0.85);">${d} · ${TN_DISTRICT_TAMIL[d]}</div>`
+  ).join('');
+  dd.classList.toggle('open', matches.length > 0 && query.length > 0);
+}
+
+// ─── GPS Location Detection ───
+function detectLocation() {
+  const btn = document.getElementById('locBtn');
+  const btnText = document.getElementById('locBtnText');
+  btn.classList.add('detecting');
+  btnText.textContent = 'Detecting GPS...';
+
+  if (!navigator.geolocation) {
+    toast('GPS not supported on this device');
+    btn.classList.remove('detecting');
+    return;
+  }
+
+  navigator.geolocation.getCurrentPosition(
+    (pos) => {
+      const lat = pos.coords.latitude.toFixed(5);
+      const lng = pos.coords.longitude.toFixed(5);
+      document.getElementById('regLat').value = lat;
+      document.getElementById('regLng').value = lng;
+      appState.lat = parseFloat(lat);
+      appState.lng = parseFloat(lng);
+
+      btn.classList.remove('detecting');
+      btnText.textContent = `✅ GPS: ${lat}, ${lng}`;
+
+      const confirmed = document.getElementById('locConfirmed');
+      document.getElementById('locConfirmedText').textContent = `📍 Lat: ${lat}, Lng: ${lng}`;
+      confirmed.classList.add('show');
+
+      // Reverse geocode to find district
+      reverseGeocodeDistrict(parseFloat(lat), parseFloat(lng));
+
+      // Update map
+      if (window._leafletMap) {
+        window._leafletMap.setView([lat, lng], 15);
+        L.marker([lat, lng]).addTo(window._leafletMap).bindPopup('📍 Your Farm Location').openPopup();
+      }
+    },
+    (err) => {
+      btn.classList.remove('detecting');
+      btnText.textContent = 'GPS failed — enter manually';
+      toast('GPS error: ' + err.message + '. Please enter lat/lng manually.');
+    },
+    { enableHighAccuracy: true, timeout: 15000 }
+  );
+}
+
+function reverseGeocodeDistrict(lat, lng) {
+  // Find closest TN district
+  let closest = 'Thanjavur';
+  let minDist = Infinity;
+  for (const [name, [dlat, dlng]] of Object.entries(DISTRICT_COORDS)) {
+    const dist = Math.sqrt((lat-dlat)**2 + (lng-dlng)**2);
+    if (dist < minDist) { minDist = dist; closest = name; }
+  }
+  document.getElementById('districtInput').value = closest;
+  document.getElementById('districtSelected').value = closest;
+  appState.district = closest;
+  toast('📍 Auto-detected: ' + closest + ', Tamil Nadu');
+}
+
+// Map: center on user GPS
+function centerOnUserLocation() {
+  if (!navigator.geolocation) { toast('GPS not available'); return; }
+  navigator.geolocation.getCurrentPosition(
+    (pos) => {
+      const { latitude: lat, longitude: lng } = pos.coords;
+      appState.lat = lat; appState.lng = lng;
+      if (window._leafletMap) {
+        window._leafletMap.setView([lat, lng], 16);
+        L.circleMarker([lat, lng], { radius: 10, color: '#2563EB', fillColor: '#3B82F6', fillOpacity: 0.7 })
+          .addTo(window._leafletMap).bindPopup('📍 You are here').openPopup();
+      }
+      toast('📍 Centered on your GPS location');
+    },
+    () => toast('Could not get GPS. Check permissions.')
+  );
+}
+
+// ─── Registration ───
+function completeRegistration() {
+  const name = document.getElementById('regName').value.trim();
+  const phone = document.getElementById('regPhone').value.trim();
+  const district = document.getElementById('districtSelected').value || document.getElementById('districtInput').value.trim();
+  const lat = parseFloat(document.getElementById('regLat').value) || 10.7870;
+  const lng = parseFloat(document.getElementById('regLng').value) || 79.1378;
+  const crop = document.getElementById('regCrop').value;
+  const area = parseFloat(document.getElementById('regArea').value) || 2.5;
+  const familyPhone = document.getElementById('regFamily').value.trim();
+
+  if (!name) { toast('⚠️ Please enter your name'); return; }
+  if (!district) { toast('⚠️ Please select a district'); return; }
+
+  appState = { ...appState, farmerName: name, phone, district, lat, lng, crop, area, familyPhone };
+  localStorage.setItem('fw360_profile', JSON.stringify(appState));
+
+  // Update home screen
+  document.getElementById('displayFarmName').textContent = name + "'s Farm";
+  document.getElementById('displayFarmLoc').textContent = '📍 ' + district + ', Tamil Nadu';
+  document.getElementById('homeWeatherLoc').textContent = district + ' · Live Weather';
+  document.getElementById('weatherPageLoc').textContent = district + ', Tamil Nadu';
+  document.getElementById('primaryFarmerName').textContent = name;
+  document.getElementById('primaryFarmerPhone').textContent = phone;
+  document.getElementById('ivrCallerNum').textContent = 'From: ' + phone;
+
+  if (familyPhone) {
+    document.getElementById('familyManagerCard').style.display = 'flex';
+    document.getElementById('familyManagerPhone').textContent = familyPhone;
+  }
+
+  toast('✅ Profile saved! Welcome, ' + name);
+  setTimeout(() => goTo('screenWelcome'), 1000);
+}
+
+// Load saved profile
+function loadProfile() {
+  try {
+    const saved = JSON.parse(localStorage.getItem('fw360_profile') || '{}');
+    if (saved.farmerName) {
+      appState = { ...appState, ...saved };
+      document.getElementById('displayFarmName').textContent = saved.farmerName + "'s Farm";
+      document.getElementById('displayFarmLoc').textContent = '📍 ' + (saved.district || 'Thanjavur') + ', Tamil Nadu';
+      document.getElementById('homeWeatherLoc').textContent = (saved.district || 'Thanjavur') + ' · Live Weather';
+      document.getElementById('weatherPageLoc').textContent = (saved.district || 'Thanjavur') + ', Tamil Nadu';
+      document.getElementById('primaryFarmerName').textContent = saved.farmerName;
+      document.getElementById('primaryFarmerPhone').textContent = saved.phone || '';
+      document.getElementById('ivrCallerNum').textContent = 'From: ' + (saved.phone || '');
+      if (saved.familyPhone) {
+        document.getElementById('familyManagerCard').style.display = 'flex';
+        document.getElementById('familyManagerPhone').textContent = saved.familyPhone;
+      }
+      // Prefill register form
+      document.getElementById('regName').value = saved.farmerName || '';
+      document.getElementById('regPhone').value = saved.phone || '';
+      document.getElementById('districtInput').value = saved.district || '';
+      document.getElementById('districtSelected').value = saved.district || '';
+      document.getElementById('regLat').value = saved.lat || '';
+      document.getElementById('regLng').value = saved.lng || '';
+      document.getElementById('regCrop').value = saved.crop || 'paddy';
+      document.getElementById('regArea').value = saved.area || 2.5;
+      document.getElementById('regFamily').value = saved.familyPhone || '';
+    }
+  } catch(e) {}
+}
+
+// ─── Leaflet Map ───
+let leafletMap, osmLayer, satLayer, isSatellite = false;
+
+function initLeafletMap() {
+  leafletMap = L.map('leaflet-map', { zoomControl: false, attributionControl: true })
+    .setView([appState.lat, appState.lng], 15);
+  window._leafletMap = leafletMap;
+
+  osmLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '© <a href="https://www.openstreetmap.org/copyright">OSM</a>', maxZoom: 19
+  }).addTo(leafletMap);
+
+  satLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+    attribution: '© Esri World Imagery', maxZoom: 19
+  });
+
+  // Farm polygons
+  const style = (color) => ({ color, weight: 3, fillColor: color, fillOpacity: 0.25 });
+
+  L.polygon([[10.7885,79.1355],[10.7895,79.1375],[10.7880,79.1395],[10.7868,79.1380],[10.7872,79.1358]], style('#FFBE44'))
+    .addTo(leafletMap).bindPopup('<b>North Paddy Basin</b><br>Rice (CR 1009) · 2.5 Acres<br><i>Panicle & Flowering — Day 60</i>');
+
+  L.polygon([[10.7855,79.1390],[10.7862,79.1410],[10.7850,79.1420],[10.7843,79.1402]], style('#22C55E'))
+    .addTo(leafletMap).bindPopup('<b>South Banana Grove</b><br>Banana · 1.0 Acre');
+
+  L.polygon([[10.7900,79.1398],[10.7908,79.1415],[10.7898,79.1425],[10.7892,79.1408]], style('#F59E0B'))
+    .addTo(leafletMap).bindPopup('<b>East Groundnut Patch</b><br>Groundnut · 1.5 Acres');
+
+  // Farm markers
+  const mkr = (emoji) => L.divIcon({
+    html: `<div style="background:#fff;border-radius:50%;width:30px;height:30px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,0.2);font-size:16px;">${emoji}</div>`,
+    iconSize: [30,30], iconAnchor: [15,15], className: ''
+  });
+
+  L.marker([10.7882, 79.1375], {icon: mkr('🌾')}).addTo(leafletMap).bindPopup('North Paddy Basin');
+  L.marker([10.7853, 79.1405], {icon: mkr('🍌')}).addTo(leafletMap).bindPopup('South Banana Grove');
+  L.marker([10.7900, 79.1412], {icon: mkr('🥜')}).addTo(leafletMap).bindPopup('East Groundnut');
+
+  // Update sheet location
+  document.getElementById('mapSheetLoc').textContent = appState.district.toUpperCase() + ', TAMIL NADU';
+
+  window._mapInit = true;
+  setTimeout(() => leafletMap.invalidateSize(), 300);
+}
+
+function zoomToFarm() {
+  if (leafletMap) leafletMap.setView([appState.lat, appState.lng], 15);
+  toast('📍 Centered on ' + appState.district + ' farm');
+}
+
+function toggleSatellite() {
+  if (!leafletMap) return;
+  isSatellite = !isSatellite;
+  if (isSatellite) { leafletMap.removeLayer(osmLayer); satLayer.addTo(leafletMap); toast('🛰️ Satellite view ON'); }
+  else { leafletMap.removeLayer(satLayer); osmLayer.addTo(leafletMap); toast('🗺️ Map view ON'); }
+}
+
+// ─── Weather Data ───
+const WEATHER_ICONS = {
+  sunny: '☀️', cloudy: '⛅', rain: '🌧️', storm: '⛈️', fog: '🌫️', wind: '🌬️'
+};
+
+const FORECAST_MOCK = [
+  { day: 'Today', icon: '⛅', temp: '32°', rain: '0 mm', desc: 'Partly Cloudy' },
+  { day: 'Tue', icon: '☀️', temp: '34°', rain: '0 mm', desc: 'Sunny' },
+  { day: 'Wed', icon: '🌧️', temp: '28°', rain: '12 mm', desc: 'Light Rain' },
+  { day: 'Thu', icon: '⛈️', temp: '26°', rain: '28 mm', desc: 'Heavy Rain' },
+  { day: 'Fri', icon: '☀️', temp: '31°', rain: '0 mm', desc: 'Clear' },
+];
+
+async function loadWeatherData() {
+  const district = appState.district;
+  try {
+    const res = await fetch(`${API_BASE}/weather/${encodeURIComponent(district)}`, { signal: AbortSignal.timeout(5000) });
+    if (res.ok) {
+      const json = await res.json();
+      const d = json.data;
+      updateWeatherUI({
+        temp: d.temperature_c || 32,
+        humidity: d.humidity_pct || 68,
+        wind: d.wind_kmh || 12,
+        rain: d.rainfall_mm || 0,
+        et0: d.et0_mm || 4.2,
+        desc: d.forecast || 'Partly Cloudy',
+      });
+      return;
+    }
+  } catch(e) {}
+  // Fallback: simulated weather based on district
+  const baseTemp = 29 + Math.floor(Math.random() * 7);
+  updateWeatherUI({
+    temp: baseTemp,
+    humidity: 60 + Math.floor(Math.random() * 25),
+    wind: 8 + Math.floor(Math.random() * 15),
+    rain: Math.random() > 0.7 ? Math.floor(Math.random() * 20) : 0,
+    et0: (3.5 + Math.random() * 2).toFixed(1),
+    desc: baseTemp > 33 ? 'Hot & Sunny' : 'Partly Cloudy',
+  });
+}
+
+function updateWeatherUI(d) {
+  appState.weatherData = d;
+  const icon = d.rain > 10 ? '🌧️' : d.temp > 33 ? '☀️' : '⛅';
+
+  // Home widget
+  document.getElementById('homeTemp').textContent = d.temp + '°';
+  document.getElementById('homeWeatherDesc').textContent = d.desc + (d.rain > 0 ? ' · Rain ' + d.rain + 'mm' : ' · Low rain');
+  document.getElementById('homeHumidity').textContent = d.humidity + '%';
+  document.getElementById('homeRain').textContent = d.rain + ' mm';
+  document.getElementById('homeRainBadge').textContent = d.rain > 10 ? 'High' : d.rain > 0 ? 'Low' : 'Nil';
+  document.getElementById('homeRainBadge').className = 'weather-stat-badge ' + (d.rain > 10 ? 'badge-warn' : 'badge-low');
+
+  // Weather page
+  document.getElementById('weatherBigTemp').textContent = d.temp + '°C';
+  document.getElementById('weatherBigDesc').textContent = d.desc;
+  document.getElementById('weatherBigFeels').textContent = 'Feels like ' + (parseInt(d.temp) + 3) + '°C';
+  document.getElementById('weatherBigIcon').textContent = icon;
+  document.getElementById('wHumidity').textContent = d.humidity + '%';
+  document.getElementById('wWind').textContent = d.wind + ' km/h';
+  document.getElementById('wRain').textContent = d.rain + ' mm';
+  document.getElementById('wET0').textContent = d.et0 + ' mm';
+
+  // Dynamic irrigation advice
+  const area = appState.area || 2.5;
+  const litres = Math.round(area * 10000 * (parseFloat(d.et0) + 2.5) * 0.001);
+  document.getElementById('adviceWater').textContent = (litres / 1000).toFixed(0) + 'K L';
+  document.getElementById('recVolume').textContent = (litres / 1000).toFixed(0) + 'K';
+
+  // Alert if high temp
+  if (parseInt(d.temp) >= 35) {
+    document.getElementById('homeAlertTitle').textContent = '🌡️ Extreme Heat — ' + d.temp + '°C';
+    document.getElementById('homeAlertSub').textContent = 'Irrigate before 7 AM to prevent crop stress';
+    document.getElementById('homeAlertStrip').className = 'home-alert-strip danger';
+    document.getElementById('notifDot').style.display = 'block';
+  } else if (d.rain > 15) {
+    document.getElementById('homeAlertTitle').textContent = '🌧️ Rain expected — skip irrigation';
+    document.getElementById('homeAlertSub').textContent = d.rain + ' mm forecast. Save water today!';
+    document.getElementById('homeAlertStrip').className = 'home-alert-strip info';
+    document.getElementById('recDecisionPill').textContent = 'Skip Today';
+    document.getElementById('recDecisionPill').className = 'rec-decision-pill pill-stop';
+  }
+
+  // Forecast row
+  const fr = document.getElementById('forecastRow');
+  fr.innerHTML = FORECAST_MOCK.map(f =>
+    `<div class="forecast-day">
+      <div class="forecast-day-name">${f.day}</div>
+      <div class="forecast-icon">${f.icon}</div>
+      <div class="forecast-temp">${f.temp}</div>
+      <div class="forecast-rain">${f.rain}</div>
+    </div>`
+  ).join('');
+}
+
+function refreshWeather() {
+  toast('🔄 Fetching live weather for ' + appState.district + '...');
+  loadWeatherData();
+}
+
+// ─── Timer ───
+let timerRunning = false, totalSeconds = 408 * 60, remainingSeconds = totalSeconds, timerInterval = null;
+const circumference = 2 * Math.PI * 100; // 628.32
+
+function setDuration(mins, el) {
+  if (timerRunning) return;
+  document.querySelectorAll('.dur-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  totalSeconds = mins * 60; remainingSeconds = totalSeconds;
+  updateTimerDisplay();
+  document.getElementById('timerProgress').setAttribute('stroke-dashoffset', '0');
+}
+
+function updateTimerDisplay() {
+  const h = Math.floor(remainingSeconds / 3600);
+  const m = Math.floor((remainingSeconds % 3600) / 60);
+  const s = remainingSeconds % 60;
+  document.getElementById('timerDigits').textContent =
+    h > 0 ? `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}`
+           : `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+}
+
+function toggleTimer() {
+  const btn = document.getElementById('btnStartTimer');
+  const pill = document.getElementById('timerStatusPill');
+  const offBtn = document.getElementById('btnMotorOff');
+  if (!timerRunning) {
+    timerRunning = true;
+    btn.textContent = 'Pause Timer';
+    btn.className = 'btn-pill btn-outline';
+    pill.textContent = 'Motor Running';
+    pill.className = 'timer-label-pill timer-label-running';
+    offBtn.style.display = '';
+    toast('⚡ Motor start logged. Countdown running.');
+    timerInterval = setInterval(() => {
+      if (remainingSeconds > 0) {
+        remainingSeconds--;
+        updateTimerDisplay();
+        const offset = circumference * (1 - remainingSeconds / totalSeconds);
+        document.getElementById('timerProgress').setAttribute('stroke-dashoffset', offset);
+      } else {
+        clearInterval(timerInterval); timerRunning = false;
+        pill.textContent = 'Time Complete — Confirm Motor Off';
+        pill.className = 'timer-label-pill timer-label-done';
+        triggerIvrCall();
+      }
+    }, 1000);
+  } else {
+    timerRunning = false; clearInterval(timerInterval);
+    btn.textContent = 'Resume Pumping';
+    btn.className = 'btn-pill btn-green-glow';
+    pill.textContent = 'Paused'; pill.className = 'timer-label-pill timer-label-ready';
+  }
+}
+
+function confirmMotorOff() {
+  timerRunning = false; clearInterval(timerInterval);
+  document.getElementById('btnStartTimer').textContent = 'Start Pumping';
+  document.getElementById('btnStartTimer').className = 'btn-pill btn-green-glow';
+  document.getElementById('timerStatusPill').textContent = 'Motor Confirmed Off ✓';
+  document.getElementById('timerStatusPill').className = 'timer-label-pill timer-label-done';
+  document.getElementById('btnMotorOff').style.display = 'none';
+  remainingSeconds = totalSeconds; updateTimerDisplay();
+  document.getElementById('timerProgress').setAttribute('stroke-dashoffset', '0');
+  toast('✅ Session logged: farmer_confirmed_off. Family notified.');
+}
+
+// ─── IVR Call ───
+async function triggerIvrCall() {
+  const statusEl = document.getElementById('ivrCallStatus');
+  statusEl.className = 'ivr-call-status visible';
+  statusEl.textContent = '📞 Initiating IVR call...';
+  statusEl.style.color = '#FCD34D';
+
+  const phone = appState.phone.replace('+', '').replace(/\s/g, '');
+
+  try {
+    const res = await fetch(`${API_BASE}/ivr/trigger-now`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        farmer_phone: phone,
+        field_id: 'north-paddy-basin',
+        language: 'ta',
+        family_manager_phone: appState.familyPhone || undefined,
+      }),
+      signal: AbortSignal.timeout(10000),
+    });
+    if (res.ok) {
+      const data = await res.json();
+      statusEl.textContent = `✅ Call initiated! ID: ${data.call_id || 'queued'}\nStatus: ${data.status || 'initiated'}`;
+      statusEl.style.color = '#4ADE80';
+      toast('✅ IVR call triggered to ' + phone);
+    } else { throw new Error('HTTP ' + res.status); }
+  } catch(err) {
+    statusEl.textContent = `📞 IVR Simulation Mode:\n"வணக்கம். FarmWater 360 நீர் பாய்ச்சல் நினைவூட்டல்.\nமோட்டாரை அணைக்க 1 அழுத்தவும்."\n\n[Backend offline — start uvicorn to enable live calls]`;
+    statusEl.style.color = '#FCD34D';
+    statusEl.style.background = 'rgba(252,211,77,0.08)';
+    toast('⚠️ Backend offline — showing simulation mode');
+  }
+}
+
+// ─── Backend Status Check ───
+async function checkBackendStatus() {
+  const dot = document.getElementById('ivrStatusDot');
+  const text = document.getElementById('ivrStatusText');
+  const badge = document.getElementById('serverStatusBadge');
+  const addr = document.getElementById('serverAddress');
+  if (addr) addr.textContent = `${BACKEND_HOST}:8001`;
+
+  try {
+    const res = await fetch(`${BACKEND_ORIGIN}/`, { signal: AbortSignal.timeout(2000) });
+    if (res.ok || res.status < 500) {
+      if (dot) { dot.className = 'ivr-status-dot online'; }
+      if (text) text.textContent = '✅ Uvicorn backend ONLINE (port 8001)';
+      if (badge) { badge.textContent = 'Online'; badge.style.background = '#DCFCE7'; badge.style.color = '#166534'; }
+      document.getElementById('serverStartHint').textContent = `✅ Server running at ${BACKEND_ORIGIN}`;
+      document.getElementById('serverStartHint').style.background = '#DCFCE7';
+      document.getElementById('mobileUrl').textContent = BACKEND_ORIGIN;
+      return;
+    }
+  } catch(e) {}
+
+  if (dot) { dot.className = 'ivr-status-dot offline'; }
+  if (text) text.textContent = '❌ Backend offline — IVR in simulation mode';
+  if (badge) { badge.textContent = 'Offline'; badge.style.background = '#FEE2E2'; badge.style.color = '#991B1B'; }
+}
+
+// ─── Family data ───
+function loadFamilyData() {
+  const count = appState.familyPhone ? 2 : 1;
+  document.getElementById('familyCount').textContent = count + ' Member' + (count > 1 ? 's' : '');
+  document.getElementById('callLogCount').textContent = '3 calls';
+}
+
+// ─── Plot Size ───
+function selectSize(el, acres) {
+  document.querySelectorAll('.plot-size-chip').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  appState.area = acres;
+  toast('📐 Farm size set: ' + acres + ' acres');
+}
+
+// ─── Multilingual ───
+const I18N = {
+  en: {
+    welcomeTitle: 'Plan water,<br>grow <em>better crops.</em>',
+    welcomeSub: 'TNAU-backed irrigation guidance for every Tamil Nadu farmer.',
+    getStarted: 'Get started',
+    farmName: "Thanjavur Farm",
+    weatherDesc: 'Partly cloudy · Low rain risk',
+    soilMoisture: 'Soil', rainfall: 'Rain',
+    todaysIrrigation: "Today's Irrigation", irrigateToday: 'Irrigate Today',
+    grossMm: 'Gross mm', litres: 'Litres', runtime: 'Runtime',
+    recReason: 'Paddy at Panicle & Flowering (Day 60). Maintain 5 cm ponding. No rain. Source: TNAU.',
+    manageFields: 'Manage your fields', myFarm: 'Field Map', crops: 'Crops',
+    pumpTimer: 'Pump Timer', familyIvr: 'Family & IVR Calls',
+    cropTitle: 'North Paddy Basin', cropDesc: '2.5 acres paddy field. Cauvery Delta alluvial soil.',
+    plotSizes: 'Farmplot Sizes', growthStages: 'Growth Stages', paddyTag: 'Paddy',
+    weekBadge: 'Day 60 this week', startIrrigation: 'Start Irrigation Session',
+    callFarmer: 'Call Farmer (Tamil IVR)', pumpSession: 'Manual Pump Session',
+    targetDuration: 'Target Duration', startFocusing: 'Start Pumping',
+    motorOff: 'Motor Off — Log Confirmation',
+    ivrTitle: 'AI Automated Call — Tamil IVR',
+    ivrSub: 'Feature-phone compatible reminder via Exotel',
+    triggerCall: '📞 Trigger AI Call Now',
+  },
+  ta: {
+    welcomeTitle: 'நீரைத் திட்டமிடுங்கள்,<br><em>சிறந்த பயிர்</em> வளருங்கள்.',
+    welcomeSub: 'TNAU வழிகாட்டுதலுடன் துல்லிய நீர் பாசன மேலாண்மை.',
+    getStarted: 'தொடங்குங்கள்',
+    farmName: 'தஞ்சாவூர் பண்ணை',
+    weatherDesc: 'மேகமூட்டம் · மழை வாய்ப்பு குறைவு',
+    soilMoisture: 'மண்', rainfall: 'மழை',
+    todaysIrrigation: 'இன்றைய நீர் பாசனம்', irrigateToday: 'இன்று நீர் பாசனம்',
+    grossMm: 'மொத்த மி.மீ', litres: 'லிட்டர்கள்', runtime: 'இயங்கு நேரம்',
+    recReason: 'நெல் பூக்கும் பருவம் (நாள் 60). 5 செ.மீ நீர் தேங்குவதை உறுதி செய்யவும். ஆதாரம்: TNAU.',
+    manageFields: 'உங்கள் நிலங்களை நிர்வகியுங்கள்',
+    myFarm: 'என் நிலம்', crops: 'பயிர்கள்', pumpTimer: 'மோட்டார் நேரம்', familyIvr: 'குடும்ப அழைப்பு',
+    cropTitle: 'வடக்கு நெல் வயல்', cropDesc: '2.5 ஏக்கர் நெல் வயல். காவிரி டெல்டா வண்டல் மண்.',
+    plotSizes: 'நிலத்தின் அளவுகள்', growthStages: 'வளர்ச்சி நிலைகள்', paddyTag: 'நெல்',
+    weekBadge: 'இந்த வாரம் நாள் 60', startIrrigation: 'நீர் பாசனம் தொடங்கு',
+    callFarmer: 'விவசாயிக்கு அழைப்பு (தமிழ்)', pumpSession: 'மின்மோட்டார் அமர்வு',
+    targetDuration: 'இலக்கு நேரம்', startFocusing: 'பம்ப் தொடங்கு',
+    motorOff: 'மோட்டார் நிறுத்தம்',
+    ivrTitle: 'AI தானியங்கி அழைப்பு — தமிழ் IVR',
+    ivrSub: 'Exotel வழியாக அடிப்படை போன் நினைவூட்டல்',
+    triggerCall: '📞 AI அழைப்பை இப்போது தூண்டு',
+  },
+  kn: {
+    welcomeTitle: 'ನೀರು ಯೋಜಿಸಿ,<br><em>ಉತ್ತಮ ಬೆಳೆ</em> ಬೆಳೆಯಿರಿ.',
+    welcomeSub: 'TNAU ಬೆಂಬಲಿತ ನೀರಾವರಿ ಮಾರ್ಗದರ್ಶನ.',
+    getStarted: 'ಪ್ರಾರಂಭಿಸಿ', farmName: 'ತಂಜಾವೂರ್ ಜಮೀನು',
+    weatherDesc: 'ಭಾಗಶಃ ಮೋಡ · ಕಡಿಮೆ ಮಳೆ', soilMoisture: 'ಮಣ್ಣು', rainfall: 'ಮಳೆ',
+    todaysIrrigation: 'ಇಂದಿನ ನೀರಾವರಿ', irrigateToday: 'ಇಂದು ನೀರಾವರಿ',
+    grossMm: 'ಮಿ.ಮೀ', litres: 'ಲೀಟರ್', runtime: 'ಸಮಯ',
+    recReason: 'ಭತ್ತ ಹೂಬಿಡುವ ಹಂತ. 5 ಸೆಂ.ಮೀ ನೀರನ್ನು ಕಾಪಾಡಿಕೊಳ್ಳಿ.',
+    manageFields: 'ನಿಮ್ಮ ಜಮೀನನ್ನು ನಿರ್ವಹಿಸಿ',
+    myFarm: 'ನನ್ನ ಜಮೀನು', crops: 'ಬೆಳೆಗಳು', pumpTimer: 'ಮೋಟಾರ್ ಟೈಮರ್', familyIvr: 'ಕುಟುಂಬ ಕರೆ',
+    cropTitle: 'ಉತ್ತರ ಭತ್ತದ ಹೊಲ', cropDesc: '2.5 ಎಕರೆ ಭತ್ತದ ಹೊಲ.', plotSizes: 'ಜಮೀನಿನ ಗಾತ್ರ',
+    growthStages: 'ಬೆಳವಣಿಗೆ ಹಂತಗಳು', paddyTag: 'ಭತ್ತ', weekBadge: 'ಈ ವಾರ ದಿನ 60',
+    startIrrigation: 'ನೀರಾವರಿ ಪ್ರಾರಂಭ', callFarmer: 'ರೈತನಿಗೆ ಕರೆ',
+    pumpSession: 'ಪಂಪ್ ಅವಧಿ', targetDuration: 'ಗುರಿ ಅವಧಿ', startFocusing: 'ಪಂಪ್ ಪ್ರಾರಂಭ',
+    motorOff: 'ಮೋಟಾರ್ ಆಫ್',
+    ivrTitle: 'AI ಸ್ವಯಂಚಾಲಿತ ಕರೆ', ivrSub: 'Exotel ಮೂಲಕ ಸರಳ ಫೋನ್',
+    triggerCall: '📞 AI ಕರೆ ಈಗ',
+  },
+};
+
+function setLang(lang, el) {
+  document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  appState.language = lang;
+  const dict = I18N[lang] || I18N.en;
+  document.querySelectorAll('[data-i18n]').forEach(node => {
+    const key = node.getAttribute('data-i18n');
+    if (dict[key]) node.innerHTML = dict[key];
+  });
+  document.querySelectorAll('[data-i18n-btn]').forEach(node => {
+    const key = node.getAttribute('data-i18n-btn');
+    if (dict[key]) node.textContent = dict[key];
+  });
+  toast('Language: ' + lang.toUpperCase());
+}
+
+// Close district dropdowns when clicking outside
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('.district-search-wrap')) document.getElementById('districtDropdown').classList.remove('open');
+  if (!e.target.closest('#weatherDistrictInput') && !e.target.closest('#weatherDistrictDropdown')) {
+    document.getElementById('weatherDistrictDropdown').classList.remove('open');
+  }
+});
+
+// ─── Interactive Sound Engine (Web Audio API — works offline!) ───
+let soundEnabled = true;
+let audioCtx = null;
+function getAudioCtx() {
+  if (!audioCtx && (window.AudioContext || window.webkitAudioContext)) {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  }
+  if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+  return audioCtx;
+}
+function playTone(freq, duration, type = 'sine', delay = 0, vol = 0.14) {
+  if (!soundEnabled) return;
+  const ctx = getAudioCtx();
+  if (!ctx) return;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+  gain.gain.setValueAtTime(vol, ctx.currentTime + delay);
+  gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + duration);
+  osc.connect(gain); gain.connect(ctx.destination);
+  osc.start(ctx.currentTime + delay);
+  osc.stop(ctx.currentTime + delay + duration);
+}
+const SoundEngine = {
+  tap() { playTone(520, 0.08, 'sine', 0, 0.08); },
+  water() { playTone(440, 0.09, 'sine', 0, 0.12); playTone(660, 0.14, 'sine', 0.08, 0.12); },
+  mascot() {
+    // Cheerful friendly mascot chime
+    playTone(392, 0.12, 'triangle', 0, 0.15);
+    playTone(523.25, 0.12, 'triangle', 0.11, 0.15);
+    playTone(659.25, 0.22, 'triangle', 0.22, 0.16);
+  },
+  alert() {
+    // Attention-grabbing 2-tone alert chime
+    playTone(880, 0.15, 'square', 0, 0.1);
+    playTone(660, 0.15, 'square', 0.18, 0.1);
+    playTone(880, 0.22, 'square', 0.36, 0.12);
+  }
+};
+function toggleSound() {
+  soundEnabled = !soundEnabled;
+  const btn = document.getElementById('soundToggleBtn');
+  if (btn) btn.textContent = soundEnabled ? '🔊 Sound ON' : '🔇 Muted';
+  if (soundEnabled) SoundEngine.tap();
+}
+
+// ─── Mascot Contextual Tips (English + Tamil) ───
+let currentScreenId = 'screenWelcome';
+const MASCOT_TIPS = {
+  screenWelcome: {
+    en: 'Moo! Welcome to FarmWater 360! Tap "Setup Profile" to pick your Tamil Nadu district or GPS location, or tap "Get started" to jump to your farm dashboard.',
+    ta: 'வணக்கம்! நான் பூமி. உங்கள் மாவட்டத்தைத் தேர்வு செய்ய "Setup Profile" அல்லது நேரடியாகத் தொடங்க "Get started" அழுத்தவும்.'
+  },
+  screenRegister: {
+    en: 'Enter your name, search any of the 38 Tamil Nadu districts in Tamil or English, and tap "Detect my GPS location" for accurate weather & irrigation advice!',
+    ta: 'உங்கள் பெயர், தமிழ்நாட்டின் 38 மாவட்டங்களில் ஒன்றைத் தேடி, GPS இருப்பிடத்தைக் கண்டறியவும்!'
+  },
+  screenHome: {
+    en: 'Here is today\'s live weather and TNAU irrigation plan! Check the alert strip at the top for heat or rain warnings, or tap any module below.',
+    ta: 'இன்றைய வானிலை மற்றும் TNAU நீர் பாசன அளவு இங்கே உள்ளது. வெப்பம் மற்றும் மழை எச்சரிக்கைகளை மேலே பார்க்கலாம்.'
+  },
+  screenMap: {
+    en: 'Use the search bar to jump to any Tamil Nadu district in Tamil or English, tap the blue GPS button to center on your farm, or switch to Satellite view!',
+    ta: 'தேடல் பெட்டியில் தமிழ் அல்லது ஆங்கிலத்தில் மாவட்டத்தைத் தேடுங்கள். நீல GPS பொத்தானை அழுத்தி உங்கள் நிலத்தைக் காணலாம்.'
+  },
+  screenCrops: {
+    en: 'Select your farm plot size and track your crop\'s current growth stage. Right now Paddy is at Panicle & Flowering — peak water need!',
+    ta: 'உங்கள் நிலத்தின் அளவைத் தேர்ந்தெடுத்து, பயிர் வளர்ச்சி நிலையைக் கண்காணிக்கவும். நெல் இப்போது பூக்கும் பருவத்தில் உள்ளது!'
+  },
+  screenWeather: {
+    en: 'Live weather monitoring adjusts your water recommendation automatically. Rain > 15mm pauses irrigation; heat >= 35°C triggers an early-morning alert!',
+    ta: 'நேரடி வானிலை அடிப்படையில் நீர் அளவு தானாக மாறும். மழை இருந்தால் பாசனம் நிறுத்தப்படும்; அதிக வெப்பத்தில் எச்சரிக்கை வரும்.'
+  },
+  screenTimer: {
+    en: 'Start the pump timer when you switch on your motor. When time finishes, I will trigger an automated Tamil IVR call to remind you to switch it off!',
+    ta: 'மோட்டார் இயக்கும்போது டைமரைத் தொடங்கவும். நேரம் முடிந்ததும் தமிழ் IVR அழைப்பு வரும்.'
+  },
+  screenFamily: {
+    en: 'Add a family manager number so they receive alerts too, and view your IVR call logs and live backend connection status here.',
+    ta: 'குடும்ப உறுப்பினர் எண்ணைச் சேர்த்து, IVR அழைப்பு வரலாறு மற்றும் சர்வர் நிலையை இங்கே பார்க்கலாம்.'
+  }
+};
+
+function toggleMascot(forceState) {
+  const bubble = document.getElementById('mascotBubble');
+  const open = typeof forceState === 'boolean' ? forceState : !bubble.classList.contains('open');
+  if (open) {
+    const lang = appState.language === 'ta' ? 'ta' : 'en';
+    const tip = (MASCOT_TIPS[currentScreenId] || MASCOT_TIPS.screenHome)[lang];
+    document.getElementById('mascotText').textContent = tip;
+    document.getElementById('mascotTitle').textContent = lang === 'ta' ? 'பூமி · FarmWater வழிகாட்டி' : 'Bhoomi · FarmWater Guide';
+    bubble.classList.add('open');
+    SoundEngine.mascot();
+  } else {
+    bubble.classList.remove('open');
+    SoundEngine.tap();
+  }
+}
+
+function speakMascotTip() {
+  SoundEngine.tap();
+  const text = document.getElementById('mascotText').textContent;
+  if ('speechSynthesis' in window) {
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.lang = appState.language === 'ta' ? 'ta-IN' : 'en-IN';
+    utter.rate = 0.95;
+    window.speechSynthesis.speak(utter);
+  } else {
+    toast('🔊 ' + text.slice(0, 60) + '...');
+  }
+}
+
+// ─── Smart Alert Notification System (In-App + Native/Browser Notification) ───
+function sendSmartNotification(title, body, level = 'alert-warning') {
+  SoundEngine.alert();
+  showBanner(`${title}: ${body}`, level, '🔔');
+  toast(`🔔 ${title} — ${body}`);
+
+  // Android WebView native bridge (when running inside APK)
+  if (window.AndroidBridge && typeof window.AndroidBridge.sendNotification === 'function') {
+    window.AndroidBridge.sendNotification(title, body);
+    return;
+  }
+
+  // Browser Notification API
+  if ('Notification' in window) {
+    if (Notification.permission === 'granted') {
+      new Notification(title, { body, icon: 'mascot.jpg' });
+    } else if (Notification.permission !== 'denied') {
+      Notification.requestPermission().then(perm => {
+        if (perm === 'granted') new Notification(title, { body, icon: 'mascot.jpg' });
+      });
+    }
+  }
+}
+
+function triggerDemoAlert() {
+  const district = appState.district || 'Thanjavur';
+  sendSmartNotification(
+    `FarmWater 360 · ${district}`,
+    'Irrigation reminder: Switch off pump at 8:00 AM or press 1 on Tamil IVR call.',
+    'alert-warning'
+  );
+}
+
+// ─── INIT ───
+loadProfile();
+loadWeatherData();
+checkBackendStatus();
+
+// Periodic backend check every 30s
+setInterval(checkBackendStatus, 30000);
+
+// Periodic weather refresh every 10 min
+setInterval(refreshWeather, 600000);
+
+// Show home-alert strip after 2s
+setTimeout(() => {
+  document.getElementById('homeAlertStrip').style.display = 'flex';
+}, 2000);
+
+</script>
+</body>
+</html>

@@ -1,0 +1,31 @@
+# Secrets
+.env
+*.keystore
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+backend/*.db
+*.db
+
+# Android / Gradle build output
+android/.gradle/
+android/app/.gradle/
+android/build/
+android/app/build/
+android/build_direct/
+android/local.properties
+.idea/
+*.iml
+
+# Build artifacts
+dist/
+*.apk
+*.apk.idsig
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
