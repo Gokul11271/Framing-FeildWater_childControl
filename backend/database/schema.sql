@@ -128,6 +128,7 @@ create table if not exists notifications (
   user_id          integer not null references users(id) on delete cascade,
   family_member_id integer references family_members(id) on delete set null,
   kind             varchar(30) not null,
+  device_id        varchar(64),
   title            varchar(200) not null,
   message          text not null,
   status           varchar(12) not null default 'queued',

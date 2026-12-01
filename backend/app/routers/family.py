@@ -59,10 +59,23 @@ def family_feed(db: Session = Depends(get_db), user: User = Depends(current_user
 
 
 @router.get("/notifications")
-def notifications(db: Session = Depends(get_db), user: User = Depends(current_user)) -> list[dict]:
-    rows = (db.query(Notification).filter_by(user_id=user.id, family_member_id=None)
-            .order_by(Notification.created_at.desc()).limit(50))
-    return [notification_out(n) for n in rows]
+def notifications(request: Request, after: int | None = None, db: Session = Depends(get_db),
+                  user: User = Depends(current_user)) -> list[dict]:
+    """Account notifications, newest first. ?after=<id> returns only newer ones (for device polling);
+    notifications caused by the calling phone (X-Device-Id) are left out."""
+    q = db.query(Notification).filter_by(user_id=user.id, family_member_id=None)
+    if after is not None:
+        q = q.filter(Notification.id > after)
+        device = request.headers.get("x-device-id")
+        if device:
+            q = q.filter((Notification.device_id.is_(None)) | (Notification.device_id != device))
+    return [notification_out(n) for n in q.order_by(Notification.id.desc()).limit(50)]
+
+
+@router.get("/notifications/latest-id")
+def notifications_latest_id(db: Session = Depends(get_db), user: User = Depends(current_user)) -> dict:
+    row = db.query(Notification.id).filter_by(user_id=user.id).order_by(Notification.id.desc()).first()
+    return {"id": row[0] if row else 0}
 
 
 # --------------------------------------------------------------------- IVR

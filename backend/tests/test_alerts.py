@@ -99,3 +99,19 @@ def test_twilio_sms_request(monkeypatch):
     msg = type("M", (), {"phone": "9876543210", "body": "hello"})()
     assert asyncio.run(sms_service._twilio_send(msg)) == "SM1"
     assert seen["url"].endswith("/Messages.json") and seen["body"]["To"] == "+919876543210" and seen["body"]["Body"] == "hello"
+
+
+def test_device_notifications_skip_own_phone(client):
+    r = client.post("/api/auth/register", json={"name": "Kumar", "phone": "9840077777", "pin": "2468", "language": "ta"})
+    tok = r.json()["token"]
+    a = {"Authorization": f"Bearer {tok}", "X-Device-Id": "phone-A"}
+    b = {"Authorization": f"Bearer {tok}", "X-Device-Id": "phone-B"}
+    start = client.get("/api/notifications/latest-id", headers=a).json()["id"]
+    fid = client.post("/api/fields", headers=a, json={"name": "Thottam", "area_acres": 1, "soil_id": "clay"}).json()["id"]
+    sid = client.post("/api/irrigation/start", headers=a, json={"field_id": fid, "planned_minutes": 20}).json()["id"]
+    client.post("/api/irrigation/complete", headers=a, json={"session_id": sid})
+    # phone A did it -> nothing new for A; phone B (e.g. the son's phone) gets both, in Tamil
+    assert client.get(f"/api/notifications?after={start}", headers=a).json() == []
+    got = client.get(f"/api/notifications?after={start}", headers=b).json()
+    assert [n["kind"] for n in got] == ["irrigation_completed", "irrigation_started"]
+    assert "பாசனம்" in got[0]["title"] and "Thottam" in got[0]["title"]

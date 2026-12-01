@@ -26,8 +26,10 @@
   }
 
   function stageForPlantingDate(cropId, isoDate, today) {
-    const days = daysSince(isoDate, today);
-    const stages = crop(cropId).stages;
+    const c = crop(cropId);
+    let days = daysSince(isoDate, today);
+    if (c.perennial) days %= c.duration_days;   // trees: the season repeats every year
+    const stages = c.stages;
     for (const st of stages) if (days <= st.to_day) return st;
     return stages[stages.length - 1];
   }

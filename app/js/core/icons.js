@@ -112,7 +112,9 @@
   }
 
   function cropIcon(id, cls) {
-    return '<svg class="crop-ic ' + (cls || "") + '" viewBox="0 0 48 48" aria-hidden="true">' + (CROPS[id] || CROPS.paddy) + "</svg>";
+    const generic = '<circle cx="24" cy="24" r="20" fill="#e3f2dd"/><path d="M24 38V22" stroke="#2e7d32" stroke-width="2.6" stroke-linecap="round"/>' +
+      '<path d="M24 26c-7 0-11-5-11-11 7 0 11 4 11 11ZM24 22c0-7 4-11 11-11 0 7-4 11-11 11Z" fill="#43a047"/>';
+    return '<svg class="crop-ic ' + (cls || "") + '" viewBox="0 0 48 48" aria-hidden="true">' + (CROPS[id] || generic) + "</svg>";
   }
 
   const LOGO =

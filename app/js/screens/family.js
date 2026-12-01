@@ -70,15 +70,12 @@
     const lang = s.ivrPreviewLang || s.profile.language || "ta";
     const calls = s.ivrCalls.slice(0, 10);
     return '<div class="split-2"><div class="col">' +
-      '<div class="card"><div class="card-head"><h3>' + FW.icon("phone-call") + esc(FW.t("ivr_how")) + "</h3></div>" +
-      '<ol class="ivr-steps"><li>' + FW.icon("timer") + "<span>" + esc(FW.t("ivr_step1")) + "</span></li><li>" + FW.icon("phone-call") + "<span>" + esc(FW.t("ivr_step2")) + "</span></li><li>" + FW.icon("keypad") + "<span>" + esc(FW.t("ivr_step3")) + "</span></li></ol>" +
-      '<div class="dtmf"><span><b>1</b>' + esc(FW.t("ivr_key1")) + "</span><span><b>2</b>" + esc(FW.t("ivr_key2")) + "</span><span><b>3</b>" + esc(FW.t("ivr_key3")) + "</span></div></div>" +
       '<div class="card"><div class="card-head"><h3>' + FW.icon("volume") + esc(FW.t("ivr_message")) + "</h3></div>" +
-      FW.ui.chips("ivrlang", ["ta", "en", "kn", "ml"].map((l) => ({ value: l, label: FW.t("lang_" + l) })), lang) +
+      FW.ui.chips("ivrlang", ["ta", "en"].map((l) => ({ value: l, label: FW.t("lang_" + l) })), lang) +
       '<blockquote class="script" id="ivrScript">' + esc(FW.ivr.script(lang)) + "</blockquote>" +
       '<div class="row gap wrap"><button class="btn btn-soft" id="ivrPlay">' + FW.icon("volume") + esc(FW.t("play_message")) + "</button>" +
       '<button class="btn btn-primary" id="ivrSim">' + FW.icon("phone-call") + esc(FW.t(FW.api.realIvr() ? "test_call" : "simulate_call")) + "</button></div>" +
-      '<p class="muted small">' + esc(FW.t(FW.api.realIvr() ? "ivr_real_note" : FW.api.linked() ? "ivr_mock_note" : "ivr_offline_note")) + "</p></div></div>" +
+      "</div></div>" +
       '<div class="col">' + (FW.api.linked() ? '<div class="card" id="ivrServer"><p class="muted small">…</p></div>' : "") +
       '<div class="card"><div class="card-head"><h3>' + FW.icon("history") + esc(FW.t("call_history")) + "</h3></div>" +
       (calls.length ? '<ul class="history">' + calls.map((c) => '<li class="' + (c.response ? "completed" : "") + '">' + FW.icon(c.response ? "check-circle" : c.status === "no_answer" ? "phone-off" : "phone") +
@@ -104,7 +101,7 @@
       FW.ui.chips("mch", [{ value: "app", label: FW.t("channel_app"), icon: FW.icon("bell") }, { value: "sms", label: FW.t("channel_sms"), icon: FW.icon("message") }, { value: "ivr", label: FW.t("channel_ivr"), icon: FW.icon("phone-call") }], "app") +
       '<p class="field-hint">' + esc(FW.t("ivr_for_basic_phone")) + "</p>" +
       '<span class="field-label">' + esc(FW.t("call_language")) + "</span>" +
-      FW.ui.chips("mlang", ["ta", "en", "kn", "ml"].map((l) => ({ value: l, label: FW.t("lang_" + l) })), v.language) +
+      FW.ui.chips("mlang", ["ta", "en"].map((l) => ({ value: l, label: FW.t("lang_" + l) })), v.language) +
       '<button class="btn btn-primary block mt" id="mSave">' + FW.icon("check") + esc(FW.t("save")) + "</button>", { title: FW.t("add_family_member") });
     FW.ui.bindChips(sh.el, "mch", (x) => (v.channel = x));
     FW.ui.bindChips(sh.el, "mlang", (x) => (v.language = x));

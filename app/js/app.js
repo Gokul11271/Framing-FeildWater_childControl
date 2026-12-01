@@ -1,5 +1,9 @@
 /* Bootstrap: language, router, sync, online/offline status. */
 (function () {
+  // Only Tamil and English are offered; move older Kannada/Malayalam choices to English.
+  const st = FW.store.get();
+  if (st.lang && !["ta", "en"].includes(st.lang)) FW.store.update((s) => { s.lang = "en"; s.profile.language = "en"; }, { local: true });
+
   function applyLang() {
     const lang = FW.store.get().lang || "ta";
     document.documentElement.lang = lang;

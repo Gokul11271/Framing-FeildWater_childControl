@@ -97,7 +97,7 @@
     const pct = ((ctx.step - 1) / (ctx.steps - 1)) * 100;
     return '<div class="stepper" aria-label="' + esc(FW.t("step_x_of_y", { x: ctx.step, y: ctx.steps })) + '">' +
       '<div class="stepper-meta"><span class="stepper-count">' + esc(FW.t("step_x_of_y", { x: ctx.step, y: ctx.steps })) + "</span>" +
-      '<span class="stepper-next">' + (ctx.step < ctx.steps ? esc(FW.t("next_label")) + ": " + esc(FW.t(STEP_KEYS[ctx.step])) : "") + "</span></div>" +
+      "</div>" +
       '<div class="stepper-track"><div class="stepper-fill" style="width:' + pct + '%"></div>' +
       STEP_KEYS.map((k, i) => '<span class="stepper-dot ' + (i + 1 < ctx.step ? "done" : i + 1 === ctx.step ? "now" : "") + '" title="' + esc(FW.t(k)) + '" style="left:' + (i / (ctx.steps - 1)) * 100 + '%"></span>').join("") +
       "</div>" +
@@ -137,7 +137,7 @@
       '<div class="screen-main">' +
       '<header class="appbar"><div class="container appbar-row ' + (out.wide ? "wide" : "") + '">' +
       (back ? '<button class="icon-btn" data-back aria-label="' + esc(FW.t("back")) + '">' + FW.icon("arrow-left") + "</button>" : '<span class="appbar-logo">' + FW.LOGO + "</span>") +
-      '<div class="appbar-title"><h1>' + esc(FW.t(screen.titleKey)) + "</h1>" + (screen.subKey ? "<p>" + esc(FW.t(screen.subKey)) + "</p>" : "") + "</div>" +
+      '<div class="appbar-title"><h1>' + esc(FW.t(screen.titleKey)) + "</h1></div>" +
       '<div class="appbar-actions" id="appbarActions">' + (out.actions || "") + syncChip() + "</div></div>" +
       '<div class="container ' + (out.wide ? "wide" : "") + '">' + stepper(ctx) + "</div></header>" +
       '<div class="screen-body"><div class="container ' + (out.wide ? "wide" : "") + '">' + out.body + "</div></div>" +
@@ -195,7 +195,7 @@
     opts = opts || {};
     return '<label class="field ' + (opts.cls || "") + '"><span class="field-label">' + (opts.icon ? FW.icon(opts.icon) : "") + esc(label) +
       (opts.optional ? ' <em>' + esc(FW.t("optional")) + "</em>" : "") + "</span>" + input +
-      (opts.hint ? '<span class="field-hint">' + esc(opts.hint) + "</span>" : "") + '<span class="field-err"></span></label>';
+      '<span class="field-err"></span></label>';
   }
 
   function setError(input, msg) {

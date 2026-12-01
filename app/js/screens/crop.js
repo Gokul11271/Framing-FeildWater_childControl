@@ -12,10 +12,10 @@
       const day = FW.engine.daysSince(draft.planting_date);
       const st = FW.engine.stageForPlantingDate(draft.crop_id, draft.planting_date);
       draft.stage_id = st.id;
-      const over = day > crop.duration_days;
+      const over = !crop.perennial && day > crop.duration_days;
       return '<div class="stage-auto ' + (over ? "warn" : "") + '">' + FW.icon(over ? "alert" : "calendar") +
-        "<div><b>" + esc(FW.t("day_n", { n: Math.max(0, day) })) + " · " + esc(FW.fmt.name(st)) + "</b><small>" +
-        esc(over ? FW.t("crop_over_duration", { d: crop.duration_days }) : FW.t("stage_auto_note")) + "</small></div></div>";
+        "<div><b>" + esc(crop.perennial ? FW.fmt.name(st) : FW.t("day_n", { n: Math.max(0, day) }) + " · " + FW.fmt.name(st)) + "</b>" +
+        (over ? "<small>" + esc(FW.t("crop_over_duration", { d: crop.duration_days })) + "</small>" : "") + "</div></div>";
     }
     return "";
   }
@@ -23,20 +23,37 @@
   function stageChips() {
     if (!draft.crop_id) return "";
     const crop = FW.engine.crop(draft.crop_id);
-    return FW.ui.chips("stage", crop.stages.map((st) => ({ value: st.id, label: FW.fmt.name(st), sub: FW.t("days_range", { a: st.from_day, b: st.to_day }) })), draft.stage_id, { cls: "chips-wrap chips-stage" });
+    return FW.ui.chips("stage", crop.stages.map((st) => ({ value: st.id, label: FW.fmt.name(st) })), draft.stage_id, { cls: "chips-wrap chips-stage" });
   }
 
   function varietyChips() {
     if (!draft.crop_id) return "";
     const crop = FW.engine.crop(draft.crop_id);
+    if (!crop.varieties.length) return "";
     return FW.ui.chips("variety", crop.varieties.map((v) => ({ value: v, label: v })), draft.variety, { cls: "chips-wrap" });
+  }
+
+  function varietyBlock() {
+    const chips = varietyChips();
+    return chips ? '<div class="card-head"><h3>' + FW.icon("sprout") + esc(FW.t("variety")) + "</h3></div>" + chips + '<div class="mt"></div>' : "";
+  }
+
+  const GROUPS = [["field", "crops_field"], ["veg", "crops_veg"], ["fruit", "crops_fruit"]];
+  function cropSelect() {
+    return '<div class="crop-pick"><span class="crop-pick-ic" id="cropIc">' + (draft.crop_id ? FW.cropIcon(draft.crop_id) : FW.icon("sprout")) + "</span>" +
+      '<select id="cCrop" class="input" aria-label="' + esc(FW.t("select_crop")) + '"><option value="">' + esc(FW.t("select_crop")) + "</option>" +
+      GROUPS.map(([cat, key]) => '<optgroup label="' + esc(FW.t(key)) + '">' +
+        FW.AGRONOMY.crops.filter((c) => c.category === cat)
+          .sort((a, b) => FW.fmt.name(a).localeCompare(FW.fmt.name(b)))
+          .map((c) => '<option value="' + c.id + '"' + (c.id === draft.crop_id ? " selected" : "") + ">" + esc(FW.fmt.name(c)) +
+            (FW.store.get().lang === "ta" ? " (" + esc(c.name.en) + ")" : "") + "</option>").join("") + "</optgroup>").join("") +
+      "</select></div>";
   }
 
   function cropSection() {
     return '<div class="card" id="cropDetails"' + (draft.crop_id ? "" : " hidden") + ">" +
-      '<div class="card-head"><h3>' + FW.icon("sprout") + esc(FW.t("variety")) + ' <em class="muted small">' + esc(FW.t("optional")) + "</em></h3></div>" +
-      '<div id="varietyBox">' + varietyChips() + "</div>" +
-      '<div class="card-head mt"><h3>' + FW.icon("calendar") + esc(FW.t("planting_date")) + "</h3></div>" +
+      '<div id="varietyBox">' + varietyBlock() + "</div>" +
+      '<div class="card-head"><h3>' + FW.icon("calendar") + esc(FW.t("planting_date")) + "</h3></div>" +
       '<input id="cDate" class="input" type="date" max="' + today() + '" value="' + esc(draft.planting_date || "") + '">' +
       '<div id="stageAuto">' + stageInfo() + "</div>" +
       '<div class="card-head mt"><h3>' + FW.icon("leaf") + esc(FW.t("growth_stage")) + "</h3>" +
@@ -64,13 +81,11 @@
           FW.icon("soil") + esc(FW.fmt.name(soil)) + '</span><a class="link" href="#/field?id=' + esc(field.id) + '">' + FW.icon("pencil") + esc(FW.t("edit")) + "</a></div>" +
           '<div class="split-2"><div class="col">' +
           '<div class="card"><div class="card-head"><h3>' + FW.icon("sprout") + esc(FW.t("select_crop")) + "</h3></div>" +
-          '<div class="crop-grid" role="radiogroup">' + FW.AGRONOMY.crops.map((c) =>
-            '<button type="button" role="radio" aria-checked="' + (c.id === draft.crop_id) + '" class="crop-card ' + (c.id === draft.crop_id ? "on" : "") + '" data-crop="' + c.id + '">' +
-            FW.cropIcon(c.id) + "<span>" + esc(FW.fmt.name(c)) + '</span><i class="tick">' + FW.icon("check") + "</i></button>").join("") + "</div></div>" +
+          cropSelect() + "</div>" +
           '<div class="card"><div class="card-head"><h3>' + FW.icon("droplets") + esc(FW.t("irrigation_type")) + "</h3></div>" +
-          FW.ui.chips("method", FW.AGRONOMY.methods.map((m) => ({ value: m.id, label: FW.fmt.name(m), icon: FW.icon(METHOD_ICONS[m.id]), sub: FW.t("efficiency_pct", { n: Math.round(m.efficiency * 100) }) })), draft.method_id, { cls: "chips-grid" }) +
+          FW.ui.chips("method", FW.AGRONOMY.methods.map((m) => ({ value: m.id, label: FW.fmt.name(m), icon: FW.icon(METHOD_ICONS[m.id]) })), draft.method_id, { cls: "chips-grid" }) +
           "</div></div>" +
-          '<div class="col">' + cropSection() + FW.mascot.html({ size: "sm", say: FW.t("mascot_crop") }) + "</div></div>",
+          '<div class="col">' + cropSection() + "</div></div>",
         footer: '<button class="btn btn-primary btn-lg block" id="cNext">' + esc(ctx.onboarding ? FW.t("next_water") : FW.t("save_see_water")) + FW.icon("arrow-right") + "</button>",
       };
     },
@@ -83,21 +98,18 @@
 
       const refreshCropParts = () => {
         $("#cropDetails").hidden = !draft.crop_id;
-        $("#varietyBox").innerHTML = varietyChips();
+        $("#varietyBox").innerHTML = varietyBlock();
         $("#stageBox").innerHTML = stageChips();
         $("#stageAuto").innerHTML = stageInfo();
         FW.ui.bindChips(root, "variety", (x) => (draft.variety = x));
         FW.ui.bindChips(root, "stage", (x) => (draft.stage_id = x));
       };
 
-      $(".crop-grid").addEventListener("click", (e) => {
-        const b = e.target.closest("[data-crop]");
-        if (!b) return;
-        root.querySelectorAll(".crop-card").forEach((x) => { x.classList.toggle("on", x === b); x.setAttribute("aria-checked", x === b); });
-        if (draft.crop_id !== b.dataset.crop) { draft.crop_id = b.dataset.crop; draft.variety = null; draft.stage_id = null; }
+      $("#cCrop").addEventListener("change", (e) => {
+        draft.crop_id = e.target.value || null; draft.variety = null; draft.stage_id = null;
+        $("#cropIc").innerHTML = draft.crop_id ? FW.cropIcon(draft.crop_id) : FW.icon("sprout");
+        $("#cropIc").classList.remove("bounce"); void $("#cropIc").offsetWidth; $("#cropIc").classList.add("bounce");
         refreshCropParts();
-        b.classList.add("bounce");
-        setTimeout(() => b.classList.remove("bounce"), 500);
       });
       FW.ui.bindChips(root, "method", (x) => (draft.method_id = x));
       FW.ui.bindChips(root, "variety", (x) => (draft.variety = x));

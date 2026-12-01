@@ -47,12 +47,11 @@
         '<button class="btn btn-ghost block" id="tOverride">' + esc(FW.t("irrigate_anyway")) + "</button></div>";
     }
     return '<div class="timer-card idle">' +
-      '<ol class="howto"><li>' + FW.icon("zap") + esc(FW.t("howto_1")) + "</li><li>" + FW.icon("play") + esc(FW.t("howto_2")) + "</li><li>" + FW.icon("bell") + esc(FW.t("howto_3")) + "</li></ol>" +
       '<div class="stepper-input"><button class="icon-btn" id="tMinus" aria-label="-5">' + FW.icon("minus") + "</button>" +
       '<div><b id="tMin">' + esc(FW.fmt.duration(state.minutes)) + "</b><small>" + esc(FW.t("planned_duration")) + "</small></div>" +
       '<button class="icon-btn" id="tPlus" aria-label="+5">' + FW.icon("plus") + "</button></div>" +
       '<button class="btn btn-primary btn-xl block pulse" id="tStart">' + FW.icon("play") + esc(FW.t("start_irrigation")) + "</button>" +
-      '<p class="muted small center">' + esc(reminderText()) + "</p></div>";
+      "</div>";
   }
 
   function reminderText() {

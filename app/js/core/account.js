@@ -76,9 +76,11 @@
   }
 
   function clearLocal() {
+    const b = window.AndroidBridge;
+    if (b && b.clearAccount) try { b.clearAccount(); } catch (e) { /* ignore */ }
     FW.alarm.stop();
     S().sessions.filter((x) => x.status === "running").forEach((x) => FW.reminders.cancel(x));
-    FW.store.reset({ keep: ["lang", "settings", "lastPhone"] });
+    FW.store.reset({ keep: ["lang", "settings", "lastPhone", "deviceId"] });
   }
 
   /** Log out. Saves pending changes to the cloud first; asks before losing anything. */

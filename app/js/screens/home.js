@@ -128,7 +128,7 @@
           '<div class="card profile-card"><span class="avatar lg">' + esc((p.name || "?").slice(0, 1).toUpperCase()) + "</span><div><h3>" + esc(p.name) + "</h3><small>+91 " + esc(p.phone) + "</small><small>" +
           esc([p.village, p.district].filter(Boolean).join(", ")) + '</small></div><a class="icon-btn" href="#/register" aria-label="' + esc(FW.t("edit")) + '">' + FW.icon("pencil") + "</a></div>" +
           '<div class="card"><div class="card-head"><h3>' + FW.icon("language") + esc(FW.t("app_language")) + "</h3></div>" +
-          FW.ui.chips("plang", ["ta", "en", "kn", "ml"].map((l) => ({ value: l, label: FW.t("lang_" + l) })), s.lang) + "</div>" +
+          FW.ui.chips("plang", ["ta", "en"].map((l) => ({ value: l, label: FW.t("lang_" + l) })), s.lang) + "</div>" +
           '<div class="card"><div class="card-head"><h3>' + FW.icon("bell") + esc(FW.t("reminder_method")) + "</h3></div>" +
           FW.ui.chips("pch", [{ value: "app", label: FW.t("channel_app"), icon: FW.icon("bell") }, { value: "sms", label: FW.t("channel_sms"), icon: FW.icon("message") }, { value: "ivr", label: FW.t("channel_ivr"), icon: FW.icon("phone-call") }], p.reminder_channel, { cls: "chips-lg" }) +
           '<label class="switch row-switch"><input type="checkbox" id="pSound"' + (s.settings.sound ? " checked" : "") + "><span></span>" + esc(FW.t("sound_voice")) + "</label></div>" +
@@ -148,9 +148,6 @@
           '<button class="btn btn-danger" id="pLogout">' + FW.icon("log-out") + esc(FW.t("logout")) + "</button></div>" +
           (linked ? '<button class="link danger" id="pLogoutAll">' + FW.icon("log-out") + esc(FW.t("logout_all")) + "</button>" : "") +
           "</div>" +
-          '<div class="card"><div class="card-head"><h3>' + FW.icon("info") + esc(FW.t("about")) + "</h3></div>" +
-          '<p class="small">' + esc(FW.t("about_text")) + '</p><ul class="refs">' + FW.AGRONOMY.references.map((r) => "<li>" + esc(r) + "</li>").join("") + "</ul>" +
-          '<p class="muted small">FarmWater 360 · v2.0 · data ' + esc(FW.AGRONOMY.version) + "</p></div>" +
           "</div></div>",
       };
     },

@@ -8,12 +8,28 @@ the app picks up when it syncs.
 from __future__ import annotations
 
 import logging
+from contextvars import ContextVar
 
 from sqlalchemy.orm import Session
 
 from ..models import Field, FamilyMember, IrrigationSession, Notification, User
 
 log = logging.getLogger("farmwater.notify")
+current_device: ContextVar[str | None] = ContextVar("current_device", default=None)
+
+TEXT = {
+    "irrigation_started": {"en": ("Irrigation started: {field}", "{farmer} started irrigation for about {minutes} min."),
+                           "ta": ("பாசனம் தொடங்கியது: {field}", "{farmer} சுமார் {minutes} நிமிடம் பாசனம் தொடங்கினார்.")},
+    "irrigation_completed": {"en": ("Irrigation completed: {field}", "Motor switched OFF ({via})."),
+                             "ta": ("பாசனம் முடிந்தது: {field}", "மோட்டார் அணைக்கப்பட்டது ({via}).")},
+    "motor_off_reminder": {"en": ("Please switch OFF the motor", "Irrigation time for {field} is over."),
+                           "ta": ("மோட்டாரை அணைக்கவும்", "{field} வயலின் பாசன நேரம் முடிந்தது.")},
+}
+
+
+def _text(user: User, kind: str, **values) -> tuple[str, str]:
+    t = TEXT[kind].get(user.language, TEXT[kind]["en"])
+    return t[0].format(**values), t[1].format(**values)
 
 
 def _deliver(n: Notification) -> None:
@@ -21,10 +37,11 @@ def _deliver(n: Notification) -> None:
 
 
 def notify(db: Session, user: User, kind: str, title: str, message: str, include_family: bool = True) -> None:
-    rows = [Notification(user_id=user.id, kind=kind, title=title, message=message)]
+    device = current_device.get()
+    rows = [Notification(user_id=user.id, kind=kind, title=title, message=message, device_id=device)]
     if include_family:
         for fm in db.query(FamilyMember).filter_by(user_id=user.id, channel="app"):
-            rows.append(Notification(user_id=user.id, family_member_id=fm.id, kind=kind, title=title, message=message))
+            rows.append(Notification(user_id=user.id, family_member_id=fm.id, kind=kind, title=title, message=message, device_id=device))
     for n in rows:
         db.add(n)
         _deliver(n)
@@ -37,18 +54,18 @@ def _field_name(db: Session, session: IrrigationSession) -> str:
 
 def irrigation_started(db: Session, user: User, session: IrrigationSession) -> None:
     from . import sms_service  # local import: avoids a cycle via ivr_service
-    notify(db, user, "irrigation_started", f"Irrigation started: {_field_name(db, session)}",
-           f"{user.name} started irrigation for about {session.planned_minutes} minutes.")
+    notify(db, user, "irrigation_started", *_text(user, "irrigation_started", field=_field_name(db, session),
+                                                  farmer=user.name, minutes=session.planned_minutes))
     sms_service.on_started(db, user, session)
 
 
 def irrigation_completed(db: Session, user: User, session: IrrigationSession, via: str = "app") -> None:
     from . import sms_service
-    notify(db, user, "irrigation_completed", f"Irrigation completed: {_field_name(db, session)}",
-           f"Motor switched off (confirmed via {via.upper()}).")
+    notify(db, user, "irrigation_completed", *_text(user, "irrigation_completed", field=_field_name(db, session),
+                                                    via="IVR" if via == "ivr" else "App"))
     sms_service.on_completed(db, user, session)
 
 
 def motor_off_reminder(db: Session, user: User, session: IrrigationSession) -> None:
-    notify(db, user, "motor_off_reminder", "Please switch OFF the motor",
-           f"Planned irrigation time for {_field_name(db, session)} is complete.", include_family=False)
+    notify(db, user, "motor_off_reminder", *_text(user, "motor_off_reminder", field=_field_name(db, session)),
+           include_family=False)

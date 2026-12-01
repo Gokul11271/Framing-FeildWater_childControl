@@ -3,11 +3,7 @@
   const LANGS = [
     { id: "ta", glyph: "அ", name: "தமிழ்", en: "Tamil" },
     { id: "en", glyph: "A", name: "English", en: "English" },
-    { id: "kn", glyph: "ಕ", name: "ಕನ್ನಡ", en: "Kannada" },
-    { id: "ml", glyph: "മ", name: "മലയാളം", en: "Malayalam" },
   ];
-  const FLOW_ICONS = ["sparkle", "user", "pin", "sprout", "droplet", "cloud-sun", "timer", "users"];
-  const STEP_KEYS = ["step_welcome", "step_register", "step_map", "step_crop", "step_water", "step_weather", "step_irrigation", "step_family"];
 
   FW.screens = FW.screens || {};
   FW.screens.welcome = {
@@ -27,7 +23,6 @@
           "</div>" +
           '<div class="welcome-card">' +
           "<h1>" + FW.esc(FW.t("welcome_title")) + "</h1>" +
-          '<p class="lead">' + FW.esc(FW.t("welcome_text")) + "</p>" +
           '<h2 class="section-title">' + FW.icon("language") + FW.esc(FW.t("choose_language")) + "</h2>" +
           '<div class="lang-grid" role="radiogroup">' +
           LANGS.map((l) => '<button type="button" role="radio" aria-checked="' + (l.id === cur) + '" class="lang-card ' + (l.id === cur ? "on" : "") + '" data-lang="' + l.id + '">' +
@@ -36,9 +31,7 @@
           "</div>" +
           '<button class="btn btn-primary btn-lg block" id="getStarted">' + FW.esc(FW.t("get_started")) + FW.icon("arrow-right") + "</button>" +
           (FW.store.get().onboarded ? "" : '<p class="center muted">' + FW.esc(FW.t("already_registered")) + ' <a class="link" href="#/login" id="toLogin">' + FW.esc(FW.t("login")) + "</a></p>") +
-          '<ol class="flow-preview" aria-label="' + FW.esc(FW.t("how_it_works")) + '">' +
-          STEP_KEYS.map((k, i) => '<li style="--d:' + i * 70 + 'ms"><span class="fp-ic">' + FW.icon(FLOW_ICONS[i]) + "</span><span>" + FW.esc(FW.t(k)) + "</span></li>").join("") +
-          "</ol></div></div>",
+          "</div></div>",
       };
     },
     mount(root) {

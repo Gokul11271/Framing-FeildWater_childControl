@@ -1,5 +1,5 @@
 /*
- * Translations: English, Tamil, Kannada, Malayalam.
+ * Translations: Tamil and English.
  * FW.t(key, vars, lang) -> string; missing keys fall back to English.
  */
 (function () {
@@ -8,7 +8,7 @@
     welcome_title: "Welcome to FarmWater 360",
     welcome_text: "Plan irrigation, save water and grow healthier crops with smart, weather-aware recommendations.",
     choose_language: "Choose your language", get_started: "Get Started", how_it_works: "How it works",
-    lang_ta: "தமிழ்", lang_en: "English", lang_kn: "ಕನ್ನಡ", lang_ml: "മലയാളം",
+    lang_ta: "தமிழ்", lang_en: "English",
     step_welcome: "Welcome", step_register: "Register", step_map: "Map & Field", step_crop: "Crop & Plan",
     step_water: "Water Plan", step_weather: "Weather", step_irrigation: "Irrigation", step_family: "Family / IVR",
     step_x_of_y: "Step {x} of {y}", next_label: "Next",
@@ -76,7 +76,7 @@
     delete_field: "Delete this field", delete_field_q: "Delete {name} and its history?",
 
     crop_title: "Crop & irrigation plan", crop_sub: "Select your crop, growth stage and irrigation type",
-    select_crop: "Select crop", variety: "Variety", planting_date: "Planting / sowing date", growth_stage: "Growth stage",
+    select_crop: "Select crop", crops_field: "Field crops", crops_veg: "Vegetables", crops_fruit: "Fruits", variety: "Variety", planting_date: "Planting / sowing date", growth_stage: "Growth stage",
     set_manually: "Set manually", day_n: "Day {n}", days_range: "Day {a}-{b}",
     stage_auto_note: "Stage is updated automatically every day", crop_over_duration: "Past the usual {d}-day crop duration - check the date",
     irrigation_type: "Irrigation type", efficiency_pct: "{n}% efficient",
@@ -263,7 +263,7 @@
     delete_field: "இந்த வயலை நீக்கு", delete_field_q: "{name} மற்றும் அதன் வரலாற்றை நீக்கவா?",
 
     crop_title: "பயிர் & நீர்ப்பாசன திட்டம்", crop_sub: "பயிர், வளர்ச்சி நிலை, பாசன முறையைத் தேர்ந்தெடுக்கவும்",
-    select_crop: "பயிரைத் தேர்ந்தெடுக்கவும்", variety: "ரகம்", planting_date: "நடவு / விதைப்பு தேதி", growth_stage: "வளர்ச்சி நிலை",
+    select_crop: "பயிரைத் தேர்ந்தெடுக்கவும்", crops_field: "வயல் பயிர்கள்", crops_veg: "காய்கறிகள்", crops_fruit: "பழங்கள்", variety: "ரகம்", planting_date: "நடவு / விதைப்பு தேதி", growth_stage: "வளர்ச்சி நிலை",
     set_manually: "கையால் அமை", day_n: "{n}-ஆம் நாள்", days_range: "நாள் {a}-{b}",
     stage_auto_note: "வளர்ச்சி நிலை தினமும் தானாக மாறும்", crop_over_duration: "வழக்கமான {d} நாள் காலத்தைத் தாண்டியது - தேதியைச் சரிபார்க்கவும்",
     irrigation_type: "பாசன முறை", efficiency_pct: "{n}% திறன்",
@@ -378,104 +378,11 @@
     tip_morning: "காலை 6 மணிக்கு பாய்ச்சினால் வெயிலில் நீர் வீணாகாது.", tip_rain: "மழை வந்தால், காத்திருக்கச் சொல்வேன்.",
   };
 
-  const kn = {
-    tagline: "ಸರಿಯಾದ ನೀರು · ಸರಿಯಾದ ಸಮಯ · ಆರೋಗ್ಯಕರ ಬೆಳೆ",
-    welcome_title: "FarmWater 360ಗೆ ಸ್ವಾಗತ", welcome_text: "ಹವಾಮಾನ ಆಧಾರಿತ ಸಲಹೆಗಳೊಂದಿಗೆ ನೀರಾವರಿ ಯೋಜಿಸಿ, ನೀರು ಉಳಿಸಿ, ಆರೋಗ್ಯಕರ ಬೆಳೆ ಬೆಳೆಯಿರಿ.",
-    choose_language: "ನಿಮ್ಮ ಭಾಷೆ ಆಯ್ಕೆಮಾಡಿ", get_started: "ಪ್ರಾರಂಭಿಸಿ", how_it_works: "ಹೇಗೆ ಕೆಲಸ ಮಾಡುತ್ತದೆ",
-    step_welcome: "ಸ್ವಾಗತ", step_register: "ನೋಂದಣಿ", step_map: "ನಕ್ಷೆ & ಹೊಲ", step_crop: "ಬೆಳೆ & ಯೋಜನೆ", step_water: "ನೀರಿನ ಯೋಜನೆ",
-    step_weather: "ಹವಾಮಾನ", step_irrigation: "ನೀರಾವರಿ", step_family: "ಕುಟುಂಬ / IVR", step_x_of_y: "ಹಂತ {x} / {y}", next_label: "ಮುಂದೆ",
-    back: "ಹಿಂದೆ", cancel: "ರದ್ದು", ok: "ಸರಿ", continue: "ಮುಂದುವರಿಸಿ", save: "ಉಳಿಸಿ", edit: "ತಿದ್ದು", delete: "ಅಳಿಸಿ", remove: "ತೆಗೆದುಹಾಕಿ", add: "ಸೇರಿಸಿ", done: "ಮುಗಿದಿದೆ",
-    unit_min: "ನಿಮಿ", unit_hr: "ಗಂ", unit_acre: "ಎಕರೆ", today: "ಇಂದು", tomorrow: "ನಾಳೆ", offline: "ಆಫ್‌ಲೈನ್",
-    reg_title: "ನಿಮ್ಮ ಕೃಷಿ ಖಾತೆ ರಚಿಸಿ", reg_sub: "ಕೆಲವು ಹಂತಗಳಲ್ಲಿ FarmWater 360 ಸಿದ್ಧಪಡಿಸೋಣ",
-    full_name: "ಪೂರ್ಣ ಹೆಸರು", mobile: "ಮೊಬೈಲ್ ಸಂಖ್ಯೆ", pin: "4 ಅಂಕಿಯ PIN", your_location: "ನಿಮ್ಮ ಸ್ಥಳ", use_my_location: "ನನ್ನ ಪ್ರಸ್ತುತ ಸ್ಥಳ ಬಳಸಿ",
-    locating: "ಸ್ಥಳ ಹುಡುಕುತ್ತಿದೆ...", loc_found: "ಸ್ಥಳ:", district: "ಜಿಲ್ಲೆ", select_district: "ಜಿಲ್ಲೆ ಆಯ್ಕೆಮಾಡಿ", village: "ಗ್ರಾಮ",
-    preferred_language: "ಆದ್ಯತೆಯ ಭಾಷೆ", reminder_method: "ನಿಮಗೆ ಹೇಗೆ ನೆನಪಿಸಬೇಕು?", channel_app: "ಆ್ಯಪ್ ಸೂಚನೆ", channel_ivr: "ಧ್ವನಿ ಕರೆ (IVR)",
-    add_family_optional: "ಕುಟುಂಬ ಸದಸ್ಯರನ್ನು ಸೇರಿಸಿ (ಐಚ್ಛಿಕ)", member_name: "ಹೆಸರು", relation: "ಸಂಬಂಧ",
-    rel_son: "ಮಗ", rel_daughter: "ಮಗಳು", rel_father: "ತಂದೆ", rel_mother: "ತಾಯಿ", rel_grandfather: "ಅಜ್ಜ", rel_spouse: "ಪತ್ನಿ / ಪತಿ", rel_brother: "ಸಹೋದರ", rel_other: "ಇತರೆ",
-    err_phone: "ಸರಿಯಾದ 10 ಅಂಕಿಯ ಮೊಬೈಲ್ ಸಂಖ್ಯೆ ನಮೂದಿಸಿ",
-    map_title: "ನಕ್ಷೆ & ಹೊಲ", map_sub: "ನಿಮ್ಮ ಹೊಲವನ್ನು ಗುರುತಿಸಿ ವಿವರ ದಾಖಲಿಸಿ", search_place: "ಜಿಲ್ಲೆ ಅಥವಾ ಗ್ರಾಮ ಹುಡುಕಿ",
-    draw_boundary: "ಗಡಿ ಎಳೆಯಿರಿ", add_my_position: "ನನ್ನ ಸ್ಥಳ ಸೇರಿಸಿ", draw_hint_tap: "ಹೊಲದ ಪ್ರತಿಯೊಂದು ಮೂಲೆಯನ್ನು ತಟ್ಟಿ.",
-    add_field: "ಹೊಲ ಸೇರಿಸಿ", field_default_name: "ಹೊಲ {n}", field_name: "ಹೊಲದ ಹೆಸರು", area_acres: "ವಿಸ್ತೀರ್ಣ", soil_type: "ಮಣ್ಣಿನ ಪ್ರಕಾರ",
-    suggested: "ಸಲಹೆ", pump_title: "ಮೋಟಾರ್ / ಪಂಪ್", pump_flow: "ನೀರಿನ ಹರಿವು", save_continue: "ಉಳಿಸಿ ಮುಂದುವರಿಸಿ", save_field: "ಹೊಲ ಉಳಿಸಿ",
-    crop_title: "ಬೆಳೆ & ನೀರಾವರಿ ಯೋಜನೆ", crop_sub: "ಬೆಳೆ, ಬೆಳವಣಿಗೆ ಹಂತ ಮತ್ತು ನೀರಾವರಿ ವಿಧಾನ ಆಯ್ಕೆಮಾಡಿ",
-    select_crop: "ಬೆಳೆ ಆಯ್ಕೆಮಾಡಿ", variety: "ತಳಿ", planting_date: "ನಾಟಿ / ಬಿತ್ತನೆ ದಿನಾಂಕ", growth_stage: "ಬೆಳವಣಿಗೆ ಹಂತ", irrigation_type: "ನೀರಾವರಿ ವಿಧಾನ",
-    day_n: "{n}ನೇ ದಿನ", next_water: "ಮುಂದೆ: ನೀರಿನ ಯೋಜನೆ",
-    water_title: "ನೀರಿನ ಶಿಫಾರಸು", water_sub: "ನಿಮ್ಮ ಹೊಲಕ್ಕೆ ಎಷ್ಟು ನೀರು ಬೇಕು", est_requirement_for: "ಅಂದಾಜು ನೀರಿನ ಅಗತ್ಯ ({a} ಎಕರೆ)",
-    motor_duration: "ಮೋಟಾರ್ ಚಾಲನೆ ಸಮಯ", irrigation_interval: "ನೀರಾವರಿ ಅಂತರ", every_n_days: "{n} ದಿನಗಳಿಗೊಮ್ಮೆ", check_weather: "ಹವಾಮಾನ ನೋಡಿ",
-    how_calculated: "ಹೇಗೆ ಲೆಕ್ಕಹಾಕಿದೆವು", waterlogging_risk: "ನೀರು ನಿಲ್ಲುವ ಅಪಾಯ", risk_low: "ಕಡಿಮೆ", risk_medium: "ಮಧ್ಯಮ", risk_high: "ಹೆಚ್ಚು", advice: "ಸಲಹೆ",
-    weather_title: "ಹವಾಮಾನ & ಸಲಹೆ", weather_sub: "ನಿಮ್ಮ ಹೊಲದ ನೇರ ಮುನ್ಸೂಚನೆ", humidity: "ಆರ್ದ್ರತೆ", wind: "ಗಾಳಿ", rain_chance: "ಮಳೆ",
-    forecast_7day: "7 ದಿನಗಳ ಮುನ್ಸೂಚನೆ", recommendation: "ಶಿಫಾರಸು", plan_irrigation: "ನೀರಾವರಿ ಯೋಜಿಸಿ",
-    dec_irrigate: "ಇಂದು ನೀರು ಹಾಯಿಸಿ", dec_reduce: "ಕಡಿಮೆ ನೀರು ಹಾಯಿಸಿ", dec_postpone: "ನೀರಾವರಿ ಮುಂದೂಡಿ", dec_skip: "ನೀರಾವರಿ ಬೇಡ",
-    reason_no_rain: "ಗಮನಾರ್ಹ ಮಳೆ ನಿರೀಕ್ಷೆಯಿಲ್ಲ. ನೀರಾವರಿ ಶಿಫಾರಸು ಮಾಡಲಾಗಿದೆ.", reason_rain_expected: "ಶೀಘ್ರದಲ್ಲಿ ಸುಮಾರು {rain} ಮಿ.ಮೀ ಮಳೆ ನಿರೀಕ್ಷೆ. ಕಾಯಿರಿ, ನೀರು ಉಳಿಸಿ.",
-    reason_heavy_rain: "ಭಾರೀ ಮಳೆ ನಿರೀಕ್ಷೆ. ನೀರಾವರಿ ಬೇಡ.", reason_light_rain: "ಸ್ವಲ್ಪ ಮಳೆ ಮಾತ್ರ (ಸುಮಾರು {rain} ಮಿ.ಮೀ) - ಬೆಳೆಗೆ ಸಾಕಾಗದು. ಯೋಜನೆಯಂತೆ ನೀರು ಹಾಯಿಸಿ.", reason_partial_rain: "ಸುಮಾರು {rain} ಮಿ.ಮೀ ಉಪಯುಕ್ತ ಮಳೆ - ನೀರು ಕಡಿಮೆ ಮಾಡಿ.",
-    irr_title: "ನೀರಾವರಿ ವೇಳಾಪಟ್ಟಿ", irr_sub: "ನೀರಾವರಿ ಯೋಜಿಸಿ, ಪ್ರಾರಂಭಿಸಿ, ಗಮನಿಸಿ", est_water_need: "ಅಂದಾಜು ನೀರಿನ ಅಗತ್ಯ", rec_duration: "ಶಿಫಾರಸು ಅವಧಿ", rec_time: "ಶಿಫಾರಸು ಸಮಯ",
-    howto_1: "ಮೋಟಾರ್ ಆನ್ ಮಾಡಿ", howto_2: "ನೀರಾವರಿ ಪ್ರಾರಂಭಿಸಿ ಒತ್ತಿ", howto_3: "ಆಫ್ ಮಾಡಲು ನಾವು ನೆನಪಿಸುತ್ತೇವೆ",
-    start_irrigation: "ನೀರಾವರಿ ಪ್ರಾರಂಭಿಸಿ", motor_off_done: "ಮೋಟಾರ್ ಆಫ್", switch_off_now: "ಸಮಯ ಮುಗಿದಿದೆ! ದಯವಿಟ್ಟು ಮೋಟಾರ್ ಆಫ್ ಮಾಡಿ.",
-    irrigation_history: "ನೀರಾವರಿ ಇತಿಹಾಸ", next_family: "ಮುಂದೆ: ಕುಟುಂಬ & IVR", remaining: "ಉಳಿದಿದೆ",
-    notif_motor_off_title: "ದಯವಿಟ್ಟು ಮೋಟಾರ್ ಆಫ್ ಮಾಡಿ", notif_motor_off_body: "{field} ಹೊಲದ ನೀರಾವರಿ ಸಮಯ ಮುಗಿದಿದೆ.",
-    family_title: "ಕುಟುಂಬ ಮೇಲ್ವಿಚಾರಣೆ", family_sub: "ನಿಮ್ಮ ಕುಟುಂಬಕ್ಕೆ ಮಾಹಿತಿ ನೀಡಿ", tab_family: "ಕುಟುಂಬ", tab_ivr: "IVR / ಧ್ವನಿ", tab_activity: "ಚಟುವಟಿಕೆ",
-    family_members: "ಕುಟುಂಬ ಸದಸ್ಯರು", ivr_key1: "ಮೋಟಾರ್ ಆಫ್", ivr_key2: "10 ನಿಮಿ ವಿಸ್ತರಿಸಿ", ivr_key3: "ಮತ್ತೆ ಕೇಳಿ",
-    ivr_incoming: "ಧ್ವನಿ ಕರೆ ಬರುತ್ತಿದೆ", ivr_answer: "ಉತ್ತರಿಸಿ", ivr_decline: "ನಿರಾಕರಿಸಿ", play_message: "ಸಂದೇಶ ಕೇಳಿ", simulate_call: "ಕರೆ ಪರೀಕ್ಷಿಸಿ",
-    ivr_script: "ನಮಸ್ಕಾರ. ನಿಮ್ಮ ಹೊಲದ ನೀರಾವರಿ ಸಮಯ ಮುಗಿದಿದೆ. ದಯವಿಟ್ಟು ಮೋಟಾರ್ ಆಫ್ ಮಾಡಿ. ಮೋಟಾರ್ ಆಫ್ ಮಾಡಿದ್ದರೆ 1 ಒತ್ತಿ. 10 ನಿಮಿಷ ವಿಸ್ತರಿಸಲು 2 ಒತ್ತಿ. ಮತ್ತೆ ಕೇಳಲು 3 ಒತ್ತಿ.",
-    finish_setup: "ಸೆಟಪ್ ಮುಗಿಸಿ", login: "ಲಾಗಿನ್", login_title: "ಲಾಗಿನ್", logout: "ಲಾಗ್ ಔಟ್", create_account: "ಖಾತೆ ರಚಿಸಿ", tab_home: "ಮುಖಪುಟ", tab_fields: "ಹೊಲಗಳು", tab_plan: "ಯೋಜನೆ", tab_profile: "ಪ್ರೊಫೈಲ್",
-    good_morning: "ಶುಭೋದಯ", good_afternoon: "ಶುಭ ಮಧ್ಯಾಹ್ನ", good_evening: "ಶುಭ ಸಂಜೆ", todays_plan: "ಇಂದಿನ ನೀರಾವರಿ ಯೋಜನೆ",
-    qa_fields: "ನನ್ನ ಹೊಲಗಳು", qa_water: "ನೀರಿನ ಯೋಜನೆ", qa_weather: "ಹವಾಮಾನ", qa_schedule: "ವೇಳಾಪಟ್ಟಿ", qa_family: "ಕುಟುಂಬ", qa_ivr: "ಧ್ವನಿ ಸೂಚನೆ",
-    my_fields: "ನನ್ನ ಹೊಲಗಳು", profile_title: "ಪ್ರೊಫೈಲ್ & ಸೆಟ್ಟಿಂಗ್ಸ್", app_language: "ಆ್ಯಪ್ ಭಾಷೆ",
-    mascot_welcome: "ನಮಸ್ಕಾರ! ಬುದ್ಧಿವಂತಿಕೆಯಿಂದ ಬೆಳೆಗೆ ನೀರು ಹಾಯಿಸಲು ನಾನು ಸಹಾಯ ಮಾಡುತ್ತೇನೆ.", mascot_started: "ಟೈಮರ್ ಪ್ರಾರಂಭವಾಯಿತು! ನಾನು ನೆನಪಿಸುತ್ತೇನೆ.",
-    mascot_done: "ಶಭಾಷ್! ಇಂದು ನೀರು ಉಳಿಯಿತು.", mascot_home: "ಇಂದಿನ ಯೋಜನೆ ನೋಡಲು ಹೊಲವನ್ನು ತಟ್ಟಿ.",
-  };
-
-  const ml = {
-    tagline: "ശരിയായ വെള്ളം · ശരിയായ സമയം · ആരോഗ്യമുള്ള വിള",
-    welcome_title: "FarmWater 360-ലേക്ക് സ്വാഗതം", welcome_text: "കാലാവസ്ഥ അനുസരിച്ചുള്ള നിർദ്ദേശങ്ങളോടെ ജലസേചനം ആസൂത്രണം ചെയ്യൂ, വെള്ളം ലാഭിക്കൂ, ആരോഗ്യമുള്ള വിള വളർത്തൂ.",
-    choose_language: "നിങ്ങളുടെ ഭാഷ തിരഞ്ഞെടുക്കുക", get_started: "തുടങ്ങാം", how_it_works: "എങ്ങനെ പ്രവർത്തിക്കുന്നു",
-    step_welcome: "സ്വാഗതം", step_register: "രജിസ്റ്റർ", step_map: "മാപ്പ് & വയൽ", step_crop: "വിള & പദ്ധതി", step_water: "ജല പദ്ധതി",
-    step_weather: "കാലാവസ്ഥ", step_irrigation: "ജലസേചനം", step_family: "കുടുംബം / IVR", step_x_of_y: "ഘട്ടം {x} / {y}", next_label: "അടുത്തത്",
-    back: "പിന്നോട്ട്", cancel: "റദ്ദാക്കുക", ok: "ശരി", continue: "തുടരുക", save: "സേവ് ചെയ്യുക", edit: "തിരുത്തുക", delete: "ഇല്ലാതാക്കുക", remove: "നീക്കുക", add: "ചേർക്കുക", done: "കഴിഞ്ഞു",
-    unit_min: "മിനി", unit_hr: "മണി", unit_acre: "ഏക്കർ", today: "ഇന്ന്", tomorrow: "നാളെ", offline: "ഓഫ്‌ലൈൻ",
-    reg_title: "നിങ്ങളുടെ കൃഷി അക്കൗണ്ട് ഉണ്ടാക്കുക", reg_sub: "കുറച്ച് ഘട്ടങ്ങളിൽ FarmWater 360 സജ്ജമാക്കാം",
-    full_name: "പൂർണ്ണ പേര്", mobile: "മൊബൈൽ നമ്പർ", pin: "4 അക്ക PIN", your_location: "നിങ്ങളുടെ സ്ഥലം", use_my_location: "എന്റെ നിലവിലെ സ്ഥലം ഉപയോഗിക്കുക",
-    locating: "സ്ഥലം കണ്ടെത്തുന്നു...", loc_found: "സ്ഥലം:", district: "ജില്ല", select_district: "ജില്ല തിരഞ്ഞെടുക്കുക", village: "ഗ്രാമം",
-    preferred_language: "ഇഷ്ട ഭാഷ", reminder_method: "എങ്ങനെ ഓർമ്മിപ്പിക്കണം?", channel_app: "ആപ്പ് അറിയിപ്പ്", channel_ivr: "വോയ്‌സ് കോൾ (IVR)",
-    add_family_optional: "കുടുംബാംഗത്തെ ചേർക്കുക (ഐച്ഛികം)", member_name: "പേര്", relation: "ബന്ധം",
-    rel_son: "മകൻ", rel_daughter: "മകൾ", rel_father: "അച്ഛൻ", rel_mother: "അമ്മ", rel_grandfather: "മുത്തച്ഛൻ", rel_spouse: "ഭാര്യ / ഭർത്താവ്", rel_brother: "സഹോദരൻ", rel_other: "മറ്റുള്ളവർ",
-    err_phone: "ശരിയായ 10 അക്ക മൊബൈൽ നമ്പർ നൽകുക",
-    map_title: "മാപ്പ് & വയൽ", map_sub: "നിങ്ങളുടെ വയൽ അടയാളപ്പെടുത്തി വിവരങ്ങൾ രേഖപ്പെടുത്തുക", search_place: "ജില്ല അല്ലെങ്കിൽ ഗ്രാമം തിരയുക",
-    draw_boundary: "അതിർത്തി വരയ്ക്കുക", add_my_position: "എന്റെ സ്ഥാനം ചേർക്കുക", draw_hint_tap: "വയലിന്റെ ഓരോ മൂലയിലും തൊടുക.",
-    add_field: "വയൽ ചേർക്കുക", field_default_name: "വയൽ {n}", field_name: "വയലിന്റെ പേര്", area_acres: "വിസ്തീർണ്ണം", soil_type: "മണ്ണിന്റെ തരം",
-    suggested: "നിർദ്ദേശം", pump_title: "മോട്ടോർ / പമ്പ്", pump_flow: "ജലപ്രവാഹം", save_continue: "സേവ് ചെയ്ത് തുടരുക", save_field: "വയൽ സേവ് ചെയ്യുക",
-    crop_title: "വിള & ജലസേചന പദ്ധതി", crop_sub: "വിള, വളർച്ചാ ഘട്ടം, ജലസേചന രീതി തിരഞ്ഞെടുക്കുക",
-    select_crop: "വിള തിരഞ്ഞെടുക്കുക", variety: "ഇനം", planting_date: "നടീൽ / വിതയ്ക്കൽ തീയതി", growth_stage: "വളർച്ചാ ഘട്ടം", irrigation_type: "ജലസേചന രീതി",
-    day_n: "{n}-ാം ദിവസം", next_water: "അടുത്തത്: ജല പദ്ധതി",
-    water_title: "ജല ശുപാർശ", water_sub: "നിങ്ങളുടെ വയലിന് എത്ര വെള്ളം വേണം", est_requirement_for: "കണക്കാക്കിയ ജല ആവശ്യം ({a} ഏക്കർ)",
-    motor_duration: "മോട്ടോർ പ്രവർത്തന സമയം", irrigation_interval: "ജലസേചന ഇടവേള", every_n_days: "{n} ദിവസത്തിലൊരിക്കൽ", check_weather: "കാലാവസ്ഥ നോക്കുക",
-    how_calculated: "എങ്ങനെ കണക്കാക്കി", waterlogging_risk: "വെള്ളക്കെട്ട് സാധ്യത", risk_low: "കുറവ്", risk_medium: "ഇടത്തരം", risk_high: "കൂടുതൽ", advice: "ഉപദേശം",
-    weather_title: "കാലാവസ്ഥ & ഉപദേശം", weather_sub: "നിങ്ങളുടെ വയലിന്റെ തത്സമയ പ്രവചനം", humidity: "ആർദ്രത", wind: "കാറ്റ്", rain_chance: "മഴ",
-    forecast_7day: "7 ദിവസത്തെ പ്രവചനം", recommendation: "ശുപാർശ", plan_irrigation: "ജലസേചനം ആസൂത്രണം ചെയ്യുക",
-    dec_irrigate: "ഇന്ന് നനയ്ക്കുക", dec_reduce: "കുറച്ച് നനയ്ക്കുക", dec_postpone: "ജലസേചനം മാറ്റിവയ്ക്കുക", dec_skip: "ജലസേചനം വേണ്ട",
-    reason_no_rain: "കാര്യമായ മഴ പ്രതീക്ഷിക്കുന്നില്ല. ജലസേചനം ശുപാർശ ചെയ്യുന്നു.", reason_rain_expected: "ഉടൻ ഏകദേശം {rain} മി.മീ മഴ പ്രതീക്ഷിക്കുന്നു. കാത്തിരിക്കുക, വെള്ളം ലാഭിക്കുക.",
-    reason_heavy_rain: "കനത്ത മഴ പ്രതീക്ഷിക്കുന്നു. ജലസേചനം ഒഴിവാക്കുക.", reason_light_rain: "നേരിയ മഴ മാത്രം (ഏകദേശം {rain} മി.മീ) - വിളയ്ക്ക് മതിയാകില്ല. പദ്ധതി പ്രകാരം നനയ്ക്കുക.", reason_partial_rain: "ഏകദേശം {rain} മി.മീ ഉപയോഗപ്രദമായ മഴ - വെള്ളം കുറയ്ക്കുക.",
-    irr_title: "ജലസേചന ഷെഡ്യൂൾ", irr_sub: "ജലസേചനം ആസൂത്രണം ചെയ്യുക, തുടങ്ങുക, നിരീക്ഷിക്കുക", est_water_need: "കണക്കാക്കിയ ജല ആവശ്യം", rec_duration: "ശുപാർശ ചെയ്ത സമയദൈർഘ്യം", rec_time: "ശുപാർശ ചെയ്ത സമയം",
-    howto_1: "മോട്ടോർ ഓൺ ചെയ്യുക", howto_2: "ജലസേചനം തുടങ്ങുക അമർത്തുക", howto_3: "ഓഫ് ചെയ്യാൻ ഞങ്ങൾ ഓർമ്മിപ്പിക്കും",
-    start_irrigation: "ജലസേചനം തുടങ്ങുക", motor_off_done: "മോട്ടോർ ഓഫ്", switch_off_now: "സമയം കഴിഞ്ഞു! ദയവായി മോട്ടോർ ഓഫ് ചെയ്യുക.",
-    irrigation_history: "ജലസേചന ചരിത്രം", next_family: "അടുത്തത്: കുടുംബം & IVR", remaining: "ബാക്കി",
-    notif_motor_off_title: "ദയവായി മോട്ടോർ ഓഫ് ചെയ്യുക", notif_motor_off_body: "{field} വയലിലെ ജലസേചന സമയം പൂർത്തിയായി.",
-    family_title: "കുടുംബ നിരീക്ഷണം", family_sub: "നിങ്ങളുടെ കുടുംബത്തെ അറിയിക്കുക", tab_family: "കുടുംബം", tab_ivr: "IVR / വോയ്‌സ്", tab_activity: "പ്രവർത്തനം",
-    family_members: "കുടുംബാംഗങ്ങൾ", ivr_key1: "മോട്ടോർ ഓഫ്", ivr_key2: "10 മിനി നീട്ടുക", ivr_key3: "വീണ്ടും കേൾക്കുക",
-    ivr_incoming: "വോയ്‌സ് കോൾ വരുന്നു", ivr_answer: "എടുക്കുക", ivr_decline: "നിരസിക്കുക", play_message: "സന്ദേശം കേൾക്കുക", simulate_call: "കോൾ പരീക്ഷിക്കുക",
-    ivr_script: "നമസ്കാരം. നിങ്ങളുടെ വയലിലെ ജലസേചന സമയം പൂർത്തിയായി. ദയവായി മോട്ടോർ ഓഫ് ചെയ്യുക. മോട്ടോർ ഓഫ് ചെയ്തെങ്കിൽ 1 അമർത്തുക. 10 മിനിറ്റ് നീട്ടാൻ 2 അമർത്തുക. വീണ്ടും കേൾക്കാൻ 3 അമർത്തുക.",
-    finish_setup: "സജ്ജീകരണം പൂർത്തിയാക്കുക", login: "ലോഗിൻ", login_title: "ലോഗിൻ", logout: "ലോഗ് ഔട്ട്", create_account: "അക്കൗണ്ട് ഉണ്ടാക്കുക", tab_home: "ഹോം", tab_fields: "വയലുകൾ", tab_plan: "പദ്ധതി", tab_profile: "പ്രൊഫൈൽ",
-    good_morning: "സുപ്രഭാതം", good_afternoon: "ശുഭ ഉച്ച", good_evening: "ശുഭ സന്ധ്യ", todays_plan: "ഇന്നത്തെ ജലസേചന പദ്ധതി",
-    qa_fields: "എന്റെ വയലുകൾ", qa_water: "ജല പദ്ധതി", qa_weather: "കാലാവസ്ഥ", qa_schedule: "ഷെഡ്യൂൾ", qa_family: "കുടുംബം", qa_ivr: "വോയ്‌സ് അറിയിപ്പ്",
-    my_fields: "എന്റെ വയലുകൾ", profile_title: "പ്രൊഫൈൽ & ക്രമീകരണങ്ങൾ", app_language: "ആപ്പ് ഭാഷ",
-    mascot_welcome: "നമസ്കാരം! ബുദ്ധിപൂർവ്വം വിളയ്ക്ക് വെള്ളം നൽകാൻ ഞാൻ സഹായിക്കാം.", mascot_started: "ടൈമർ തുടങ്ങി! ഞാൻ ഓർമ്മിപ്പിക്കാം.",
-    mascot_done: "കൊള്ളാം! ഇന്ന് വെള്ളം ലാഭിച്ചു.", mascot_home: "ഇന്നത്തെ പദ്ധതി കാണാൻ വയലിൽ തൊടുക.",
-  };
-
-  const DICT = { en, ta, kn, ml };
+  const DICT = { en, ta };
 
   FW.t = function (key, vars, lang) {
     lang = lang || (FW.store && FW.store.get().lang) || "ta";
+    if (!DICT[lang]) lang = "en";
     let s = (DICT[lang] && DICT[lang][key]) || en[key] || key;
     if (vars) s = s.replace(/\{(\w+)\}/g, (m, k) => (vars[k] != null ? vars[k] : m));
     return s;

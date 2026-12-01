@@ -143,6 +143,7 @@ class Notification(Base):
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
     family_member_id: Mapped[int | None] = mapped_column(ForeignKey("family_members.id", ondelete="SET NULL"))
     kind: Mapped[str] = mapped_column(String(30))
+    device_id: Mapped[str | None] = mapped_column(String(64))  # phone that caused it (it doesn't notify itself)
     title: Mapped[str] = mapped_column(String(200))
     message: Mapped[str] = mapped_column(Text)
     status: Mapped[str] = mapped_column(String(12), default="queued")  # queued | sent | read

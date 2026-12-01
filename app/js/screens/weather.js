@@ -76,7 +76,7 @@
       "</div>" +
       '<div class="col">' + hourlyStrip(FW.weather.nextHours(w.data, 12)) +
       '<div class="card"><div class="card-head"><h3>' + FW.icon("calendar") + esc(FW.t("forecast_7day")) + "</h3></div>" + forecastStrip(days) + "</div>" +
-      '<p class="muted small">' + FW.icon("info") + esc(FW.t("weather_rule_note")) + "</p></div></div>";
+      "</div></div>";
     return html;
   }
 

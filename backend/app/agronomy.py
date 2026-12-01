@@ -45,7 +45,10 @@ def method(method_id: str) -> dict:
 def stage_for_planting_date(crop_id: str, planting_date: str, today: date | None = None) -> dict:
     """Growth stage implied by days since planting (clamped to the crop's last stage)."""
     days = ((today or date.today()) - date.fromisoformat(planting_date)).days
-    stages = crop(crop_id)["stages"]
+    c = crop(crop_id)
+    if c.get("perennial"):  # trees: the season repeats every year
+        days %= c["duration_days"]
+    stages = c["stages"]
     for st in stages:
         if days <= st["to_day"]:
             return st

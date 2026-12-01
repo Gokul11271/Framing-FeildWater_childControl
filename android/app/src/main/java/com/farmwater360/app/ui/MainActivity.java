@@ -239,6 +239,17 @@ public class MainActivity extends Activity {
             return true;
         }
 
+        /** Lets the background job fetch account notifications while the app is closed. */
+        @JavascriptInterface
+        public void setAccount(String apiBase, String token, String deviceId, double lastNotificationId) {
+            NotificationJob.configure(MainActivity.this, apiBase, token, deviceId, (long) lastNotificationId);
+        }
+
+        @JavascriptInterface
+        public void clearAccount() {
+            NotificationJob.clear(MainActivity.this);
+        }
+
         @JavascriptInterface
         public void stopSpeaking() {
             if (tts != null) tts.stop();

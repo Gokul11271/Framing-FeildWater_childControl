@@ -29,21 +29,10 @@
       '<div class="hs">' + FW.icon("calendar") + "<b>" + esc(r.interval_days ? FW.t("every_n_days", { n: r.interval_days }) : "-") + "</b><small>" + esc(FW.t("irrigation_interval")) + "</small></div>" +
       '<div class="hs">' + FW.icon("droplets") + "<b>" + r.gross_mm + " mm</b><small>" + esc(FW.t("water_depth")) + "</small></div>" +
       "</div></div>" +
-      '<p class="estimate-note">' + FW.icon("info") + esc(FW.t("estimate_note")) + "</p>" +
       "</div>" +
       '<div class="col">' +
-      '<div class="card"><div class="card-head"><h3>' + FW.icon("check-circle") + esc(FW.t("how_calculated")) + "</h3></div>" +
-      '<ul class="factors">' +
-      '<li>' + FW.cropIcon(r.crop_id, "xs") + "<div><b>" + esc(FW.fmt.name(crop)) + " · " + esc(FW.fmt.name(stage)) + "</b><small>" + esc(FW.t("f_kc", { kc: r.kc })) + (stage.critical ? ' · <span class="tag warn">' + esc(FW.t("critical_stage_tag")) + "</span>" : "") + "</small></div></li>" +
-      '<li>' + FW.icon("sun") + "<div><b>" + esc(FW.t("f_et0", { et0: r.et0_mm, etc: r.etc_mm_day })) + "</b><small>" + esc(FW.t(liveEt0 ? "f_et0_live" : "f_et0_default")) + "</small></div></li>" +
-      '<li>' + FW.icon("soil") + "<div><b>" + esc(FW.fmt.name(soil)) + "</b><small>" + esc(FW.t("f_soil", { awc: soil.awc_mm_per_m })) + "</small></div></li>" +
-      '<li>' + FW.icon("droplets") + "<div><b>" + esc(FW.fmt.name(method)) + "</b><small>" + esc(FW.t("f_method", { n: Math.round(method.efficiency * 100) })) + "</small></div></li>" +
-      '<li>' + FW.icon("gauge") + "<div><b>" + esc(FW.t("f_pump", { lpm: r.pump_lpm })) + "</b><small>" + esc(field.pump_lpm ? FW.t("f_pump_set") : FW.t("f_pump_default")) + "</small></div></li>" +
-      '<li>' + FW.icon("waves") + "<div><b>" + esc(FW.t("waterlogging_risk")) + ': <span class="tag ' + riskCls + '">' + esc(FW.t("risk_" + r.waterlogging_risk)) + "</span></b><small>" + esc(FW.t("f_risk")) + "</small></div></li>" +
-      "</ul></div>" +
       (r.advisories.length ? '<div class="card"><div class="card-head"><h3>' + FW.icon("sparkle") + esc(FW.t("advice")) + "</h3></div>" +
         '<ul class="advice">' + r.advisories.map((a) => "<li>" + FW.icon("info") + "<span>" + esc(FW.t("adv_" + a)) + "</span></li>").join("") + "</ul></div>" : "") +
-      '<p class="source-note">' + FW.icon(out.source === "cloud" ? "cloud-check" : "zap") + esc(FW.t(out.source === "cloud" ? "src_cloud" : "src_device")) + "</p>" +
       "</div></div>";
   }
 

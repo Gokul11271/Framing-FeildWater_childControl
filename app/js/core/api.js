@@ -11,6 +11,13 @@
     return "";
   }
 
+  /** Stable id for this phone/browser (so it isn't notified about its own actions). */
+  function deviceId() {
+    let id = FW.store.get().deviceId;
+    if (!id) { id = FW.store.uid("dev"); FW.store.update((s) => { s.deviceId = id; }, { local: true }); }
+    return id;
+  }
+
   async function request(method, path, body, opts) {
     const b = base();
     if (!b) throw Object.assign(new Error("offline-mode"), { offline: true });
@@ -20,6 +27,7 @@
     const headers = { "Content-Type": "application/json" };
     const auth = FW.store.get().auth;
     if (auth && auth.token) headers.Authorization = "Bearer " + auth.token;
+    headers["X-Device-Id"] = deviceId();
     try {
       const res = await fetch(b + path, { method, headers, body: body ? JSON.stringify(body) : undefined, signal: ctrl.signal });
       const data = res.status === 204 ? null : await res.json().catch(() => null);
@@ -112,6 +120,7 @@
       if (!(await ensureAccount())) return false;
       merge(await api.post("/sync", snapshot()));
       try { FW.api.info = await api.health(); } catch (e) { /* keep last known */ }
+      await pollNotifications();
       return true;
     } catch (e) {
       if (e.status === 401) {
@@ -124,6 +133,31 @@
       running = false;
       FW.events && FW.events.emit("sync");
     }
+  }
+
+  /**
+   * Show new account notifications (from the server, other phones, IVR) as device notifications.
+   * Also gives the Android app what it needs to keep checking in the background.
+   */
+  async function pollNotifications() {
+    const s = FW.store.get();
+    if (!(s.auth && s.auth.token)) return;
+    if (s.lastNotifId == null) {   // first time: start from now, don't replay old history
+      const r = await api.get("/notifications/latest-id");
+      FW.store.update((st) => { st.lastNotifId = r.id; }, { local: true });
+    } else {
+      const fresh = await api.get("/notifications?after=" + s.lastNotifId);
+      if (fresh.length) {
+        fresh.slice().reverse().forEach((n) => {
+          FW.notify(n.title, n.message);
+          FW.ui.toast(n.title);
+          FW.store.log(n.kind === "motor_off_reminder" ? "reminder" : n.kind === "irrigation_started" ? "started" : "completed", n.title + " - " + n.message);
+        });
+        FW.store.update((st) => { st.lastNotifId = Math.max(...fresh.map((n) => n.id)); }, { local: true });
+      }
+    }
+    const b = window.AndroidBridge;
+    if (b && b.setAccount) try { b.setAccount(base(), s.auth.token, deviceId(), FW.store.get().lastNotifId || 0); } catch (e) { /* older shell */ }
   }
 
   function schedule() {
@@ -143,5 +177,6 @@
   api.realIvr = () => !!(api.linked() && api.info && api.info.ivr && api.info.ivr.provider !== "mock" && api.info.ivr.ready);
   api.info = null;
   FW.api = api;
-  FW.sync = { now: syncNow, schedule, start };
+  FW.sync = { now: syncNow, schedule, start, pollNotifications };
+  FW.api.deviceId = deviceId;
 })();

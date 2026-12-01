@@ -27,10 +27,11 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(levelname
 def _add_missing_columns() -> None:
     """Tiny forward-only migration for columns added after a database was created."""
     from sqlalchemy import inspect, text
-    have = {c["name"] for c in inspect(engine).get_columns("ivr_calls")}
-    if "error" not in have:
-        with engine.begin() as conn:
-            conn.execute(text("ALTER TABLE ivr_calls ADD COLUMN error TEXT"))
+    for table, column, ddl in (("ivr_calls", "error", "TEXT"), ("notifications", "device_id", "VARCHAR(64)")):
+        have = {c["name"] for c in inspect(engine).get_columns(table)}
+        if column not in have:
+            with engine.begin() as conn:
+                conn.execute(text(f"ALTER TABLE {table} ADD COLUMN {column} {ddl}"))
 
 
 @asynccontextmanager
@@ -52,6 +53,17 @@ app = FastAPI(
                 "family monitoring and IVR reminders for farmers.",
     lifespan=lifespan,
 )
+@app.middleware("http")
+async def remember_device(request, call_next):
+    """X-Device-Id identifies the phone, so it isn't notified about its own actions."""
+    from .services.notification_service import current_device
+    token = current_device.set(request.headers.get("x-device-id"))
+    try:
+        return await call_next(request)
+    finally:
+        current_device.reset(token)
+
+
 app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins, allow_methods=["*"], allow_headers=["*"])
 
 for r in (auth.router, fields.router, reference.router, water.router, family.router, sync.router):
