@@ -175,7 +175,7 @@ create table if not exists ivr_calls (
   call_status      varchar(20) not null default 'scheduled',
   provider         varchar(12) not null,
   provider_ref     varchar(64),
-  response         varchar(4),
+  response         varchar(16),
   script           text,
   error            text,
   created_at       timestamp not null default now(),

@@ -32,6 +32,10 @@ def _add_missing_columns() -> None:
         if column not in have:
             with engine.begin() as conn:
                 conn.execute(text(f"ALTER TABLE {table} ADD COLUMN {column} {ddl}"))
+    # ivr_calls.response was VARCHAR(4) and could not hold "timeout" (Postgres enforces the length)
+    if engine.dialect.name == "postgresql":
+        with engine.begin() as conn:
+            conn.execute(text("ALTER TABLE ivr_calls ALTER COLUMN response TYPE VARCHAR(16)"))
 
 
 @asynccontextmanager

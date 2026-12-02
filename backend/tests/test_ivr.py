@@ -177,3 +177,8 @@ def test_unverified_number_gets_plain_help(monkeypatch):
     with pytest.raises(RuntimeError) as e:
         asyncio.run(ivr_service._twilio_dial(_call(phone="7845360554")))
     assert "+917845360554 is not verified" in str(e.value) and "Verified Caller IDs" in str(e.value)
+
+
+def test_response_column_fits_timeout():
+    from app.models import IvrCall
+    assert IvrCall.__table__.c.response.type.length >= len("timeout")

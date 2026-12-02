@@ -252,7 +252,7 @@ async def place_call(db: Session, call: IvrCall) -> IvrCall:
 
 
 def handle_digit(db: Session, call: IvrCall, digit: str) -> dict:
-    call.response = digit
+    call.response = (digit or "")[:16]
     session = db.get(IrrigationSession, call.session_id) if call.session_id else None
     user = db.get(User, call.user_id)
     result = {"call_id": call.id, "digit": digit}

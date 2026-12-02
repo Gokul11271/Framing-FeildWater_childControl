@@ -193,7 +193,7 @@ class IvrCall(Base):
     call_status: Mapped[str] = mapped_column(String(20), default="scheduled")
     provider: Mapped[str] = mapped_column(String(12))
     provider_ref: Mapped[str | None] = mapped_column(String(64))
-    response: Mapped[str | None] = mapped_column(String(4))
+    response: Mapped[str | None] = mapped_column(String(16))
     script: Mapped[str | None] = mapped_column(Text)
     error: Mapped[str | None] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
