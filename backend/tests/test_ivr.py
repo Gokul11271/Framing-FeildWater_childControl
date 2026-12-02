@@ -96,7 +96,7 @@ def test_twilio_request_uses_e164_and_from(monkeypatch):
 def test_twilio_error_message_surfaces(monkeypatch):
     _twilio_settings(monkeypatch)
     _patch_httpx(monkeypatch, lambda req: httpx.Response(400, json={"code": 21219, "message": "The number is unverified."}))
-    with pytest.raises(RuntimeError, match="21219.*unverified"):
+    with pytest.raises(RuntimeError, match="not verified.*Twilio 21219"):
         asyncio.run(ivr_service._twilio_dial(_call()))
 
 
@@ -169,3 +169,11 @@ def test_hindi_sms_texts():
     for kind in sms_service.TEXTS:
         txt = sms_service.text_for(kind, "hi", field="खेत", farmer="Ram", minutes=30)
         assert txt.startswith("உழவன் நீர்வளம்:") and any("ऀ" <= ch <= "ॿ" for ch in txt)
+
+
+def test_unverified_number_gets_plain_help(monkeypatch):
+    _twilio_settings(monkeypatch)
+    _patch_httpx(monkeypatch, lambda req: httpx.Response(400, json={"code": 21219, "message": "The number +917845360554 is unverified."}))
+    with pytest.raises(RuntimeError) as e:
+        asyncio.run(ivr_service._twilio_dial(_call(phone="7845360554")))
+    assert "+917845360554 is not verified" in str(e.value) and "Verified Caller IDs" in str(e.value)

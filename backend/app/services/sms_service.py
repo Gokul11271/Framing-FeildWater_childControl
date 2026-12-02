@@ -86,7 +86,7 @@ async def _twilio_send(msg: SmsMessage) -> str:
     if resp.status_code >= 400:
         try:
             err = resp.json()
-            raise RuntimeError(f"Twilio error {err.get('code')}: {err.get('message')}")
+            raise RuntimeError(ivr_service.twilio_error(err, ivr_service.e164(msg.phone)))
         except ValueError:
             raise RuntimeError(f"Twilio HTTP {resp.status_code}") from None
     return resp.json().get("sid", "")

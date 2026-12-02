@@ -57,6 +57,14 @@ REPLIES = {  # spoken after a keypress: (motor off, extended)
     "ml": ("നന്ദി. മോട്ടോർ ഓഫ് രേഖപ്പെടുത്തി.", "ശരി. 10 മിനിറ്റ് നീട്ടി."),
     "hi": ("धन्यवाद। मोटर बंद होना दर्ज कर लिया गया है।", "ठीक है। 10 मिनट बढ़ा दिए गए हैं।"),
 }
+CONFIRMS = {  # short call after the farmer taps "Motor OFF" in the app (no keypress needed)
+    "ta": "வணக்கம். உங்கள் வயலுக்கான நீர்ப்பாசனம் முடிந்தது. மோட்டார் அணைக்கப்பட்டது என பதிவு செய்யப்பட்டது. நன்றி.",
+    "ta_latin": "Vanakkam. Ungal vayalukkaana neer paasanam mudindhadhu. Motor anaikka-pattadhu endru pathivu seiyya-pattadhu. Nandri.",
+    "hi": "नमस्ते। आपके खेत की सिंचाई पूरी हो गई है। मोटर बंद होना दर्ज कर लिया गया है। धन्यवाद।",
+    "en": "Hello. Irrigation for your field is complete. Motor off has been recorded. Thank you.",
+    "kn": "ನಮಸ್ಕಾರ. ನಿಮ್ಮ ಹೊಲದ ನೀರಾವರಿ ಮುಗಿದಿದೆ. ಮೋಟಾರ್ ಆಫ್ ದಾಖಲಾಗಿದೆ. ಧನ್ಯವಾದ.",
+    "ml": "നമസ്കാരം. നിങ്ങളുടെ വയലിലെ ജലസേചനം പൂർത്തിയായി. മോട്ടോർ ഓഫ് രേഖപ്പെടുത്തി. നന്ദി.",
+}
 GOOGLE_VOICES = {"ta": "Google.ta-IN-Standard-A", "kn": "Google.kn-IN-Standard-A", "ml": "Google.ml-IN-Standard-A"}
 
 
@@ -82,7 +90,9 @@ def e164(phone: str) -> str:
 def _say(language: str, text_key: str = "script", reply: int | None = None) -> str:
     """<Say> element with the right voice for the language."""
     transliterate = language == "ta" and settings.ivr_tamil_voice != "google"
-    if reply is not None:
+    if text_key == "confirm":
+        text = CONFIRMS["ta_latin" if transliterate else language if language in CONFIRMS else "en"]
+    elif reply is not None:
         text = REPLIES["ta_latin" if transliterate else language if language in REPLIES else "en"][reply]
     else:
         text = TAMIL_TRANSLITERATED if transliterate else script_for(language)
@@ -97,6 +107,8 @@ def _say(language: str, text_key: str = "script", reply: int | None = None) -> s
 
 def twiml(call: IvrCall, level: int = 0) -> str:
     """level 0 = full; 1 = no 'no key pressed' redirect; 2 = old-script style (no callback URL at all)."""
+    if getattr(call, "purpose", None) == "motor_off_confirm":
+        return f'<?xml version="1.0" encoding="UTF-8"?><Response>{_say(call.language, "confirm")}</Response>'
     say = _say(call.language)
     if settings.public_base_url and level == 1:
         action = f"{settings.public_base_url}/api/ivr/webhook?call_id={call.id}"
@@ -120,6 +132,26 @@ def reply_twiml(call: IvrCall, digit: str) -> str:
     if digit in ("1", "2"):
         return f'<?xml version="1.0" encoding="UTF-8"?><Response>{_say(call.language, reply=0 if digit == "1" else 1)}<Hangup/></Response>'
     return '<?xml version="1.0" encoding="UTF-8"?><Response><Hangup/></Response>'
+
+
+# Plain-language help for the Twilio errors farmers actually hit
+TWILIO_HELP = {
+    21219: "{phone} is not verified in Twilio. A trial account can only call verified numbers: add it at "
+           "console.twilio.com > Phone Numbers > Verified Caller IDs, or upgrade the Twilio account.",
+    21608: "{phone} is not verified in Twilio. A trial account can only send SMS to verified numbers: add it at "
+           "console.twilio.com > Phone Numbers > Verified Caller IDs, or upgrade the Twilio account.",
+    21215: "Calls to {phone} are not enabled. In Twilio turn on India under Voice > Settings > Geo permissions.",
+    21408: "SMS to {phone} is not enabled. In Twilio turn on India under Messaging > Settings > Geo permissions.",
+    21211: "{phone} is not a valid phone number.",
+    21614: "{phone} cannot receive SMS (not a mobile number).",
+}
+
+
+def twilio_error(err: dict, phone: str) -> str:
+    code = err.get("code")
+    if code in TWILIO_HELP:
+        return TWILIO_HELP[code].format(phone=phone) + f" (Twilio {code})"
+    return f"Twilio error {code}: {err.get('message')}"
 
 
 def status() -> dict:
@@ -157,7 +189,8 @@ async def _twilio_dial(call: IvrCall) -> str:
         # Some trial accounts refuse inline TwiML outright; let Twilio fetch it from us instead.
         attempts.append({**base, "Url": f"{settings.public_base_url}/api/ivr/twiml?call_id={call.id}", "Method": "GET"})
         attempts.append({**base, "Url": f"{settings.public_base_url}/api/ivr/twiml?call_id={call.id}"})
-    attempts.append({**base, "Twiml": PROTOTYPE_TWIML})  # byte-for-byte what the first prototype sent
+    if getattr(call, "purpose", None) != "motor_off_confirm":
+        attempts.append({**base, "Twiml": PROTOTYPE_TWIML})  # byte-for-byte what the first prototype sent
     seen, unique = set(), []
     for a in attempts:
         k = tuple(sorted(a.items()))
@@ -181,8 +214,7 @@ async def _twilio_dial(call: IvrCall) -> str:
                         i, ",".join(sorted(data)), resp.text[:300])
     if resp.status_code >= 400:
         try:
-            err = resp.json()
-            msg = f"Twilio error {err.get('code')}: {err.get('message')}"
+            msg = twilio_error(resp.json(), e164(call.phone))
         except ValueError:
             msg = f"Twilio HTTP {resp.status_code}"
         raise RuntimeError(msg)
@@ -258,8 +290,9 @@ def handle_digit(db: Session, call: IvrCall, digit: str) -> dict:
 def reminder_targets(db: Session, user: User) -> list[tuple[str, str, int | None]]:
     """(phone, language, family_member_id) for everyone who should get a voice call."""
     targets: list[tuple[str, str, int | None]] = []
-    if user.reminder_channel == "ivr":
+    if user.phone:  # the registered farmer is always called when the timer ends
         targets.append((user.phone, user.language, None))
     for fm in db.query(FamilyMember).filter_by(user_id=user.id, channel="ivr"):
-        targets.append((fm.phone, fm.language, fm.id))
+        if fm.phone != user.phone:
+            targets.append((fm.phone, fm.language, fm.id))
     return targets
