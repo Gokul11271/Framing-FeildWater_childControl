@@ -2,10 +2,10 @@
 # Render dashboard -> New -> Blueprint -> pick this GitHub repo.
 services:
   - type: web
-    name: farmwater360
+    name: farmwater360-us
     runtime: python
     plan: free
-    region: singapore          # closest Render region to India
+    region: oregon             # US: Google Gemini blocks requests from Render's Singapore region
     rootDir: backend
     buildCommand: pip install -r requirements.txt
     startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
@@ -15,7 +15,7 @@ services:
         value: "3.12.7"
       - key: DATABASE_URL
         fromDatabase:
-          name: farmwater360-db
+          name: farmwater360-db-us
           property: connectionString
       - key: IVR_PROVIDER
         value: twilio
@@ -31,8 +31,8 @@ services:
         sync: false
 
 databases:
-  - name: farmwater360-db
+  - name: farmwater360-db-us
     plan: free
-    region: singapore
+    region: oregon
     databaseName: farmwater
     user: farmwater
