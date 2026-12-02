@@ -74,6 +74,10 @@ async def start(phone: str, name: str) -> dict:
         err = r.json() if r.headers.get("content-type", "").startswith("application/json") else {}
         if "already verified" in str(err.get("message", "")).lower():
             return {"status": "verified"}
+        if err.get("code") == 10002 or "trial account" in str(err.get("message", "")).lower():
+            # Twilio does not allow verification calls from trial accounts: verify on the Twilio website instead
+            return {"status": "manual", "phone": number,
+                    "url": "https://console.twilio.com/us1/develop/phone-numbers/manage/verified"}
         raise RuntimeError(ivr_service.twilio_error(err, number) if err else f"Twilio HTTP {r.status_code}")
     code = r.json().get("validation_code")
     log.info("verification call started for %s", number)

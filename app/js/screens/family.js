@@ -65,6 +65,19 @@
     try { res = await FW.api.post("/phone/verify", { phone, name }, { timeout: 25000 }); }
     catch (e) { return FW.ui.toast(e.offline ? FW.t("server_unreachable") : e.message, "error"); }
     if (res.status === "verified") { FW.ui.toast(FW.t("verified_ok", { name }), "ok"); return done(); }
+    if (res.status === "manual") {
+      // Trial Twilio account: verification must be done on the Twilio website
+      const sh = FW.ui.sheet(
+        '<div class="verify-box">' + FW.icon("info", "verify-ic") +
+        "<p>" + esc(FW.t("verify_manual", { name })) + "</p>" +
+        '<div class="verify-num">' + esc(res.phone) + "</div>" +
+        '<ol class="verify-steps"><li>' + esc(FW.t("vm_step1")) + "</li><li>" + esc(FW.t("vm_step2", { phone: res.phone })) +
+        "</li><li>" + esc(FW.t("vm_step3")) + "</li></ol>" +
+        '<a class="btn btn-primary" href="' + esc(res.url) + '" target="_blank" rel="noopener">' + esc(FW.t("open_twilio")) + " " + FW.icon("arrow-right") + "</a>" +
+        '<button class="btn btn-ghost" data-close>' + esc(FW.t("done")) + "</button></div>",
+        { title: FW.t("verify_number"), onClose: done });
+      return sh;
+    }
     const sh = FW.ui.sheet(
       '<div class="verify-box">' + FW.icon("phone-call", "verify-ic") +
       "<p>" + esc(FW.t("verify_calling", { name, phone: "+91 " + phone })) + "</p>" +

@@ -56,3 +56,13 @@ def test_already_verified_skips_call(monkeypatch):
 def test_mock_provider_needs_no_verification(monkeypatch):
     monkeypatch.setattr(settings, "ivr_provider", "mock")
     assert asyncio.run(phone_verify.status(["9000000001"])) == {"9000000001": True}
+
+
+def test_trial_account_falls_back_to_manual(monkeypatch):
+    def handler(req):
+        if req.method == "GET":
+            return httpx.Response(200, json={"outgoing_caller_ids": []})
+        return httpx.Response(400, json={"code": 10002, "message": "Sorry! Placing verification calls is not supported on trial accounts."})
+    _setup(monkeypatch, handler)
+    r = asyncio.run(phone_verify.start("7845360554", "Son"))
+    assert r["status"] == "manual" and r["phone"] == "+917845360554" and "console.twilio.com" in r["url"]
