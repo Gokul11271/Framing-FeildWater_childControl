@@ -38,7 +38,7 @@ SCRIPTS = {
 }
 # Romanised Tamil read by Polly.Aditi (en-IN) - the voice that worked reliably in the first prototype.
 TAMIL_TRANSLITERATED = (
-    "Vanakkam. Idhu FarmWater 360 neer paasana ninaivoottal. Ungal vayalukkaana neer paaychum neram mudindhadhu. "
+    "Vanakkam. Idhu Uzhavan Neervalam neer paasana ninaivoottal. Ungal vayalukkaana neer paaychum neram mudindhadhu. "
     "Thayavuseidhu motor-ai anaikkavum. Motor-ai anaithu vittaal ondru azhuthavum. "
     "Pathu nimidam neetikka irandu azhuthavum. Meendum ketka moondru azhuthavum."
 )

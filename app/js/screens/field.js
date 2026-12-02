@@ -9,6 +9,7 @@
   const TN_CENTER = [11.1, 78.6];
   const HP = [{ hp: 1, lpm: 120 }, { hp: 2, lpm: 200 }, { hp: 3, lpm: 300 }, { hp: 5, lpm: 400 }, { hp: 7.5, lpm: 550 }, { hp: 10, lpm: 700 }];
 
+  let accApi = null;
   let map, layers, polygon, vertexLayer, meMarker, meCircle, stopWatch, lastPos, drawing, points, editingId, draft;
 
   const soilOptions = (suggested) => FW.AGRONOMY.soils.map((s) => ({
@@ -23,6 +24,17 @@
   function blankDraft() {
     const n = FW.store.get().fields.length + 1;
     return { id: null, name: FW.t("field_default_name", { n }), area_acres: "", boundary: null, soil_id: suggestedSoil(), lat: null, lng: null, pump_lpm: 400, pump_hp: 5, crop: null };
+  }
+
+  function detailsSummary() {
+    return esc(draft.name || "-") + " · " + (draft.area_acres ? esc(FW.fmt.acres(+draft.area_acres)) + " " + esc(FW.t("unit_acre")) : esc(FW.t("area_missing")));
+  }
+  function soilSummary(sugg) {
+    const s = draft.soil_id && FW.AGRONOMY.soils.find((x) => x.id === draft.soil_id);
+    return s ? esc(FW.fmt.name(s)) + (s.id === sugg ? ' <span class="tag ok">' + esc(FW.t("suggested")) + "</span>" : "") : esc(FW.t("tap_to_choose"));
+  }
+  function pumpSummary() {
+    return (draft.pump_hp ? draft.pump_hp + " HP · " : "") + (draft.pump_lpm ? draft.pump_lpm + " L/min" : esc(FW.t("tap_to_choose")));
   }
 
   function fieldList(s) {
@@ -73,18 +85,18 @@
 
           '<div class="form-panel">' +
           fieldList(s) +
-          '<div class="card">' +
-          FW.ui.field(FW.t("field_name"), '<input id="fName" class="input" value="' + esc(draft.name) + '">', { icon: "pencil" }) +
-          FW.ui.field(FW.t("area_acres"), '<div class="input-group"><input id="fArea" class="input" type="number" inputmode="decimal" min="0.01" step="0.01" value="' + esc(draft.area_acres) + '"><span class="suffix">' + esc(FW.t("unit_acre")) + "</span></div>",
-            { icon: "ruler", hint: FW.t("area_hint") }) +
+          '<div class="acc-list">' +
+          FW.ui.acc("details", "pencil", FW.t("field_details"), detailsSummary(),
+            FW.ui.field(FW.t("field_name"), '<input id="fName" class="input" value="' + esc(draft.name) + '">') +
+            FW.ui.field(FW.t("area_acres"), '<div class="input-group"><input id="fArea" class="input" type="number" inputmode="decimal" min="0.01" step="0.01" value="' + esc(draft.area_acres) + '"><span class="suffix">' + esc(FW.t("unit_acre")) + "</span></div>"),
+            !draft.area_acres) +
+          FW.ui.acc("soil", "soil", FW.t("soil_type"), soilSummary(sugg),
+            FW.ui.chips("soil", soilOptions(sugg), draft.soil_id, { cls: "chips-list" }), false) +
+          FW.ui.acc("pump", "gauge", FW.t("pump_title"), pumpSummary(),
+            FW.ui.chips("hp", HP.map((h) => ({ value: String(h.hp), label: h.hp + " HP" })), draft.pump_hp != null ? String(draft.pump_hp) : null, { cls: "chips-wrap" }) +
+            FW.ui.field(FW.t("pump_flow"), '<div class="input-group"><input id="fFlow" class="input" type="number" inputmode="numeric" min="20" step="10" value="' + esc(draft.pump_lpm || "") + '"><span class="suffix">L/min</span></div>') +
+            '<button class="link" id="fMeasure">' + FW.icon("timer") + esc(FW.t("measure_flow")) + "</button>", false) +
           "</div>" +
-          '<div class="card"><div class="card-head"><h3>' + FW.icon("soil") + esc(FW.t("soil_type")) + "</h3></div>" +
-          FW.ui.chips("soil", soilOptions(sugg), draft.soil_id, { cls: "chips-wrap" }) +
-          '<p class="field-hint">' + esc(FW.t("soil_hint", { district: s.profile.district || "-" })) + "</p></div>" +
-          '<div class="card"><div class="card-head"><h3>' + FW.icon("gauge") + esc(FW.t("pump_title")) + "</h3></div>" +
-          FW.ui.chips("hp", HP.map((h) => ({ value: String(h.hp), label: h.hp + " HP" })), draft.pump_hp != null ? String(draft.pump_hp) : null) +
-          FW.ui.field(FW.t("pump_flow"), '<div class="input-group"><input id="fFlow" class="input" type="number" inputmode="numeric" min="20" step="10" value="' + esc(draft.pump_lpm || "") + '"><span class="suffix">L/min</span></div>', { hint: FW.t("pump_hint") }) +
-          '<button class="link" id="fMeasure">' + FW.icon("timer") + esc(FW.t("measure_flow")) + "</button></div>" +
           (editingId && !ctx.onboarding ? '<button class="btn btn-ghost danger block" id="fDelete">' + FW.icon("trash") + esc(FW.t("delete_field")) + "</button>" : "") +
           "</div></div>",
         footer: '<button class="btn btn-primary btn-lg block" id="fSave">' + esc(ctx.onboarding ? FW.t("save_continue") : FW.t("save_field")) + FW.icon(ctx.onboarding ? "arrow-right" : "check") + "</button>",
@@ -96,15 +108,27 @@
       points = draft.boundary ? draft.boundary.coordinates[0].slice(0, -1).map(([lng, lat]) => ({ lat, lng })) : [];
       drawing = false;
 
-      FW.ui.bindChips(root, "soil", (x) => (draft.soil_id = x));
+      const acc = FW.ui.bindAcc(root);
+      accApi = acc;
+      const sugg = suggestedSoil();
+      FW.ui.bindChips(root, "soil", (x) => {
+        draft.soil_id = x;
+        acc.summary("soil", soilSummary(sugg));
+        setTimeout(() => acc.close("soil"), 250);   // picked -> fold away
+      });
       FW.ui.bindChips(root, "hp", (x) => {
         draft.pump_hp = +x;
         draft.pump_lpm = (HP.find((h) => h.hp === +x) || {}).lpm;
         $("#fFlow").value = draft.pump_lpm;
+        acc.summary("pump", pumpSummary());
       });
-      $("#fFlow").addEventListener("input", (e) => (draft.pump_lpm = +e.target.value || null));
-      $("#fArea").addEventListener("input", (e) => (draft.area_acres = e.target.value));
-      $("#fName").addEventListener("input", (e) => (draft.name = e.target.value));
+      $("#fFlow").addEventListener("input", (e) => {
+        draft.pump_lpm = +e.target.value || null;
+        draft.pump_hp = (HP.find((h) => h.lpm === draft.pump_lpm) || {}).hp || null;
+        acc.summary("pump", pumpSummary());
+      });
+      $("#fArea").addEventListener("input", (e) => { draft.area_acres = e.target.value; acc.summary("details", detailsSummary()); });
+      $("#fName").addEventListener("input", (e) => { draft.name = e.target.value; acc.summary("details", detailsSummary()); });
       $("#fMeasure").addEventListener("click", measureSheet);
 
       root.querySelectorAll("[data-edit]").forEach((b) => b.addEventListener("click", () => FW.router.go("field", { id: b.dataset.edit })));
@@ -139,11 +163,12 @@
     const $ = (id) => root.querySelector(id);
     const name = $("#fName").value.trim();
     const area = parseFloat($("#fArea").value);
-    if (!name) return FW.ui.setError($("#fName"), FW.t("err_field_name"));
+    const openSec = (id) => { const sec = root.querySelector('[data-acc="' + id + '"]'); if (sec && !sec.classList.contains("open")) sec.querySelector(".acc-head").click(); };
+    if (!name) { openSec("details"); return FW.ui.setError($("#fName"), FW.t("err_field_name")); }
     FW.ui.setError($("#fName"), "");
-    if (!(area > 0)) { FW.ui.toast(FW.t("err_area"), "error"); return FW.ui.setError($("#fArea"), FW.t("err_area")); }
+    if (!(area > 0)) { openSec("details"); FW.ui.toast(FW.t("err_area"), "error"); return FW.ui.setError($("#fArea"), FW.t("err_area")); }
     FW.ui.setError($("#fArea"), "");
-    if (!draft.soil_id) return FW.ui.toast(FW.t("err_soil"), "error");
+    if (!draft.soil_id) { openSec("soil"); return FW.ui.toast(FW.t("err_soil"), "error"); }
     const flow = parseFloat($("#fFlow").value);
 
     const boundary = points.length >= 3
@@ -329,6 +354,7 @@
     if (points.length >= 3) {
       const a = document.getElementById("fArea");
       if (a) { a.value = acres.toFixed(2); draft.area_acres = a.value; }
+      if (accApi) accApi.summary("details", detailsSummary());
     }
   }
 

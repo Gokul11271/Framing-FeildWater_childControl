@@ -206,6 +206,31 @@
     if (msg) input.focus();
   }
 
+  /** Collapsible card: shows icon + title + one-line summary; tap to expand the options. */
+  function acc(id, icon, title, summary, body, open) {
+    return '<section class="acc' + (open ? " open" : "") + '" data-acc="' + esc(id) + '">' +
+      '<button type="button" class="acc-head" aria-expanded="' + !!open + '">' +
+      '<span class="acc-ic">' + FW.icon(icon) + '</span><span class="acc-text"><b>' + esc(title) + '</b><small class="acc-sum">' + summary + "</small></span>" +
+      FW.icon("chevron-down", "acc-chev") + "</button>" +
+      '<div class="acc-body"><div class="acc-inner">' + body + "</div></div></section>";
+  }
+
+  /** One section open at a time. Returns helpers to close a section or change its summary. */
+  function bindAcc(root) {
+    const all = () => Array.from(root.querySelectorAll("[data-acc]"));
+    const set = (sec, open) => { sec.classList.toggle("open", open); sec.querySelector(".acc-head").setAttribute("aria-expanded", open); };
+    all().forEach((sec) => sec.querySelector(".acc-head").addEventListener("click", () => {
+      const willOpen = !sec.classList.contains("open");
+      all().forEach((x) => set(x, false));
+      set(sec, willOpen);
+      if (willOpen) setTimeout(() => sec.scrollIntoView({ behavior: "smooth", block: "nearest" }), 260);
+    }));
+    return {
+      close: (id) => { const s = root.querySelector('[data-acc="' + id + '"]'); if (s) set(s, false); },
+      summary: (id, html) => { const s = root.querySelector('[data-acc="' + id + '"] .acc-sum'); if (s) s.innerHTML = html; },
+    };
+  }
+
   function decisionMeta(decision) {
     return {
       IRRIGATE: { cls: "ok", icon: "droplet", key: "dec_irrigate" },
@@ -217,5 +242,5 @@
 
   FW.esc = esc;
   FW.fmt = fmt;
-  FW.ui = { $, $$, toast, sheet, confirm, frame, bindFrame, refreshChip, chips, bindChips, field, setError, decisionMeta, stepper };
+  FW.ui = { $, $$, toast, sheet, confirm, frame, bindFrame, refreshChip, chips, bindChips, field, setError, decisionMeta, stepper, acc, bindAcc };
 })();

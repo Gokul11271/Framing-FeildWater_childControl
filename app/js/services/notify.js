@@ -12,7 +12,7 @@
     const b = bridge();
     if (b && b.sendNotification) { try { b.sendNotification(title, body); return; } catch (e) { /* fall through */ } }
     if ("Notification" in window && Notification.permission === "granted") {
-      try { new Notification(title, { body, icon: "assets/mascot.png" }); } catch (e) { /* some browsers need a SW */ }
+      try { new Notification(title, { body, icon: "assets/logo.png" }); } catch (e) { /* some browsers need a SW */ }
     }
   }
 

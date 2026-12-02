@@ -219,7 +219,7 @@
         '<div class="call">' +
         '<div class="call-ring">' + FW.icon("phone-call") + "</div>" +
         '<p class="call-label">' + FW.esc(FW.t("ivr_incoming")) + "</p>" +
-        '<h3 class="call-from">FarmWater 360</h3>' +
+        '<h3 class="call-from">உழவன் நீர்வளம்</h3>' +
         '<p class="call-to">' + FW.esc(FW.t("ivr_to", { name: target.name, phone: target.phone })) + "</p>" +
         '<div class="call-script" hidden><p class="call-lang">' + FW.icon("volume") + FW.esc(FW.t("lang_" + lang)) + "</p><blockquote>" + FW.esc(ivr.script(lang)) + "</blockquote>" +
         '<div class="keypad">' +

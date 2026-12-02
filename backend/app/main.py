@@ -47,7 +47,7 @@ async def lifespan(_: FastAPI):
 
 
 app = FastAPI(
-    title="FarmWater 360 API",
+    title="உழவன் நீர்வளம் (Uzhavan Neervalam) API",
     version="2.0.0",
     description="Crop water requirement, weather-aware irrigation planning, irrigation timer, "
                 "family monitoring and IVR reminders for farmers.",

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">FarmWater 360</string>
+    <string name="app_name">உழவன் நீர்வளம்</string>
     <string name="welcome_title">Plan water, grow better crops.</string>
     <string name="step1_title">Register &amp; Setup</string>
     <string name="step2_title">Map &amp; Field Profile</string>

@@ -23,28 +23,28 @@ log = logging.getLogger("farmwater.sms")
 
 TEXTS = {
     "motor_off_reminder": {
-        "en": "FarmWater 360: Irrigation time for {field} is over. Please switch OFF the motor now.",
-        "ta": "FarmWater 360: {field} வயலுக்கான நீர்ப்பாசன நேரம் முடிந்தது. தயவுசெய்து மோட்டாரை உடனே அணைக்கவும்.",
-        "kn": "FarmWater 360: {field} ಹೊಲದ ನೀರಾವರಿ ಸಮಯ ಮುಗಿದಿದೆ. ದಯವಿಟ್ಟು ಈಗ ಮೋಟಾರ್ ಆಫ್ ಮಾಡಿ.",
-        "ml": "FarmWater 360: {field} വയലിലെ ജലസേചന സമയം കഴിഞ്ഞു. ദയവായി ഇപ്പോൾ മോട്ടോർ ഓഫ് ചെയ്യുക.",
+        "en": "Uzhavan Neervalam: Irrigation time for {field} is over. Please switch OFF the motor now.",
+        "ta": "உழவன் நீர்வளம்: {field} வயலுக்கான நீர்ப்பாசன நேரம் முடிந்தது. தயவுசெய்து மோட்டாரை உடனே அணைக்கவும்.",
+        "kn": "உழவன் நீர்வளம்: {field} ಹೊಲದ ನೀರಾವರಿ ಸಮಯ ಮುಗಿದಿದೆ. ದಯವಿಟ್ಟು ಈಗ ಮೋಟಾರ್ ಆಫ್ ಮಾಡಿ.",
+        "ml": "உழவன் நீர்வளம்: {field} വയലിലെ ജലസേചന സമയം കഴിഞ്ഞു. ദയവായി ഇപ്പോൾ മോട്ടോർ ഓഫ് ചെയ്യുക.",
     },
     "irrigation_completed": {
-        "en": "FarmWater 360: {farmer} finished irrigating {field} ({minutes} min). Motor is OFF.",
-        "ta": "FarmWater 360: {farmer} {field} வயலில் பாசனத்தை முடித்தார் ({minutes} நிமி). மோட்டார் அணைக்கப்பட்டது.",
-        "kn": "FarmWater 360: {farmer} {field} ಹೊಲದ ನೀರಾವರಿ ಮುಗಿಸಿದರು ({minutes} ನಿಮಿ). ಮೋಟಾರ್ ಆಫ್ ಆಗಿದೆ.",
-        "ml": "FarmWater 360: {farmer} {field} വയലിലെ ജലസേചനം പൂർത്തിയാക്കി ({minutes} മിനി). മോട്ടോർ ഓഫ് ആണ്.",
+        "en": "Uzhavan Neervalam: {farmer} finished irrigating {field} ({minutes} min). Motor is OFF.",
+        "ta": "உழவன் நீர்வளம்: {farmer} {field} வயலில் பாசனத்தை முடித்தார் ({minutes} நிமி). மோட்டார் அணைக்கப்பட்டது.",
+        "kn": "உழவன் நீர்வளம்: {farmer} {field} ಹೊಲದ ನೀರಾವರಿ ಮುಗಿಸಿದರು ({minutes} ನಿಮಿ). ಮೋಟಾರ್ ಆಫ್ ಆಗಿದೆ.",
+        "ml": "உழவன் நீர்வளம்: {farmer} {field} വയലിലെ ജലസേചനം പൂർത്തിയാക്കി ({minutes} മിനി). മോട്ടോർ ഓഫ് ആണ്.",
     },
     "irrigation_started": {
-        "en": "FarmWater 360: {farmer} started irrigating {field} for about {minutes} min.",
-        "ta": "FarmWater 360: {farmer} {field} வயலில் சுமார் {minutes} நிமிடம் பாசனம் தொடங்கினார்.",
-        "kn": "FarmWater 360: {farmer} {field} ಹೊಲದಲ್ಲಿ ಸುಮಾರು {minutes} ನಿಮಿಷ ನೀರಾವರಿ ಆರಂಭಿಸಿದರು.",
-        "ml": "FarmWater 360: {farmer} {field} വയലിൽ ഏകദേശം {minutes} മിനിറ്റ് ജലസേചനം തുടങ്ങി.",
+        "en": "Uzhavan Neervalam: {farmer} started irrigating {field} for about {minutes} min.",
+        "ta": "உழவன் நீர்வளம்: {farmer} {field} வயலில் சுமார் {minutes} நிமிடம் பாசனம் தொடங்கினார்.",
+        "kn": "உழவன் நீர்வளம்: {farmer} {field} ಹೊಲದಲ್ಲಿ ಸುಮಾರು {minutes} ನಿಮಿಷ ನೀರಾವರಿ ಆರಂಭಿಸಿದರು.",
+        "ml": "உழவன் நீர்வளம்: {farmer} {field} വയലിൽ ഏകദേശം {minutes} മിനിറ്റ് ജലസേചനം തുടങ്ങി.",
     },
     "test": {
-        "en": "FarmWater 360: test message. SMS alerts are working.",
-        "ta": "FarmWater 360: சோதனை செய்தி. SMS அறிவிப்புகள் வேலை செய்கின்றன.",
-        "kn": "FarmWater 360: ಪರೀಕ್ಷಾ ಸಂದೇಶ. SMS ಸೂಚನೆಗಳು ಕೆಲಸ ಮಾಡುತ್ತಿವೆ.",
-        "ml": "FarmWater 360: പരീക്ഷണ സന്ദേശം. SMS അറിയിപ്പുകൾ പ്രവർത്തിക്കുന്നു.",
+        "en": "Uzhavan Neervalam: test message. SMS alerts are working.",
+        "ta": "உழவன் நீர்வளம்: சோதனை செய்தி. SMS அறிவிப்புகள் வேலை செய்கின்றன.",
+        "kn": "உழவன் நீர்வளம்: ಪರೀಕ್ಷಾ ಸಂದೇಶ. SMS ಸೂಚನೆಗಳು ಕೆಲಸ ಮಾಡುತ್ತಿವೆ.",
+        "ml": "உழவன் நீர்வளம்: പരീക്ഷണ സന്ദേശം. SMS അറിയിപ്പുകൾ പ്രവർത്തിക്കുന്നു.",
     },
 }
 
