@@ -104,3 +104,22 @@ def test_error_detail_returned(client, monkeypatch):
     assert r["status"] == "error" and "API key not valid" in r["error"]
     chk = client.get("/api/assistant/check").json()
     assert chk["ok"] is False and "API key not valid" in chk["error"] and "bad" not in chk["error"]
+
+
+def test_busy_model_retries_then_falls_back(client, monkeypatch):
+    monkeypatch.setattr(settings, "gemini_api_key", "test-key")
+    monkeypatch.setattr(settings, "gemini_model", "busy-model")
+    real_sleep = assistant_service.asyncio.sleep
+    monkeypatch.setattr(assistant_service.asyncio, "sleep", lambda s: real_sleep(0))
+    calls = []
+    real = httpx.AsyncClient
+
+    def handler(req):
+        calls.append(str(req.url))
+        if "busy-model" in str(req.url):
+            return httpx.Response(503, json={"error": {"code": 503, "message": "This model is currently experiencing high demand."}})
+        return httpx.Response(200, json={"candidates": [{"content": {"parts": [{"text": "Fine."}]}}]})
+    monkeypatch.setattr(assistant_service.httpx, "AsyncClient", lambda *a, **kw: real(*a, transport=httpx.MockTransport(handler), **kw))
+    r = client.post("/api/assistant/ask", headers=_auth(client, "9840088007"), json={"question": "Ok?", "language": "en"}).json()
+    assert r["status"] == "ok" and r["answer"] == "Fine."
+    assert sum("busy-model" in c for c in calls) == 2 and "gemini-flash-latest" in calls[2]

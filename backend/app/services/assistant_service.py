@@ -6,6 +6,7 @@ turns the question + field context into a short, safe answer.
 """
 from __future__ import annotations
 
+import asyncio
 import logging
 import os
 from typing import Any
@@ -20,7 +21,9 @@ GEMINI_URL = os.getenv("GEMINI_API_URL", "https://generativelanguage.googleapis.
 SYSTEM = """You are the farming assistant inside the Uzhavan Neervalam (உழவன் நீர்வளம்) irrigation app for farmers in Tamil Nadu, India.
 
 Answer the farmer's question about farming: irrigation, water, crops, soil, weather, fertiliser timing, pests and diseases in general terms, and how to use this app.
-- Reply in {language_name} only, in simple everyday words a farmer uses. No English technical words in a Tamil reply unless there is no common Tamil word.
+- Reply in {language_name} only, in simple everyday words a farmer uses. A Tamil reply must use only Tamil script: never Hindi, Devanagari or any other script, and no English technical words unless there is no common Tamil word.
+- Keep names exactly as given (field names, place names, crop varieties); do not translate them.
+- The app only has these parts: field map, crop and growth stage, water plan, weather, irrigation timer with motor-off reminder, family alerts and voice calls. Never mention any other app feature.
 - Keep it short: 2 to 4 sentences, because the answer is read aloud. No lists, no markdown, no symbols.
 - Use the farmer's field details below when they are relevant (crop, stage, soil, area, today's weather and water plan). Do not repeat all of them.
 - Do not give pesticide, fungicide or chemical names with doses. For pest or disease treatment, describe the sign to check and advise contacting the local agriculture officer or Krishi Vigyan Kendra (KVK).
@@ -102,19 +105,32 @@ async def _generate(body: dict) -> tuple[str, str]:
                     last_error = f"Gemini {err.get('code', resp.status_code)} ({model}): {err.get('message', '')}"[:400]
                 except ValueError:
                     last_error = f"Gemini HTTP {resp.status_code} ({model})"
-                if resp.status_code == 404 or (resp.status_code == 400 and "model" in last_error.lower()):
+                if resp.status_code in (500, 503):
+                    # Google is briefly overloaded ("high demand"): wait a moment, retry once, then next model
+                    await asyncio.sleep(1.5)
+                    resp = await client.post(GEMINI_URL.format(model=model), json=body,
+                                             headers={"x-goog-api-key": settings.gemini_api_key})
+                    if resp.status_code < 400:
+                        return _parse(resp.json(), model)
+                    log.warning("%s - still busy, trying next model", last_error)
+                    continue
+                if resp.status_code in (404, 429) or (resp.status_code == 400 and "model" in last_error.lower()):
+                    # model unavailable for this key, or its free quota is used up (quotas are per model)
                     log.warning("%s - trying next model", last_error)
                     continue
                 raise RuntimeError(last_error)
-            data = resp.json()
-            cand = (data.get("candidates") or [{}])[0]
-            parts = (cand.get("content") or {}).get("parts") or []
-            text = " ".join(p.get("text", "") for p in parts if not p.get("thought")).strip()
-            if text:
-                return text.replace("*", "").replace("#", "").strip(), model
-            reason = (data.get("promptFeedback") or {}).get("blockReason") or cand.get("finishReason") or "empty"
-            raise RuntimeError(f"Gemini ({model}) returned no text (reason: {reason})")
+            return _parse(resp.json(), model)
     raise RuntimeError(last_error)
+
+
+def _parse(data: dict, model: str) -> tuple[str, str]:
+    cand = (data.get("candidates") or [{}])[0]
+    parts = (cand.get("content") or {}).get("parts") or []
+    text = " ".join(p.get("text", "") for p in parts if not p.get("thought")).strip()
+    if not text:
+        reason = (data.get("promptFeedback") or {}).get("blockReason") or cand.get("finishReason") or "empty"
+        raise RuntimeError(f"Gemini ({model}) returned no text (reason: {reason})")
+    return text.replace("*", "").replace("#", "").strip(), model
 
 
 async def check() -> dict:
