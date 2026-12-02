@@ -92,3 +92,18 @@ FAO-56 crop coefficients and depletion fractions, TNAU water-management guidance
 (paddy ponding depths, critical stages), TNAU/Agrisnet district soil classes,
 Open-Meteo forecast with FAO Penman-Monteith ET0, Esri/OpenStreetMap map tiles.
 Recommendations are estimates for decision support.
+
+## Windows app (.exe)
+
+The same app, packaged for Windows with Electron (`desktop/`). It uses the cloud server set in
+`app/js/config.js`, so accounts and data are shared with the Android app.
+
+```bash
+cd desktop
+npm install
+npm run dist     # -> dist/windows/UzhavanNeervalam-<version>-portable.exe and -setup.exe
+```
+
+The .exe is not code-signed, so Windows SmartScreen shows "Windows protected your PC" the first
+time: click **More info → Run anyway**. Voice questions in the Ask tab need the typed box on
+Windows (speech recognition is not available in Electron); everything else works.

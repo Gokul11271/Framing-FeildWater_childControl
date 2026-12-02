@@ -3,12 +3,16 @@
  * Every call has a timeout and fails soft: the app keeps working on-device.
  */
 (function () {
+  /**
+   * Server to use: (1) address set in Profile, (2) the server this page came from (browser, Render,
+   * localhost), (3) FW.CONFIG.apiBase - used by the packaged Android APK and Windows .exe.
+   */
   function base() {
-    const s = FW.store.get().settings.apiBase || FW.CONFIG.apiBase;
-    if (s) return s.replace(/\/+$/, "");
+    const own = FW.store.get().settings.apiBase;
+    if (own) return own.replace(/\/+$/, "");
     const loc = window.location;
     if (/^https?:$/.test(loc.protocol) && loc.hostname !== "appassets.androidplatform.net") return loc.origin + "/api";
-    return "";
+    return (FW.CONFIG.apiBase || "").replace(/\/+$/, "");
   }
 
   /** Stable id for this phone/browser (so it isn't notified about its own actions). */

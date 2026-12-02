@@ -9,7 +9,7 @@
  */
 window.FW = window.FW || {};
 FW.CONFIG = {
-  apiBase: "",
+  apiBase: "https://farmwater360-us.onrender.com/api",
   syncIntervalMs: 30000,
   requestTimeoutMs: 8000,
 };
