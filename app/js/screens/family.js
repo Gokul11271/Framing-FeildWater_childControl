@@ -33,11 +33,59 @@
     return '<ul class="members">' + s.family.map((m) =>
       '<li><span class="avatar" style="background:' + color(m.name) + '">' + esc(initials(m.name)) + "</span>" +
       '<div class="m-info"><b>' + esc(m.name) + "</b><small>" + esc(FW.t("rel_" + (m.relation || "other"))) + " · +91 " + esc(m.phone) + "</small>" +
+      '<span class="verify-slot" data-vphone="' + esc(m.phone) + '" data-vname="' + esc(m.name) + '"></span>' +
       '<span class="tag ' + ({ ivr: "amber", sms: "info" }[m.channel] || "ok") + '">' + FW.icon({ ivr: "phone-call", sms: "message" }[m.channel] || "bell") +
       esc(m.channel === "ivr" ? FW.t("ivr_in_lang", { lang: FW.t("lang_" + m.language) }) : m.channel === "sms" ? FW.t("sms_in_lang", { lang: FW.t("lang_" + m.language) }) : FW.t("channel_app")) + "</span></div>" +
       '<div class="m-actions">' + (m.channel === "ivr" ? '<button class="icon-btn" data-call="' + esc(m.id) + '" aria-label="' + esc(FW.t("test_call")) + '">' + FW.icon("phone") + "</button>" : "") +
       (m.channel === "sms" ? '<button class="icon-btn" data-sms="' + esc(m.id) + '" aria-label="' + esc(FW.t("test_sms")) + '">' + FW.icon("message") + "</button>" : "") +
       '<button class="icon-btn" data-remove="' + esc(m.id) + '" aria-label="' + esc(FW.t("remove")) + '">' + FW.icon("trash") + "</button></div></li>").join("") + "</ul>";
+  }
+
+  // ---- Twilio trial: numbers must be verified once before calls/SMS reach them
+  async function showVerification(box) {
+    const slots = Array.from(box.querySelectorAll("[data-vphone]"));
+    if (!slots.length || !FW.api.linked()) return;
+    let res;
+    try { res = await FW.api.get("/phone/verified?phones=" + encodeURIComponent(slots.map((s) => s.dataset.vphone).join(","))); }
+    catch (e) { return; }
+    if (!res.required) return;                       // upgraded Twilio or demo mode: nothing to do
+    slots.forEach((slot) => {
+      if (!slot.isConnected) return;
+      const ok = res.verified[slot.dataset.vphone];
+      slot.innerHTML = ok
+        ? '<span class="tag ok vtag">' + FW.icon("check") + esc(FW.t("verified")) + "</span>"
+        : '<button class="tag warn vtag" data-verify>' + FW.icon("alert") + esc(FW.t("verify_number")) + "</button>";
+      const btn = slot.querySelector("[data-verify]");
+      if (btn) btn.addEventListener("click", () => verifySheet(slot.dataset.vphone, slot.dataset.vname, () => showVerification(box)));
+    });
+  }
+
+  async function verifySheet(phone, name, done) {
+    let res;
+    try { res = await FW.api.post("/phone/verify", { phone, name }, { timeout: 25000 }); }
+    catch (e) { return FW.ui.toast(e.offline ? FW.t("server_unreachable") : e.message, "error"); }
+    if (res.status === "verified") { FW.ui.toast(FW.t("verified_ok", { name }), "ok"); return done(); }
+    const sh = FW.ui.sheet(
+      '<div class="verify-box">' + FW.icon("phone-call", "verify-ic") +
+      "<p>" + esc(FW.t("verify_calling", { name, phone: "+91 " + phone })) + "</p>" +
+      '<div class="verify-code" aria-label="code">' + esc(res.code).split("").map((d) => "<span>" + d + "</span>").join("") + "</div>" +
+      '<p class="muted small" id="vState">' + esc(FW.t("verify_waiting")) + "</p></div>",
+      { title: FW.t("verify_number") });
+    let tries = 0;
+    const timer = setInterval(async () => {
+      tries++;
+      if (!sh.el.isConnected) return clearInterval(timer);
+      try {
+        const st = await FW.api.get("/phone/verified?phones=" + encodeURIComponent(phone));
+        if (st.verified[phone]) {
+          clearInterval(timer);
+          sh.close();
+          FW.ui.toast(FW.t("verified_ok", { name }), "ok");
+          done();
+        }
+      } catch (e) { /* keep waiting */ }
+      if (tries >= 36) { clearInterval(timer); const el = sh.el.querySelector("#vState"); if (el) el.textContent = FW.t("verify_timeout"); }
+    }, 5000);
   }
 
   function familyTab() {
@@ -122,6 +170,7 @@
     const box = root.querySelector("#famBody");
     root.querySelectorAll(".seg button").forEach((b) => b.classList.toggle("on", b.dataset.tab === tab));
     box.innerHTML = tab === "family" ? familyTab() : tab === "ivr" ? ivrTab() : activityTab();
+    if (tab === "family") showVerification(box);
     FW.mascot.bind(box);
     const $ = (id) => box.querySelector(id);
     if ($("#addMember")) $("#addMember").addEventListener("click", () => addMemberSheet(root));

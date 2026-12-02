@@ -1,6 +1,7 @@
 """/api/family/*, /api/notifications, /api/ivr/*"""
 from __future__ import annotations
 
+from pydantic import BaseModel
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from fastapi.responses import Response
 from sqlalchemy.orm import Session
@@ -11,7 +12,7 @@ from ..models import FamilyMember, Field, IrrigationSession, IvrCall, Notificati
 from ..schemas import (FamilyIn, IvrScheduleIn, IvrWebhookIn, call_out, family_out, field_out,
                        notification_out, session_out)
 from ..security import current_user
-from ..services import ivr_service, sms_service
+from ..services import ivr_service, phone_verify, sms_service
 
 router = APIRouter(tags=["Family & IVR"])
 
@@ -123,7 +124,7 @@ async def ivr_call_now(body: IvrScheduleIn, db: Session = Depends(get_db),
                        user: User = Depends(current_user)) -> dict:
     phone, lang, fm_id = _resolve_target(db, user, body)
     call = ivr_service.create_call(db, user=user, phone=phone, language=lang, family_member_id=fm_id,
-                                   session_id=_owned_session_id(db, user, body.session_id, body.session_client_id))
+                                   purpose=body.purpose, session_id=_owned_session_id(db, user, body.session_id, body.session_client_id))
     await ivr_service.place_call(db, call)
     if call.call_status == "failed":
         raise HTTPException(status.HTTP_502_BAD_GATEWAY, call.error or "Call failed")
@@ -202,3 +203,27 @@ def sms_history(db: Session = Depends(get_db), user: User = Depends(current_user
 def ivr_history(db: Session = Depends(get_db), user: User = Depends(current_user)) -> list[dict]:
     rows = db.query(IvrCall).filter_by(user_id=user.id).order_by(IvrCall.created_at.desc()).limit(50)
     return [call_out(c) for c in rows]
+
+
+# ---------------------------------------------------- phone verification (Twilio trial)
+class VerifyIn(BaseModel):
+    phone: str
+    name: str | None = None
+
+
+@router.post("/phone/verify")
+async def phone_verify_start(body: VerifyIn, user: User = Depends(current_user)) -> dict:
+    """Twilio calls the number; the person types the returned code on their keypad."""
+    try:
+        return await phone_verify.start(body.phone, body.name or "")
+    except ValueError as exc:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, str(exc)) from exc
+    except Exception as exc:
+        raise HTTPException(status.HTTP_502_BAD_GATEWAY, str(exc)) from exc
+
+
+@router.get("/phone/verified")
+async def phone_verified(phones: str, user: User = Depends(current_user)) -> dict:
+    """?phones=9876543210,9000000001 -> {"9876543210": true, ...}"""
+    items = [p.strip() for p in phones.split(",") if p.strip()][:20]
+    return {"verified": await phone_verify.status(items), "required": phone_verify.enabled()}

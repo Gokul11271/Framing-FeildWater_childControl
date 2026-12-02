@@ -163,6 +163,7 @@
     call_failed: "Failed", call_scheduled: "Scheduled",
     no_activity: "No activity yet.", finish_setup: "Finish setup", setup_done: "All set! Your farm is ready.",
 
+    verified: "Verified", verify_number: "Verify number", verified_ok: "{name}'s number is verified. Calls and SMS will reach it.", verify_calling: "Twilio is calling {name} ({phone}) now. When the call asks, type this code on that phone's keypad:", verify_waiting: "Waiting for the code to be entered…", verify_timeout: "Not verified yet. Close and tap Verify to try again.",
     tab_home: "Home", tab_fields: "Fields", tab_plan: "Plan", tab_profile: "Profile", tab_ask: "Ask", tab_schemes: "Schemes", schemes_title: "Government schemes", scheme_central: "Central", scheme_state: "State", gov_india: "Government of India", gov_tn: "Government of Tamil Nadu", scheme_note: "Subsidy amounts and eligibility can change. Check the official portal or your local agriculture office before applying.",
     ask_title: "Ask farming doubts", tap_to_speak: "Tap and speak", listening: "Listening... tap to stop", thinking: "Thinking...",
     type_question: "Or type your question", send: "Send", listen_again: "Listen again",
@@ -356,6 +357,7 @@
     call_failed: "தோல்வி", call_scheduled: "திட்டமிடப்பட்டது",
     no_activity: "இன்னும் செயல்பாடு இல்லை.", finish_setup: "அமைப்பை முடி", setup_done: "எல்லாம் தயார்! உங்கள் பண்ணை தயார்.",
 
+    verified: "சரிபார்க்கப்பட்டது", verify_number: "எண்ணைச் சரிபார்", verified_ok: "{name} எண் சரிபார்க்கப்பட்டது. அழைப்பும் SMS-ம் செல்லும்.", verify_calling: "Twilio இப்போது {name} ({phone})-ஐ அழைக்கிறது. அழைப்பில் கேட்கும்போது இந்த எண்ணை அந்த போனில் அழுத்தவும்:", verify_waiting: "எண் அழுத்தப்படக் காத்திருக்கிறது…", verify_timeout: "இன்னும் சரிபார்க்கப்படவில்லை. மூடிவிட்டு மீண்டும் சரிபார் அழுத்தவும்.",
     tab_home: "முகப்பு", tab_fields: "வயல்கள்", tab_plan: "திட்டம்", tab_profile: "சுயவிவரம்", tab_ask: "கேள்", tab_schemes: "திட்டங்கள்", schemes_title: "அரசு திட்டங்கள்", scheme_central: "மத்திய அரசு", scheme_state: "மாநில அரசு", gov_india: "இந்திய அரசு", gov_tn: "தமிழ்நாடு அரசு", scheme_note: "மானியத் தொகையும் தகுதியும் மாறலாம். விண்ணப்பிக்கும் முன் அதிகாரப்பூர்வ இணையதளம் அல்லது உள்ளூர் வேளாண் அலுவலகத்தில் சரிபார்க்கவும்.",
     ask_title: "விவசாய சந்தேகம் கேளுங்கள்", tap_to_speak: "தட்டிப் பேசுங்கள்", listening: "கேட்கிறேன்... நிறுத்த தட்டவும்", thinking: "யோசிக்கிறேன்...",
     type_question: "அல்லது கேள்வியை தட்டச்சு செய்யுங்கள்", send: "அனுப்பு", listen_again: "மீண்டும் கேள்",
@@ -392,6 +394,7 @@
 
   // Hindi: translated from the English set (keep keys in sync)
   const hi = {
+    verified: "सत्यापित", verify_number: "नंबर सत्यापित करें", verified_ok: "{name} का नंबर सत्यापित हो गया। कॉल और SMS अब पहुँचेंगे।", verify_calling: "Twilio अभी {name} ({phone}) को कॉल कर रहा है। कॉल में पूछे जाने पर उस फ़ोन पर यह कोड दबाएँ:", verify_waiting: "कोड डाले जाने की प्रतीक्षा…", verify_timeout: "अभी सत्यापित नहीं हुआ। बंद करके फिर से सत्यापित करें दबाएँ।",
     app_name: "உழவன் நீர்வளம்",
     tagline: "सही पानी · सही समय · स्वस्थ फसल",
     welcome_title: "हर खेत के लिए स्मार्ट पानी",

@@ -1158,3 +1158,11 @@ body[data-theme="gold"] {
 .scheme-link svg { flex: none; width: 14px; height: 14px; }
 .scheme-card:focus-visible { outline: 3px solid #b8862b; outline-offset: 2px; }
 .scheme-note { margin: 0; font-size: var(--fs-xs); color: var(--muted); text-align: center; }
+
+.verify-slot { display: block; margin-top: 4px; }
+.vtag { border: 0; cursor: pointer; font: inherit; font-size: var(--fs-xs); font-weight: 800; }
+.vtag .i { width: 14px; height: 14px; }
+.verify-box { display: grid; justify-items: center; gap: 12px; text-align: center; padding: 6px 0 10px; }
+.verify-ic { width: 44px; height: 44px; color: var(--green-700); animation: ring 1.4s ease-in-out infinite; }
+.verify-code { display: flex; gap: 8px; }
+.verify-code span { width: 42px; height: 54px; display: grid; place-items: center; border-radius: 12px; background: var(--green-50); border: 2px solid var(--green-300); font-size: 1.7rem; font-weight: 900; color: var(--green-900); }
