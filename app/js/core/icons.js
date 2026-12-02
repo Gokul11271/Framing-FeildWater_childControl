@@ -117,7 +117,8 @@
     return '<svg class="crop-ic ' + (cls || "") + '" viewBox="0 0 48 48" aria-hidden="true">' + (CROPS[id] || generic) + "</svg>";
   }
 
-  const LOGO =
+  const LOGO_IMG = '<img class="logo-mark logo-img" src="assets/logo.png" alt="">';
+  const LOGO_OLD =
     '<svg class="logo-mark" viewBox="0 0 64 64" aria-hidden="true">' +
         '<path d="M32 4s-17 18-17 31a17 17 0 0 0 34 0C49 22 32 4 32 4Z" fill="#29a3e8"/>' +
     '<path d="M32 55c-9-3-13-11-11-20 8 1 13 7 13 15" fill="#7cb342"/>' +
@@ -149,7 +150,7 @@
 
   FW.icon = icon;
   FW.cropIcon = cropIcon;
-  FW.LOGO = LOGO;
+  FW.LOGO = LOGO_IMG;
   FW.weatherIcon = weatherIcon;
   FW.weatherLabelKey = weatherLabelKey;
 })();

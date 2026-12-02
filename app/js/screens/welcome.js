@@ -45,7 +45,7 @@
         body:
           '<div class="w2">' + fieldScene() + '<div class="w2-shade"></div>' +
           '<header class="w2-top">' +
-          '<div class="w2-brand"><img src="assets/logo.png" alt=""><span>' + esc(FW.t("app_name")) + "</span></div>" +
+          '<div class="w2-brand"><img src="assets/logo.png" alt="' + esc(FW.t("app_name")) + '"></div>' +
           '<div class="w2-lang" role="radiogroup" aria-label="' + esc(FW.t("choose_language")) + '">' +
           [["ta", "தமிழ்"], ["en", "EN"]].map(([id, label]) =>
             '<button type="button" role="radio" aria-checked="' + (id === cur) + '" class="' + (id === cur ? "on" : "") + '" data-lang="' + id + '">' + label + "</button>").join("") +

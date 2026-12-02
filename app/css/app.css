@@ -59,12 +59,12 @@ a { color: var(--green-700); text-decoration: none; }
 .view.enter-back .screen-body > .container { transform: translateX(-18px); }
 .view.in .screen-body > .container, .view.in .welcome { opacity: 1; transform: none; transition: opacity .28s ease, transform .32s cubic-bezier(.2, .8, .2, 1); }
 
-.screen { height: 100%; display: flex; flex-direction: column; }
+.screen { height: 100%; display: flex; flex-direction: column; background: var(--bg); }
 .screen-main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .container { width: 100%; max-width: 760px; margin: 0 auto; padding-inline: var(--gutter); }
 .container.wide { max-width: 1180px; }
 
-.appbar { background: linear-gradient(180deg, #e8f5e3, var(--bg)); padding-top: calc(var(--safe-top) + 8px); padding-bottom: 6px; flex: none; position: relative; z-index: 5; }
+.appbar { background: linear-gradient(180deg, var(--top), var(--bg)); padding-top: calc(var(--safe-top) + 8px); padding-bottom: 6px; flex: none; position: relative; z-index: 5; }
 .appbar-row { display: flex; align-items: center; gap: 10px; min-height: 52px; }
 .appbar-title { flex: 1; min-width: 0; }
 .appbar-title h1 { font-size: var(--fs-lg); font-weight: 800; letter-spacing: -.01em; line-height: 1.2; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
@@ -73,7 +73,7 @@ a { color: var(--green-700); text-decoration: none; }
 .appbar-logo .logo-mark { width: 36px; height: 36px; }
 
 .screen-body { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; padding-block: 8px 24px; overscroll-behavior: contain; }
-.screen-footer { flex: none; padding-block: 10px calc(10px + var(--safe-bottom)); background: rgba(244, 248, 241, .92); backdrop-filter: blur(10px); border-top: 1px solid var(--line); }
+.screen-footer { flex: none; padding-block: 10px calc(10px + var(--safe-bottom)); background: var(--bg); backdrop-filter: blur(10px); border-top: 1px solid var(--line); }
 .screen-footer .container { max-width: 560px; }
 
 /* ----------------------------------------------------------- stepper */
@@ -785,3 +785,47 @@ html[data-lang="ta"] .w2-copy h1 { font-size: clamp(1.7rem, 1.2rem + 3.4vw, 2.8r
 /* Mascot removed: free its space */
 .mascot, .hero-mini { display: none !important; }
 .boot img { border-radius: 26px; animation: float 1.6s ease-in-out infinite; }
+
+/* ======================================================================
+   Section themes. The router sets <body data-theme="..."> for the current
+   screen only, so one section's colours never leak into another. Every
+   component reads these tokens (accent scale + page background + header).
+   ====================================================================== */
+:root { --top: #e8f5e3; }
+body[data-theme="forest"] {   /* Home: deep forest green, olive header (reference style) */
+  --green-900: #0f3d1c; --green-800: #164f25; --green-700: #1f6b32; --green-600: #2b8442; --green-500: #3f9d55;
+  --green-300: #a8d5b2; --green-100: #e0f0e3; --green-50: #f1f8f2; --bg: #f5f8f2; --top: #dfeedd; }
+body[data-theme="earth"] {    /* Register / login / profile: olive-brown soil */
+  --green-900: #3b2f12; --green-800: #5a4718; --green-700: #7a5f1f; --green-600: #957528; --green-500: #b08d3a;
+  --green-300: #e0cc96; --green-100: #f3ead2; --green-50: #faf6ea; --bg: #fbf8f0; --top: #f1e8cf; }
+body[data-theme="leaf"] {     /* Map & field: fresh leaf green */
+  --green-900: #13471d; --green-800: #1b5e20; --green-700: #2e7d32; --green-600: #388e3c; --green-500: #4caf50;
+  --green-300: #a5d6a7; --green-100: #e2f3e3; --green-50: #f0f9f0; --bg: #f2f9f1; --top: #dcf0dc; }
+body[data-theme="olive"] {    /* Crop & plan: olive like the reference app */
+  --green-900: #3a4710; --green-800: #4d5e16; --green-700: #627a1d; --green-600: #789427; --green-500: #8fae35;
+  --green-300: #cfdc9f; --green-100: #edf2d6; --green-50: #f6f9ea; --bg: #f8faef; --top: #ebf1d3; }
+body[data-theme="water"] {    /* Water plan: deep water blue */
+  --green-900: #0b2f5c; --green-800: #0d3f7a; --green-700: #1356a3; --green-600: #1a6cc4; --green-500: #2f86dd;
+  --green-300: #a7cdf3; --green-100: #e0eefc; --green-50: #f0f7fe; --bg: #f2f8fe; --top: #dbeafb; }
+body[data-theme="sky"] {      /* Weather: sky blue / cyan */
+  --green-900: #063f53; --green-800: #075670; --green-700: #0a7090; --green-600: #0e8aaf; --green-500: #26a5c9;
+  --green-300: #a4dcec; --green-100: #def3f9; --green-50: #effafd; --bg: #f0f9fc; --top: #d6eff7; }
+body[data-theme="teal"] {     /* Irrigation: teal */
+  --green-900: #053d36; --green-800: #06514a; --green-700: #00695c; --green-600: #00796b; --green-500: #26a69a;
+  --green-300: #9fd9d1; --green-100: #dcf2ef; --green-50: #eef9f7; --bg: #f0f9f8; --top: #d5eeea; }
+body[data-theme="sunset"] {   /* Family / IVR: warm terracotta */
+  --green-900: #4a1d07; --green-800: #6b2a0b; --green-700: #a0430f; --green-600: #bf5717; --green-500: #d9732f;
+  --green-300: #f2c3a0; --green-100: #fbe9dc; --green-50: #fdf4ee; --bg: #fdf7f2; --top: #f9e4d4; }
+body[data-theme] { background: var(--bg); }
+
+/* Home header card in the reference's olive style */
+body[data-theme="forest"] .home-hero { background: linear-gradient(140deg, #4d6b1f, #6f8f2c 60%, #8fae35); color: #fff; }
+body[data-theme="forest"] .hh-text h2, body[data-theme="forest"] .hh-text p, body[data-theme="forest"] .hh-text .muted { color: #fff; }
+body[data-theme="forest"] .wx-mini { background: rgba(255, 255, 255, .92); }
+
+/* Logo artwork */
+.logo-img { object-fit: contain; background: #fffdf6; border-radius: 12px; }
+.appbar-logo .logo-img { width: 44px; height: 44px; }
+.tabbar-brand .logo-img { width: 60px; height: 60px; }
+.w2-brand img { width: 84px; height: 84px; border-radius: 22px; background: #fffdf6; padding: 4px; box-shadow: 0 6px 16px rgba(80, 50, 0, .25); }
+.boot img { width: 140px; height: 140px; border-radius: 32px; background: #fffdf6; }
