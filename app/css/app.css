@@ -863,3 +863,6 @@ body[data-theme="violet"] {
 html[data-lang="ta"] .tab span { font-size: 10px; }
 
 .chat-err { display: block; margin-top: 6px; font-size: var(--fs-xs); color: var(--muted); word-break: break-word; }
+
+.chat-say.loading .i { animation: spin 1s linear infinite; }
+.chat-say.playing { background: var(--green-700); color: #fff; animation: btn-pulse 1.6s ease-in-out infinite; }

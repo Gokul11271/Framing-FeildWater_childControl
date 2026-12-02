@@ -123,3 +123,24 @@ def test_busy_model_retries_then_falls_back(client, monkeypatch):
     r = client.post("/api/assistant/ask", headers=_auth(client, "9840088007"), json={"question": "Ok?", "language": "en"}).json()
     assert r["status"] == "ok" and r["answer"] == "Fine."
     assert sum("busy-model" in c for c in calls) == 2 and "gemini-flash-latest" in calls[2]
+
+
+def test_speak_returns_wav_and_caches(client, monkeypatch):
+    import base64
+    monkeypatch.setattr(settings, "gemini_api_key", "test-key")
+    assistant_service._audio_cache.clear()
+    calls = []
+    real = httpx.AsyncClient
+
+    def handler(req):
+        calls.append(__import__("json").loads(req.content))
+        pcm = b"\x00\x01" * 2400
+        return httpx.Response(200, json={"candidates": [{"content": {"parts": [{"inlineData": {
+            "mimeType": "audio/L16;codec=pcm;rate=24000", "data": base64.b64encode(pcm).decode()}}]}}]})
+    monkeypatch.setattr(assistant_service.httpx, "AsyncClient", lambda *a, **kw: real(*a, transport=httpx.MockTransport(handler), **kw))
+    h = _auth(client, "9840088008")
+    r = client.post("/api/assistant/speak", headers=h, json={"text": "வணக்கம்", "language": "ta"})
+    assert r.status_code == 200 and r.headers["content-type"] == "audio/wav" and r.content[:4] == b"RIFF"
+    assert calls[0]["generationConfig"]["responseModalities"] == ["AUDIO"] and "Tamil" in calls[0]["contents"][0]["parts"][0]["text"]
+    client.post("/api/assistant/speak", headers=h, json={"text": "வணக்கம்", "language": "ta"})
+    assert len(calls) == 1   # second time from cache

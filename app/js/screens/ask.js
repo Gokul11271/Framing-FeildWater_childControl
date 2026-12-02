@@ -34,6 +34,50 @@
     return ctx;
   }
 
+  // ---- read aloud: audio made on the server (Gemini TTS), so it works without a Tamil voice on the phone
+  let player = null;
+  const audioCache = {};
+
+  function stopAudio() {
+    if (player) { player.pause(); player = null; }
+    FW.stopSpeaking();
+    document.querySelectorAll(".chat-say.playing").forEach((b) => b.classList.remove("playing"));
+  }
+
+  async function serverAudio(text, lang) {
+    const key = lang + "|" + text;
+    if (audioCache[key]) return audioCache[key];
+    const s = FW.store.get();
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), 45000);
+    try {
+      const r = await fetch(FW.api.base() + "/assistant/speak", {
+        method: "POST", signal: ctrl.signal,
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + s.auth.token, "X-Device-Id": FW.api.deviceId() },
+        body: JSON.stringify({ text, language: lang }),
+      });
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return (audioCache[key] = URL.createObjectURL(await r.blob()));
+    } finally { clearTimeout(t); }
+  }
+
+  /** Play an answer: server audio first, the phone's own voice as a fallback. */
+  async function readAloud(text, lang, btn) {
+    stopAudio();
+    if (btn) btn.classList.add("loading");
+    try {
+      if (!FW.account.linked() || !navigator.onLine) throw new Error("offline");
+      const url = await serverAudio(text, lang);
+      player = new Audio(url);
+      if (btn) { btn.classList.add("playing"); player.onended = () => btn.classList.remove("playing"); }
+      await player.play();
+    } catch (e) {
+      if (!FW.speak(text, lang)) FW.ui.toast(FW.t("tts_unavailable"), "error");
+    } finally {
+      if (btn) btn.classList.remove("loading");
+    }
+  }
+
   function bubble(m) {
     return '<div class="chat-q">' + esc(m.question) + "</div>" +
       '<div class="chat-a ' + (m.status && m.status !== "ok" ? "warn" : "") + '"><p>' + esc(m.answer) +
@@ -47,7 +91,8 @@
     list.innerHTML = items.length ? items.map(bubble).join("")
       : '<div class="chat-empty">' + FW.icon("sparkle") + "<p>" + esc(FW.t("ask_examples")) + "</p></div>";
     list.querySelectorAll("[data-say]").forEach((b) => b.addEventListener("click", () => {
-      if (!FW.speak(b.dataset.say, b.dataset.lang)) FW.ui.toast(FW.t("tts_unavailable"), "error");
+      if (b.classList.contains("playing")) return stopAudio();
+      readAloud(b.dataset.say, b.dataset.lang, b);
     }));
     const body = root.querySelector(".screen-body");
     if (body) body.scrollTop = body.scrollHeight;
@@ -77,7 +122,10 @@
     if (!root.isConnected) return;
     paintChat(root);
     setState(root, "idle");
-    if (FW.store.get().settings.sound !== false) FW.speak(res.answer, lang);
+    if (FW.store.get().settings.sound !== false && res.status === "ok") {
+      const btns = root.querySelectorAll(".chat-say");
+      readAloud(res.answer, lang, btns[btns.length - 1]);
+    }
   }
 
   function setState(root, state) {
@@ -110,7 +158,7 @@
         if (busy) return;
         if (listening) { FW.voice.stop(); return; }
         if (!FW.voice.supported()) return FW.ui.toast(FW.t("mic_unsupported"), "error");
-        FW.stopSpeaking();
+        stopAudio();
         listening = true;
         setState(root, "listening");
         live.hidden = false; live.textContent = "…";
@@ -134,6 +182,6 @@
         ask(root, q);
       });
     },
-    unmount() { FW.voice.stop(); FW.stopSpeaking(); listening = false; },
+    unmount() { FW.voice.stop(); stopAudio(); listening = false; },
   };
 })();

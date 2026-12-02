@@ -133,6 +133,58 @@ def _parse(data: dict, model: str) -> tuple[str, str]:
     return text.replace("*", "").replace("#", "").strip(), model
 
 
+# ------------------------------------------------------------- read aloud
+_audio_cache: dict[str, bytes] = {}   # recent answers -> WAV, so replays cost nothing
+
+
+def _wav(pcm: bytes, rate: int = 24000) -> bytes:
+    """Wrap raw 16-bit mono PCM in a WAV header (some TTS models return audio/L16)."""
+    import struct
+    return (b"RIFF" + struct.pack("<I", 36 + len(pcm)) + b"WAVEfmt " + struct.pack("<IHHIIHH", 16, 1, 1, rate, rate * 2, 2, 16)
+            + b"data" + struct.pack("<I", len(pcm)) + pcm)
+
+
+async def speak(text: str, language: str) -> bytes:
+    """Answer text -> WAV audio using a Gemini TTS model. Raises RuntimeError on failure."""
+    import base64
+    import hashlib
+    key = hashlib.sha256(f"{language}|{text}".encode()).hexdigest()
+    if key in _audio_cache:
+        return _audio_cache[key]
+    style = "Read this aloud in a warm, clear, slow voice for a farmer" + (" in Tamil" if language == "ta" else "") + ": "
+    body = {"contents": [{"parts": [{"text": style + text}]}],
+            "generationConfig": {"responseModalities": ["AUDIO"],
+                                 "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": settings.gemini_tts_voice}}}}}
+    async with httpx.AsyncClient(timeout=60.0) as client:
+        resp = await client.post(GEMINI_URL.format(model=settings.gemini_tts_model), json=body,
+                                 headers={"x-goog-api-key": settings.gemini_api_key})
+        if resp.status_code in (500, 503):
+            await asyncio.sleep(1.5)
+            resp = await client.post(GEMINI_URL.format(model=settings.gemini_tts_model), json=body,
+                                     headers={"x-goog-api-key": settings.gemini_api_key})
+    if resp.status_code >= 400:
+        try:
+            msg = resp.json().get("error", {}).get("message", "")
+        except ValueError:
+            msg = ""
+        raise RuntimeError(f"Gemini TTS {resp.status_code}: {msg}"[:300])
+    try:
+        inline = resp.json()["candidates"][0]["content"]["parts"][0]["inlineData"]
+    except (KeyError, IndexError, TypeError):
+        raise RuntimeError("Gemini TTS returned no audio") from None
+    audio = base64.b64decode(inline["data"])
+    if not audio.startswith(b"RIFF"):
+        rate = 24000
+        mime = inline.get("mimeType", "")
+        if "rate=" in mime:
+            rate = int(mime.split("rate=")[1].split(";")[0])
+        audio = _wav(audio, rate)
+    if len(_audio_cache) > 200:
+        _audio_cache.pop(next(iter(_audio_cache)))
+    _audio_cache[key] = audio
+    return audio
+
+
 async def check() -> dict:
     """Tiny live test for the setup page: does the key + model work?"""
     if not ready():

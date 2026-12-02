@@ -60,6 +60,9 @@ class Settings:
     gemini_api_key: str = os.getenv("GEMINI_API_KEY", "")
     gemini_model: str = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
     assistant_daily_limit: int = int(os.getenv("ASSISTANT_DAILY_LIMIT", "30"))
+    # Read-aloud audio made by Gemini (works on phones without a Tamil voice installed)
+    gemini_tts_model: str = os.getenv("GEMINI_TTS_MODEL", "gemini-3.8-flash-lite-tts")
+    gemini_tts_voice: str = os.getenv("GEMINI_TTS_VOICE", "Kore")
 
 
 settings = Settings()

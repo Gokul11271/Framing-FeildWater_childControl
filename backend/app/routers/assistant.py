@@ -4,7 +4,8 @@ from __future__ import annotations
 from datetime import timedelta
 from typing import Any, Literal
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi.responses import Response
 from pydantic import BaseModel, Field as F
 from sqlalchemy.orm import Session
 
@@ -54,6 +55,24 @@ async def ask(body: AskIn, db: Session = Depends(get_db), user: User = Depends(c
     db.add(msg)
     db.commit()
     return {**_out(msg), "error": error, "remaining_today": max(0, settings.assistant_daily_limit - used - (status == "ok"))}
+
+
+class SpeakIn(BaseModel):
+    text: str = F(min_length=1, max_length=1500)
+    language: Literal["ta", "en"] = "ta"
+
+
+@router.post("/assistant/speak")
+async def speak(body: SpeakIn, user: User = Depends(current_user)) -> Response:
+    """Answer -> WAV audio, so read-aloud works even on phones without a Tamil voice."""
+    if not assistant_service.ready():
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "Assistant is not set up")
+    try:
+        audio = await assistant_service.speak(body.text, body.language)
+    except Exception as exc:
+        assistant_service.log.warning("tts failed: %s", exc)
+        raise HTTPException(status.HTTP_502_BAD_GATEWAY, str(exc)) from exc
+    return Response(audio, media_type="audio/wav", headers={"Cache-Control": "private, max-age=86400"})
 
 
 @router.get("/assistant/check")
