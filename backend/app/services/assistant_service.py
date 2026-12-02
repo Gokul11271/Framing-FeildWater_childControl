@@ -73,25 +73,58 @@ async def answer(question: str, language: str, ctx: dict[str, Any] | None,
     body = {
         "systemInstruction": {"parts": [{"text": SYSTEM.format(language_name=LANG_NAMES[lang], context=context_text(ctx))}]},
         "contents": contents,
-        "generationConfig": {"temperature": 0.4, "maxOutputTokens": 400},
+        # Newer Flash models "think" first and that counts against maxOutputTokens: leave plenty of room.
+        "generationConfig": {"temperature": 0.4, "maxOutputTokens": 4096},
     }
-    async with httpx.AsyncClient(timeout=30.0) as client:
-        resp = await client.post(GEMINI_URL.format(model=settings.gemini_model), json=body,
-                                 headers={"x-goog-api-key": settings.gemini_api_key})
-    if resp.status_code >= 400:
-        try:
-            err = resp.json().get("error", {})
-            msg = f"Gemini {err.get('code', resp.status_code)}: {err.get('message', '')}"
-        except ValueError:
-            msg = f"Gemini HTTP {resp.status_code}"
-        raise RuntimeError(msg[:300])
-    data = resp.json()
+    text, _ = await _generate(body)
+    return text
+
+
+def _models() -> list[str]:
+    """Configured model first, then Google's always-current aliases as fallbacks."""
+    out = []
+    for m in (settings.gemini_model, "gemini-flash-latest", "gemini-flash-lite-latest"):
+        if m and m not in out:
+            out.append(m)
+    return out
+
+
+async def _generate(body: dict) -> tuple[str, str]:
+    """Returns (answer text, model used). Tries the next model if one isn't available to this key."""
+    last_error = "no model tried"
+    async with httpx.AsyncClient(timeout=40.0) as client:
+        for model in _models():
+            resp = await client.post(GEMINI_URL.format(model=model), json=body,
+                                     headers={"x-goog-api-key": settings.gemini_api_key})
+            if resp.status_code >= 400:
+                try:
+                    err = resp.json().get("error", {})
+                    last_error = f"Gemini {err.get('code', resp.status_code)} ({model}): {err.get('message', '')}"[:400]
+                except ValueError:
+                    last_error = f"Gemini HTTP {resp.status_code} ({model})"
+                if resp.status_code == 404 or (resp.status_code == 400 and "model" in last_error.lower()):
+                    log.warning("%s - trying next model", last_error)
+                    continue
+                raise RuntimeError(last_error)
+            data = resp.json()
+            cand = (data.get("candidates") or [{}])[0]
+            parts = (cand.get("content") or {}).get("parts") or []
+            text = " ".join(p.get("text", "") for p in parts if not p.get("thought")).strip()
+            if text:
+                return text.replace("*", "").replace("#", "").strip(), model
+            reason = (data.get("promptFeedback") or {}).get("blockReason") or cand.get("finishReason") or "empty"
+            raise RuntimeError(f"Gemini ({model}) returned no text (reason: {reason})")
+    raise RuntimeError(last_error)
+
+
+async def check() -> dict:
+    """Tiny live test for the setup page: does the key + model work?"""
+    if not ready():
+        return {"ok": False, "error": "GEMINI_API_KEY is not set on the server"}
+    body = {"contents": [{"role": "user", "parts": [{"text": "Reply with the single word OK."}]}],
+            "generationConfig": {"maxOutputTokens": 1024}}
     try:
-        parts = data["candidates"][0]["content"]["parts"]
-        text = " ".join(p.get("text", "") for p in parts).strip()
-    except (KeyError, IndexError, TypeError):
-        reason = (data.get("promptFeedback") or {}).get("blockReason") or (data.get("candidates") or [{}])[0].get("finishReason")
-        raise RuntimeError(f"Gemini returned no answer ({reason})") from None
-    if not text:
-        raise RuntimeError("Gemini returned an empty answer")
-    return text.replace("*", "").replace("#", "").strip()
+        text, model = await _generate(body)
+        return {"ok": True, "model": model, "reply": text[:50]}
+    except Exception as exc:
+        return {"ok": False, "error": str(exc), "models_tried": _models()}

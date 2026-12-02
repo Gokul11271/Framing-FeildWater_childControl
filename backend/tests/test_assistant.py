@@ -74,3 +74,33 @@ def test_daily_limit(client, monkeypatch):
     h = _auth(client, "9840088004")
     statuses = [client.post("/api/assistant/ask", headers=h, json={"question": f"q{i}", "language": "en"}).json()["status"] for i in range(3)]
     assert statuses == ["ok", "ok", "limited"]
+
+
+def test_thinking_parts_ignored_and_model_fallback(client, monkeypatch):
+    monkeypatch.setattr(settings, "gemini_api_key", "test-key")
+    monkeypatch.setattr(settings, "gemini_model", "gemini-gone")
+    calls = []
+    real = httpx.AsyncClient
+
+    def handler(req):
+        calls.append(str(req.url))
+        if "gemini-gone" in str(req.url):
+            return httpx.Response(404, json={"error": {"code": 404, "message": "models/gemini-gone is not found"}})
+        return httpx.Response(200, json={"candidates": [{"content": {"parts": [
+            {"text": "internal reasoning", "thought": True}, {"text": "Irrigate in the evening."}]}}]})
+    monkeypatch.setattr(assistant_service.httpx, "AsyncClient", lambda *a, **kw: real(*a, transport=httpx.MockTransport(handler), **kw))
+    r = client.post("/api/assistant/ask", headers=_auth(client, "9840088005"), json={"question": "When?", "language": "en"}).json()
+    assert r["status"] == "ok" and r["answer"] == "Irrigate in the evening."
+    assert "gemini-flash-latest" in calls[1]
+    assert client.get("/api/assistant/check").json()["ok"] is True
+
+
+def test_error_detail_returned(client, monkeypatch):
+    monkeypatch.setattr(settings, "gemini_api_key", "bad")
+    real = httpx.AsyncClient
+    monkeypatch.setattr(assistant_service.httpx, "AsyncClient", lambda *a, **kw: real(*a, transport=httpx.MockTransport(
+        lambda req: httpx.Response(400, json={"error": {"code": 400, "message": "API key not valid. Please pass a valid API key."}})), **kw))
+    r = client.post("/api/assistant/ask", headers=_auth(client, "9840088006"), json={"question": "Hi", "language": "en"}).json()
+    assert r["status"] == "error" and "API key not valid" in r["error"]
+    chk = client.get("/api/assistant/check").json()
+    assert chk["ok"] is False and "API key not valid" in chk["error"] and "bad" not in chk["error"]

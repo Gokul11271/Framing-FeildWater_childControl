@@ -861,3 +861,5 @@ body[data-theme="violet"] {
 .tab { min-width: 0; padding: 6px 1px; }
 .tab span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 html[data-lang="ta"] .tab span { font-size: 10px; }
+
+.chat-err { display: block; margin-top: 6px; font-size: var(--fs-xs); color: var(--muted); word-break: break-word; }

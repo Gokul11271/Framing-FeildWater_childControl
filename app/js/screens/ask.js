@@ -36,7 +36,8 @@
 
   function bubble(m) {
     return '<div class="chat-q">' + esc(m.question) + "</div>" +
-      '<div class="chat-a ' + (m.status && m.status !== "ok" ? "warn" : "") + '"><p>' + esc(m.answer) + "</p>" +
+      '<div class="chat-a ' + (m.status && m.status !== "ok" ? "warn" : "") + '"><p>' + esc(m.answer) +
+      (m.error ? '<small class="chat-err">' + esc(m.error) + "</small>" : "") + "</p>" +
       '<button class="icon-btn chat-say" data-say="' + esc(m.answer) + '" data-lang="' + esc(m.language || FW.store.get().lang) + '" aria-label="' + esc(FW.t("listen_again")) + '">' + FW.icon("volume") + "</button></div>";
   }
 
@@ -70,7 +71,7 @@
     }
     FW.store.update((s) => {
       const last = s.assistantChat[s.assistantChat.length - 1];
-      Object.assign(last, { answer: res.answer, status: res.status, language: lang });
+      Object.assign(last, { answer: res.answer, status: res.status, language: lang, error: res.error || null });
     }, { local: true });
     busy = false;
     if (!root.isConnected) return;

@@ -43,16 +43,23 @@ async def ask(body: AskIn, db: Session = Depends(get_db), user: User = Depends(c
     recent = (db.query(AssistantMessage).filter_by(user_id=user.id, status="ok")
               .order_by(AssistantMessage.id.desc()).limit(3).all())
     history = [(m.question, m.answer) for m in reversed(recent) if utcnow() - m.created_at < timedelta(minutes=30)]
+    error = None
     try:
         text = await assistant_service.answer(body.question.strip(), lang, body.context, history)
         status = "ok"
     except Exception as exc:  # network, quota, safety block
         assistant_service.log.warning("assistant failed for user %s: %s", user.id, exc)
-        text, status = assistant_service.FAILED[lang], "error"
+        text, status, error = assistant_service.FAILED[lang], "error", str(exc)
     msg = AssistantMessage(user_id=user.id, language=lang, question=body.question.strip(), answer=text, status=status)
     db.add(msg)
     db.commit()
-    return {**_out(msg), "remaining_today": max(0, settings.assistant_daily_limit - used - (status == "ok"))}
+    return {**_out(msg), "error": error, "remaining_today": max(0, settings.assistant_daily_limit - used - (status == "ok"))}
+
+
+@router.get("/assistant/check")
+async def check() -> dict:
+    """Open in a browser to test the Gemini setup. Shows Gemini's error message, never the key."""
+    return await assistant_service.check()
 
 
 @router.get("/assistant/history")
