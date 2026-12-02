@@ -116,6 +116,7 @@
     { id: "home", icon: "home", key: "tab_home", route: "home" },
     { id: "fields", icon: "pin", key: "tab_fields", route: "fields" },
     { id: "plan", icon: "droplet", key: "tab_plan", route: "irrigation" },
+    { id: "ask", icon: "mic", key: "tab_ask", route: "ask" },
     { id: "family", icon: "users", key: "tab_family", route: "family" },
     { id: "profile", icon: "user", key: "tab_profile", route: "profile" },
   ];

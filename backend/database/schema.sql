@@ -152,6 +152,17 @@ create table if not exists sms_messages (
 );
 create index if not exists sms_queue_idx on sms_messages (status);
 
+create table if not exists assistant_messages (
+  id         serial primary key,
+  user_id    integer not null references users(id) on delete cascade,
+  language   varchar(5) not null,
+  question   text not null,
+  answer     text not null,
+  status     varchar(12) not null default 'ok',
+  created_at timestamp not null default now()
+);
+create index if not exists assistant_user_day_idx on assistant_messages (user_id, created_at);
+
 create table if not exists ivr_calls (
   id               varchar(36) primary key,
   user_id          integer not null references users(id) on delete cascade,

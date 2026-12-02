@@ -56,5 +56,10 @@ class Settings:
     # the timer-end call/SMS still goes out. Uses RENDER_EXTERNAL_URL / PUBLIC_BASE_URL.
     keep_awake: bool = _bool("KEEP_AWAKE", True)
 
+    # Voice assistant (Google Gemini free tier, key from aistudio.google.com)
+    gemini_api_key: str = os.getenv("GEMINI_API_KEY", "")
+    gemini_model: str = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
+    assistant_daily_limit: int = int(os.getenv("ASSISTANT_DAILY_LIMIT", "30"))
+
 
 settings = Settings()

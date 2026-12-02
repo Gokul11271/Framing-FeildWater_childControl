@@ -22,6 +22,11 @@ import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.speech.RecognitionListener;
+import android.speech.RecognizerIntent;
+import android.speech.SpeechRecognizer;
+
+import org.json.JSONObject;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -44,6 +49,11 @@ public class MainActivity extends Activity {
     static final String START_URL = "https://" + ASSET_HOST + "/index.html";
     private static final int REQ_LOCATION = 101;
     private static final int REQ_NOTIFICATIONS = 102;
+    private static final int REQ_MIC = 103;
+
+    // Voice assistant: Google speech recognition (Tamil / English), results sent to window.FWVoice
+    private SpeechRecognizer recognizer;
+    private String pendingMicLang;
 
     private WebView webView;
     private TextToSpeech tts;
@@ -132,6 +142,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onDestroy() {
         if (tts != null) tts.shutdown();
+        if (recognizer != null) recognizer.destroy();
         super.onDestroy();
     }
 
@@ -151,11 +162,62 @@ public class MainActivity extends Activity {
     @Override
     public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == REQ_MIC && pendingMicLang != null) {
+            String lang = pendingMicLang;
+            pendingMicLang = null;
+            if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) startRecognizer(lang);
+            else voiceJs("error", "denied");
+        }
         if (requestCode == REQ_LOCATION && pendingGeoCallback != null) {
             pendingGeoCallback.invoke(pendingGeoOrigin, hasLocationPermission(), false);
             pendingGeoCallback = null;
             pendingGeoOrigin = null;
         }
+    }
+
+    // ------------------------------------------------------------ voice input
+    private void voiceJs(String fn, String arg) {
+        String js = "window.FWVoice && window.FWVoice." + fn + "(" + JSONObject.quote(arg == null ? "" : arg) + ")";
+        runOnUiThread(() -> webView.evaluateJavascript(js, null));
+    }
+
+    private void startRecognizer(String lang) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M
+                && checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            pendingMicLang = lang;
+            requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, REQ_MIC);
+            return;
+        }
+        if (!SpeechRecognizer.isRecognitionAvailable(this)) { voiceJs("error", "unavailable"); return; }
+        if (recognizer != null) recognizer.destroy();
+        recognizer = SpeechRecognizer.createSpeechRecognizer(this);
+        recognizer.setRecognitionListener(new RecognitionListener() {
+            private String first(Bundle b) {
+                ArrayList<String> r = b == null ? null : b.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
+                return r == null || r.isEmpty() ? "" : r.get(0);
+            }
+            @Override public void onResults(Bundle results) { voiceJs("result", first(results)); }
+            @Override public void onPartialResults(Bundle partial) { voiceJs("partial", first(partial)); }
+            @Override public void onError(int error) {
+                String code = error == SpeechRecognizer.ERROR_NO_MATCH || error == SpeechRecognizer.ERROR_SPEECH_TIMEOUT ? "no-speech"
+                        : error == SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS ? "denied"
+                        : error == SpeechRecognizer.ERROR_NETWORK || error == SpeechRecognizer.ERROR_NETWORK_TIMEOUT ? "network" : "failed";
+                voiceJs("error", code);
+            }
+            @Override public void onReadyForSpeech(Bundle params) { }
+            @Override public void onBeginningOfSpeech() { }
+            @Override public void onRmsChanged(float rmsdB) { }
+            @Override public void onBufferReceived(byte[] buffer) { }
+            @Override public void onEndOfSpeech() { }
+            @Override public void onEvent(int eventType, Bundle params) { }
+        });
+        Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+                .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                .putExtra(RecognizerIntent.EXTRA_LANGUAGE, lang)
+                .putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, lang)
+                .putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
+                .putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1);
+        recognizer.startListening(i);
     }
 
     /** Serves /app (packaged as assets) at https://appassets.androidplatform.net/. */
@@ -253,6 +315,17 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void stopSpeaking() {
             if (tts != null) tts.stop();
+        }
+
+        /** Voice assistant: start Google speech recognition (e.g. "ta-IN"); results go to window.FWVoice. */
+        @JavascriptInterface
+        public void startListening(String languageTag) {
+            runOnUiThread(() -> startRecognizer(languageTag));
+        }
+
+        @JavascriptInterface
+        public void stopListening() {
+            runOnUiThread(() -> { if (recognizer != null) recognizer.stopListening(); });
         }
 
         @JavascriptInterface

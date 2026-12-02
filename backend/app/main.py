@@ -18,7 +18,7 @@ from fastapi.staticfiles import StaticFiles
 from . import models  # noqa: F401  (registers tables)
 from .config import settings
 from .database import Base, engine
-from .routers import auth, family, fields, reference, sync, water
+from .routers import assistant, auth, family, fields, reference, sync, water
 from .services import ivr_service, scheduler, sms_service
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(levelname)s %(message)s")
@@ -66,13 +66,14 @@ async def remember_device(request, call_next):
 
 app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins, allow_methods=["*"], allow_headers=["*"])
 
-for r in (auth.router, fields.router, reference.router, water.router, family.router, sync.router):
+for r in (auth.router, fields.router, reference.router, water.router, family.router, sync.router, assistant.router):
     app.include_router(r, prefix="/api")
 
 
 @app.get("/api/health", tags=["System"])
 def health() -> dict:
     return {"status": "ok", "ivr_provider": settings.ivr_provider, "ivr": ivr_service.status(), "sms": sms_service.status(),
+            "assistant": {"provider": "gemini", "ready": bool(settings.gemini_api_key)},
             "database": engine.dialect.name}
 
 

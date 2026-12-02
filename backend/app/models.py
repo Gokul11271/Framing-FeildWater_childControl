@@ -168,6 +168,18 @@ class SmsMessage(Base):
     sent_at: Mapped[datetime | None] = mapped_column(DateTime)
 
 
+class AssistantMessage(Base):
+    """One question/answer with the voice assistant."""
+    __tablename__ = "assistant_messages"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    language: Mapped[str] = mapped_column(String(5))
+    question: Mapped[str] = mapped_column(Text)
+    answer: Mapped[str] = mapped_column(Text)
+    status: Mapped[str] = mapped_column(String(12), default="ok")  # ok | error | limited
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, index=True)
+
+
 class IvrCall(Base):
     __tablename__ = "ivr_calls"
     id: Mapped[str] = mapped_column(String(36), primary_key=True)

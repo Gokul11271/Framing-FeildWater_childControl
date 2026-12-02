@@ -5,11 +5,11 @@
  */
 (function () {
   const FLOW = ["welcome", "register", "field", "crop", "water", "weather", "irrigation", "family"];
-  const TABS = { login: null, home: "home", fields: "fields", irrigation: "plan", water: "plan", weather: "plan", family: "family", profile: "profile", crop: "fields", field: "fields" };
+  const TABS = { login: null, home: "home", fields: "fields", irrigation: "plan", water: "plan", weather: "plan", family: "family", profile: "profile", crop: "fields", field: "fields", ask: "ask" };
   const THEMES = {
     welcome: "harvest", register: "earth", login: "earth", profile: "earth",
     field: "leaf", fields: "leaf", crop: "olive", water: "water", weather: "sky",
-    irrigation: "teal", family: "sunset", home: "forest",
+    irrigation: "teal", family: "sunset", home: "forest", ask: "violet",
   };
   let current = null, currentName = null;
 

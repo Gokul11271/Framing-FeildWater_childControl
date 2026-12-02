@@ -1,0 +1,76 @@
+"""Voice assistant: Gemini request shape, grounding, limits and failures (network mocked, no real calls)."""
+from __future__ import annotations
+
+import os
+import tempfile
+
+os.environ.setdefault("DATABASE_URL", f"sqlite:///{os.path.join(tempfile.mkdtemp(), 'assist.db')}")
+os.environ["SCHEDULER_ENABLED"] = "false"
+
+import httpx  # noqa: E402
+import pytest  # noqa: E402
+from fastapi.testclient import TestClient  # noqa: E402
+
+from app.config import settings  # noqa: E402
+from app.main import app  # noqa: E402
+from app.services import assistant_service  # noqa: E402
+
+
+@pytest.fixture()
+def client(monkeypatch):
+    with TestClient(app) as c:
+        yield c
+
+
+def _auth(client, phone):
+    r = client.post("/api/auth/register", json={"name": "Murugan", "phone": phone, "pin": "2468", "language": "ta"})
+    return {"Authorization": f"Bearer {r.json()['token']}"}
+
+
+def _fake_gemini(monkeypatch, reply="நாளை மாலை பாசனம் செய்யுங்கள்.", status=200, seen=None):
+    real = httpx.AsyncClient
+
+    def handler(req):
+        if seen is not None:
+            seen["url"], seen["headers"], seen["json"] = str(req.url), dict(req.headers), __import__("json").loads(req.content)
+        if status != 200:
+            return httpx.Response(status, json={"error": {"code": status, "message": "Resource has been exhausted"}})
+        return httpx.Response(200, json={"candidates": [{"content": {"parts": [{"text": reply}]}}]})
+    monkeypatch.setattr(assistant_service.httpx, "AsyncClient", lambda *a, **kw: real(*a, transport=httpx.MockTransport(handler), **kw))
+
+
+def test_not_configured(client, monkeypatch):
+    monkeypatch.setattr(settings, "gemini_api_key", "")
+    r = client.post("/api/assistant/ask", headers=_auth(client, "9840088001"), json={"question": "Hi", "language": "en"}).json()
+    assert r["status"] == "not_configured" and "not set up" in r["answer"]
+
+
+def test_answer_grounded_in_field(client, monkeypatch):
+    monkeypatch.setattr(settings, "gemini_api_key", "test-key")
+    seen = {}
+    _fake_gemini(monkeypatch, reply="**நாளை** மாலை பாசனம் செய்யுங்கள்.", seen=seen)
+    h = _auth(client, "9840088002")
+    r = client.post("/api/assistant/ask", headers=h, json={
+        "question": "இன்று தண்ணீர் விடலாமா?", "language": "ta",
+        "context": {"crop": "Paddy", "stage": "Vegetative", "soil": "Clay", "rain_forecast": "12 mm, 80%"}}).json()
+    assert r["status"] == "ok" and r["answer"] == "நாளை மாலை பாசனம் செய்யுங்கள்."   # markdown stripped
+    sys_text = seen["json"]["systemInstruction"]["parts"][0]["text"]
+    assert "Tamil" in sys_text and "Crop: Paddy" in sys_text and "Rain next 2 days: 12 mm, 80%" in sys_text
+    assert seen["headers"]["x-goog-api-key"] == "test-key" and "key=" not in seen["url"]
+    assert client.get("/api/assistant/history", headers=h).json()[-1]["question"] == "இன்று தண்ணீர் விடலாமா?"
+
+
+def test_gemini_error_gives_friendly_answer(client, monkeypatch):
+    monkeypatch.setattr(settings, "gemini_api_key", "test-key")
+    _fake_gemini(monkeypatch, status=429)
+    r = client.post("/api/assistant/ask", headers=_auth(client, "9840088003"), json={"question": "Rain?", "language": "en"}).json()
+    assert r["status"] == "error" and r["answer"].startswith("Sorry")
+
+
+def test_daily_limit(client, monkeypatch):
+    monkeypatch.setattr(settings, "gemini_api_key", "test-key")
+    monkeypatch.setattr(settings, "assistant_daily_limit", 2)
+    _fake_gemini(monkeypatch, reply="ok")
+    h = _auth(client, "9840088004")
+    statuses = [client.post("/api/assistant/ask", headers=h, json={"question": f"q{i}", "language": "en"}).json()["status"] for i in range(3)]
+    assert statuses == ["ok", "ok", "limited"]
