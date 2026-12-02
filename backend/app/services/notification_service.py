@@ -19,11 +19,14 @@ current_device: ContextVar[str | None] = ContextVar("current_device", default=No
 
 TEXT = {
     "irrigation_started": {"en": ("Irrigation started: {field}", "{farmer} started irrigation for about {minutes} min."),
-                           "ta": ("பாசனம் தொடங்கியது: {field}", "{farmer} சுமார் {minutes} நிமிடம் பாசனம் தொடங்கினார்.")},
+                           "ta": ("பாசனம் தொடங்கியது: {field}", "{farmer} சுமார் {minutes} நிமிடம் பாசனம் தொடங்கினார்."),
+                           "hi": ("सिंचाई शुरू हुई: {field}", "{farmer} ने लगभग {minutes} मिनट के लिए सिंचाई शुरू की।")},
     "irrigation_completed": {"en": ("Irrigation completed: {field}", "Motor switched OFF ({via})."),
-                             "ta": ("பாசனம் முடிந்தது: {field}", "மோட்டார் அணைக்கப்பட்டது ({via}).")},
+                             "ta": ("பாசனம் முடிந்தது: {field}", "மோட்டார் அணைக்கப்பட்டது ({via})."),
+                             "hi": ("सिंचाई पूरी हुई: {field}", "मोटर बंद हो गई ({via})।")},
     "motor_off_reminder": {"en": ("Please switch OFF the motor", "Irrigation time for {field} is over."),
-                           "ta": ("மோட்டாரை அணைக்கவும்", "{field} வயலின் பாசன நேரம் முடிந்தது.")},
+                           "ta": ("மோட்டாரை அணைக்கவும்", "{field} வயலின் பாசன நேரம் முடிந்தது."),
+                           "hi": ("कृपया मोटर बंद करें", "{field} खेत की सिंचाई का समय पूरा हो गया।")},
 }
 
 

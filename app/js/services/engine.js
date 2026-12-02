@@ -14,7 +14,8 @@
   const r0 = (x) => Math.floor(x + 0.5);
 
   const crop = (id) => byId(A().crops, id, "crop");
-  const stage = (cropId, stageId) => byId(crop(cropId).stages, stageId, "growth stage");
+  // Stage ids were standardised; map an old saved id (e.g. "tillering") to its new id.
+  const stage = (cropId, stageId) => byId(crop(cropId).stages, (A().legacy_stage_ids || {})[stageId] || stageId, "growth stage");
   const soil = (id) => byId(A().soils, id, "soil type");
   const method = (id) => byId(A().methods, id, "irrigation method");
 

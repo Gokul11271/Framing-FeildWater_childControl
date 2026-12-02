@@ -149,6 +149,15 @@ async def ivr_webhook(request: Request, db: Session = Depends(get_db)):
     return result
 
 
+@router.api_route("/ivr/twiml", methods=["GET", "POST"], include_in_schema=False)
+def ivr_twiml(call_id: str, db: Session = Depends(get_db)) -> Response:
+    """TwiML for a call, fetched by Twilio when the call was placed with Url= instead of inline Twiml."""
+    call = db.get(IvrCall, call_id)
+    if call is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Unknown call")
+    return Response(ivr_service.twiml(call, 0), media_type="application/xml")
+
+
 @router.post("/ivr/status-callback", include_in_schema=False)
 async def ivr_status_callback(request: Request, db: Session = Depends(get_db)) -> dict:
     """Twilio reports the final call status (no-answer, busy, failed, completed)."""

@@ -68,3 +68,17 @@ def test_generated_agronomy_js_is_current():
     spec.loader.exec_module(gen)
     current = (ROOT / "app/js/data/agronomy.js").read_text(encoding="utf-8")
     assert current == gen.render(), "Run: python scripts/gen_agronomy_js.py"
+
+
+@pytest.mark.skipif(NODE is None, reason="node is not installed")
+def test_hindi_labels_are_pure_devanagari():
+    """Machine translation once slipped Urdu/Tamil letters into Hindi labels; keep them clean."""
+    script = ("const fs=require('fs'),vm=require('vm');const c={window:{},FW:{}};c.window=c;vm.createContext(c);"
+              f"vm.runInContext(fs.readFileSync({json.dumps(str(ROOT / 'app/js/core/i18n.js'))},'utf8'),c);"
+              "const D=c.FW.i18n.DICT;process.stdout.write(JSON.stringify({en:Object.keys(D.en),hi:D.hi}));")
+    out = json.loads(subprocess.run([NODE, "-e", script], capture_output=True, text=True, encoding="utf-8", check=True).stdout)
+    assert not [k for k in out["en"] if k not in out["hi"]], "Hindi is missing keys"
+    import re
+    bad = {k: v for k, v in out["hi"].items()
+           if re.search(r"[؀-ۿ஀-௿]", v.replace("உழவன் நீர்வளம்", "").replace("தமிழ்", ""))}
+    assert not bad, bad

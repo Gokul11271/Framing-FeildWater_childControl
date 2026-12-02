@@ -144,3 +144,38 @@ def test_speak_returns_wav_and_caches(client, monkeypatch):
     assert calls[0]["generationConfig"]["responseModalities"] == ["AUDIO"] and "Tamil" in calls[0]["contents"][0]["parts"][0]["text"]
     client.post("/api/assistant/speak", headers=h, json={"text": "வணக்கம்", "language": "ta"})
     assert len(calls) == 1   # second time from cache
+
+
+def test_reply_language_follows_question(client, monkeypatch):
+    from app.services.assistant_service import detect_language
+    assert detect_language("இன்று தண்ணீர் விடலாமா?") == "ta"
+    assert detect_language("When should I add fertiliser?", "ta") == "en"
+    assert detect_language("paddy-க்கு எப்போ தண்ணீர்?") == "ta"
+    assert detect_language("123?", "en") == "en"
+
+    monkeypatch.setattr(settings, "gemini_api_key", "test-key")
+    seen = {}
+    _fake_gemini(monkeypatch, reply="Water the paddy tomorrow evening.", seen=seen)
+    h = _auth(client, "9840088050")
+    # app is set to Tamil, but the farmer asked in English -> English answer
+    r = client.post("/api/assistant/ask", headers=h, json={"question": "Should I water today?", "language": "ta"}).json()
+    assert r["status"] == "ok" and r["language"] == "en"
+    sys_text = seen["json"]["systemInstruction"]["parts"][0]["text"]
+    assert "reply in English only" in sys_text and "Family tab" in sys_text
+
+
+def test_tanglish_question_gets_tamil_voice(client, monkeypatch):
+    # Tanglish question, Tamil-script answer -> marked Tamil so it is read aloud in Tamil
+    monkeypatch.setattr(settings, "gemini_api_key", "test-key")
+    _fake_gemini(monkeypatch, reply="நாளை மாலை தண்ணீர் விடுங்கள்.")
+    h = _auth(client, "9840088051")
+    r = client.post("/api/assistant/ask", headers=h, json={"question": "thanni eppo vidanum", "language": "en"}).json()
+    assert r["language"] == "ta"
+
+
+def test_hindi_detection_and_rule():
+    assert assistant_service.detect_language("आज पानी देना चाहिए?", "ta") == "hi"
+    assert assistant_service.detect_language("இன்று தண்ணீர்?", "hi") == "ta"
+    assert "Hindi" in assistant_service._language_rule("hi")
+    assert "Hinglish" in assistant_service._language_rule("en")
+    assert assistant_service.FAILED["hi"] and assistant_service.LIMITED["hi"]

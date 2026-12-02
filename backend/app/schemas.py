@@ -8,7 +8,7 @@ from pydantic import BaseModel, Field as F
 from .database import iso
 from .models import Field, FamilyMember, IrrigationSession, IvrCall, Notification, User
 
-Lang = Literal["ta", "en", "kn", "ml"]
+Lang = Literal["ta", "en", "hi", "kn", "ml"]
 Channel = Literal["app", "sms", "ivr"]
 PHONE = r"^\+?[0-9]{10,13}$"
 

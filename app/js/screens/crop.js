@@ -46,7 +46,7 @@
         FW.AGRONOMY.crops.filter((c) => c.category === cat)
           .sort((a, b) => FW.fmt.name(a).localeCompare(FW.fmt.name(b)))
           .map((c) => '<option value="' + c.id + '"' + (c.id === draft.crop_id ? " selected" : "") + ">" + esc(FW.fmt.name(c)) +
-            (FW.store.get().lang === "ta" ? " (" + esc(c.name.en) + ")" : "") + "</option>").join("") + "</optgroup>").join("") +
+            (FW.store.get().lang !== "en" ? " (" + esc(c.name.en) + ")" : "") + "</option>").join("") + "</optgroup>").join("") +
       "</select></div>";
   }
 

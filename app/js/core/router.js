@@ -5,11 +5,11 @@
  */
 (function () {
   const FLOW = ["welcome", "register", "field", "crop", "water", "weather", "irrigation", "family"];
-  const TABS = { login: null, home: "home", fields: "fields", irrigation: "plan", water: "plan", weather: "plan", family: "family", profile: "profile", crop: "fields", field: "fields", ask: "ask" };
+  const TABS = { login: null, home: "home", fields: "fields", irrigation: "plan", water: "plan", weather: "plan", family: "family", profile: "profile", crop: "fields", field: "fields", ask: "ask", schemes: "schemes" };
   const THEMES = {
     welcome: "harvest", register: "earth", login: "earth", profile: "earth",
     field: "leaf", fields: "leaf", crop: "olive", water: "water", weather: "sky",
-    irrigation: "teal", family: "sunset", home: "forest", ask: "violet",
+    irrigation: "teal", family: "sunset", home: "forest", ask: "violet", schemes: "gold",
   };
   let current = null, currentName = null;
 
@@ -61,7 +61,7 @@
       steps: FLOW.length,
       tab: TABS[target] || null,
     };
-    document.body.dataset.theme = THEMES[target] || "forest";
+    document.body.dataset.theme = "farm"; // one calm theme everywhere (was per-section colours)
     const view = document.getElementById("view");
     const forward = currentName == null || FLOW.indexOf(target) >= FLOW.indexOf(currentName);
     view.className = "view " + (forward ? "enter-fwd" : "enter-back");

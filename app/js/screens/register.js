@@ -3,7 +3,7 @@
   const esc = FW.esc;
   const RELATIONS = ["son", "daughter", "father", "mother", "grandfather", "spouse", "brother", "other"];
 
-  const langOptions = () => ["ta", "en"].map((l) => ({ value: l, label: FW.t("lang_" + l) }));
+  const langOptions = () => ["ta", "en", "hi"].map((l) => ({ value: l, label: FW.t("lang_" + l) }));
   const channelOptions = () => [
     { value: "app", label: FW.t("channel_app"), icon: FW.icon("bell") },
     { value: "sms", label: FW.t("channel_sms"), icon: FW.icon("message") },

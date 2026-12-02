@@ -29,6 +29,8 @@ SCRIPTS = {
     "ta": ("வணக்கம். உங்கள் வயலுக்கான நீர்ப்பாசன நேரம் முடிந்துள்ளது. தயவுசெய்து மோட்டாரை அணைக்கவும். "
            "மோட்டாரை அணைத்துவிட்டால் 1-ஐ அழுத்தவும். 10 நிமிடம் நீட்டிக்க 2-ஐ அழுத்தவும். "
            "மீண்டும் கேட்க 3-ஐ அழுத்தவும்."),
+    "hi": ("नमस्ते। आपके खेत की सिंचाई का समय पूरा हो गया है। कृपया मोटर बंद कर दें। "
+           "मोटर बंद हो गई हो तो 1 दबाएँ। 10 मिनट बढ़ाने के लिए 2 दबाएँ। संदेश दोबारा सुनने के लिए 3 दबाएँ।"),
     "en": ("Hello. The irrigation time for your field is complete. Please switch off the motor. "
            "Press 1 if the motor is off. Press 2 to extend by 10 minutes. Press 3 to repeat this message."),
     "kn": ("ನಮಸ್ಕಾರ. ನಿಮ್ಮ ಹೊಲದ ನೀರಾವರಿ ಸಮಯ ಮುಗಿದಿದೆ. ದಯವಿಟ್ಟು ಮೋಟಾರ್ ಆಫ್ ಮಾಡಿ. "
@@ -42,12 +44,18 @@ TAMIL_TRANSLITERATED = (
     "Thayavuseidhu motor-ai anaikkavum. Motor-ai anaithu vittaal ondru azhuthavum. "
     "Pathu nimidam neetikka irandu azhuthavum. Meendum ketka moondru azhuthavum."
 )
+PROTOTYPE_TWIML = (
+    '<?xml version="1.0" encoding="UTF-8"?><Response><Gather numDigits="1" timeout="10">'
+    f'<Say voice="Polly.Aditi" language="en-IN">{TAMIL_TRANSLITERATED}</Say></Gather>'
+    '<Say voice="Polly.Aditi" language="en-IN">Nandri. Vanakkam.</Say></Response>'
+)
 REPLIES = {  # spoken after a keypress: (motor off, extended)
     "ta": ("நன்றி. மோட்டார் அணைக்கப்பட்டது என பதிவு செய்யப்பட்டது. வணக்கம்.", "சரி. 10 நிமிடம் நீட்டிக்கப்பட்டது. வணக்கம்."),
     "ta_latin": ("Nandri. Motor anaikka-pattadhu endru pathivu seiyya-pattadhu. Vanakkam.", "Sari. Pathu nimidam neetikka-pattadhu. Vanakkam."),
     "en": ("Thank you. Motor off has been recorded. Goodbye.", "Okay. Extended by 10 minutes. Goodbye."),
     "kn": ("ಧನ್ಯವಾದ. ಮೋಟಾರ್ ಆಫ್ ದಾಖಲಾಗಿದೆ.", "ಸರಿ. 10 ನಿಮಿಷ ವಿಸ್ತರಿಸಲಾಗಿದೆ."),
     "ml": ("നന്ദി. മോട്ടോർ ഓഫ് രേഖപ്പെടുത്തി.", "ശരി. 10 മിനിറ്റ് നീട്ടി."),
+    "hi": ("धन्यवाद। मोटर बंद होना दर्ज कर लिया गया है।", "ठीक है। 10 मिनट बढ़ा दिए गए हैं।"),
 }
 GOOGLE_VOICES = {"ta": "Google.ta-IN-Standard-A", "kn": "Google.kn-IN-Standard-A", "ml": "Google.ml-IN-Standard-A"}
 
@@ -78,7 +86,9 @@ def _say(language: str, text_key: str = "script", reply: int | None = None) -> s
         text = REPLIES["ta_latin" if transliterate else language if language in REPLIES else "en"][reply]
     else:
         text = TAMIL_TRANSLITERATED if transliterate else script_for(language)
-    if transliterate or language not in GOOGLE_VOICES:
+    if language == "hi" and not transliterate:
+        voice, lang = "Polly.Aditi", "hi-IN"            # Aditi speaks Hindi natively
+    elif transliterate or language not in GOOGLE_VOICES:
         voice, lang = "Polly.Aditi", "en-IN"
     else:
         voice, lang = GOOGLE_VOICES[language], f"{language}-IN"
@@ -143,6 +153,11 @@ async def _twilio_dial(call: IvrCall) -> str:
     # first, then simpler ones, ending with exactly what the original working script sent.
     attempts = [{**base, **callbacks, "Twiml": twiml(call, 0)}, {**base, "Twiml": twiml(call, 0)},
                 {**base, "Twiml": twiml(call, 1)}, {**base, "Twiml": twiml(call, 2)}]
+    if settings.public_base_url:
+        # Some trial accounts refuse inline TwiML outright; let Twilio fetch it from us instead.
+        attempts.append({**base, "Url": f"{settings.public_base_url}/api/ivr/twiml?call_id={call.id}", "Method": "GET"})
+        attempts.append({**base, "Url": f"{settings.public_base_url}/api/ivr/twiml?call_id={call.id}"})
+    attempts.append({**base, "Twiml": PROTOTYPE_TWIML})  # byte-for-byte what the first prototype sent
     seen, unique = set(), []
     for a in attempts:
         k = tuple(sorted(a.items()))
@@ -162,7 +177,8 @@ async def _twilio_dial(call: IvrCall) -> str:
                 limited = False
             if not limited:
                 break
-            log.warning("Twilio rejected call form #%d (trial limits); trying a simpler one", i)
+            log.warning("Twilio rejected call form #%d (params: %s): %s; trying a simpler one",
+                        i, ",".join(sorted(data)), resp.text[:300])
     if resp.status_code >= 400:
         try:
             err = resp.json()

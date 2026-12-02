@@ -17,6 +17,7 @@ from fastapi.testclient import TestClient  # noqa: E402
 from app.database import SessionLocal, utcnow  # noqa: E402
 from app.main import app  # noqa: E402
 from app.models import IrrigationSession  # noqa: E402
+from app import agronomy  # noqa: E402
 from app.services import scheduler, water_engine, weather_service  # noqa: E402
 
 
@@ -52,7 +53,7 @@ def test_duplicate_register_and_login(client, auth):
 def test_reference_data(client):
     crops = client.get("/api/crops").json()
     assert {"paddy", "banana", "groundnut", "sugarcane"} <= {c["id"] for c in crops}
-    assert client.get("/api/crops/paddy/stages").json()[1]["id"] == "vegetative"
+    assert client.get("/api/crops/paddy/stages").json()[1]["id"] == "seedling"
     assert client.get("/api/crops/nope").status_code == 404
 
 
@@ -78,7 +79,7 @@ def test_full_flow(client, auth):
 
     # The spec's example request shape also works
     r = client.post("/api/water/calculate", headers=auth, json={
-        "crop_id": "groundnut", "growth_stage": "pegging", "soil_type": "red_sandy_loam",
+        "crop_id": "groundnut", "growth_stage": "flowering", "soil_type": "red_sandy_loam",
         "irrigation_type": "drip", "area_acres": 1})
     assert r.status_code == 200 and r.json()["interval_days"] == 1
 
@@ -130,7 +131,7 @@ def test_offline_sync_roundtrip(client, auth):
     assert r.status_code == 200, r.text
     out = r.json()
     banana = next(f for f in out["fields"] if f["client_id"] == "f-local-1")
-    assert banana["crop"]["stage_id"] in {"establishment", "shooting", "bunch", "maturity"}
+    assert banana["crop"]["stage_id"] in {s["id"] for s in agronomy.crop("banana")["stages"]}
     assert any(s["client_id"] == "s1" and s["field_client_id"] == "f-local-1" for s in out["sessions"])
     # idempotent
     again = client.post("/api/sync", headers=auth, json=snap).json()
@@ -138,17 +139,17 @@ def test_offline_sync_roundtrip(client, auth):
 
 
 def test_engine_weather_rules():
-    base = dict(crop_id="groundnut", stage_id="pegging", soil_id="red_sandy_loam", method_id="furrow",
+    base = dict(crop_id="groundnut", stage_id="flowering", soil_id="red_sandy_loam", method_id="furrow",
                 area_acres=1, et0_mm=5)
     dry = water_engine.calculate(**base, forecast=[{"rain_mm": 0, "rain_prob": 10}] * 3)
     assert dry["decision"] == "IRRIGATE"
     heavy = water_engine.calculate(**base, forecast=[{"rain_mm": 40, "rain_prob": 90}])
     assert heavy["decision"] == "SKIP" and heavy["water_litres"] == 0
     showers = [{"rain_mm": 22, "rain_prob": 80}, {"rain_mm": 12, "rain_prob": 70}]
-    # Critical stage (pegging): do not risk stress waiting for rain -> reduce the dose instead
+    # Critical stage (flowering): do not risk stress waiting for rain -> reduce the dose instead
     assert water_engine.calculate(**base, forecast=showers)["decision"] == "REDUCE"
     # Non-critical stage: rain covers more than half the need -> postpone
-    later = water_engine.calculate(**{**base, "stage_id": "pod_filling"}, forecast=showers)
+    later = water_engine.calculate(**{**base, "stage_id": "maturation"}, forecast=showers)
     assert later["decision"] == "POSTPONE" and later["water_litres"] == 0
     unlikely = water_engine.calculate(**base, forecast=[{"rain_mm": 20, "rain_prob": 20}])
     assert unlikely["decision"] == "IRRIGATE"
@@ -157,3 +158,13 @@ def test_engine_weather_rules():
     assert harvest["decision"] == "SKIP" and harvest["reason"] == "drain_before_harvest"
     with pytest.raises(ValueError):
         water_engine.calculate(**{**base, "area_acres": 0})
+
+
+def test_old_stage_ids_still_sync(client, auth):
+    """Phones that saved a stage before the stages were standardised must keep syncing."""
+    snap = {"fields": [{"client_id": "f-old-stage", "name": "Old", "area_acres": 1, "soil_id": "clay",
+                        "crop": {"crop_id": "groundnut", "stage_id": "pegging", "method_id": "drip"}}]}
+    r = client.post("/api/sync", headers=auth, json=snap)
+    assert r.status_code == 200, r.text
+    f = next(x for x in r.json()["fields"] if x["client_id"] == "f-old-stage")
+    assert f["crop"]["stage_id"] == "flowering"

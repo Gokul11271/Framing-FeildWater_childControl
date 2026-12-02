@@ -6,7 +6,7 @@
  */
 (function () {
   const bridge = () => window.AndroidBridge || null;
-  const LANG_TAGS = { ta: "ta-IN", en: "en-IN", kn: "kn-IN", ml: "ml-IN" };
+  const LANG_TAGS = { ta: "ta-IN", en: "en-IN", hi: "hi-IN" };
 
   function notify(title, body) {
     const b = bridge();

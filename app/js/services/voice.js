@@ -5,7 +5,7 @@
  * FW.voice.listen(lang, onPartial) -> Promise<string>; FW.voice.stop().
  */
 (function () {
-  const TAGS = { ta: "ta-IN", en: "en-IN" };
+  const TAGS = { ta: "ta-IN", en: "en-IN", hi: "hi-IN" };
   let pending = null, browserRec = null;
 
   // Callbacks used by the Android shell (MainActivity -> evaluateJavascript)

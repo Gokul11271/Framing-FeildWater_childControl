@@ -47,7 +47,7 @@
           '<header class="w2-top">' +
           '<div class="w2-brand"><img src="assets/logo.png" alt="' + esc(FW.t("app_name")) + '"></div>' +
           '<div class="w2-lang" role="radiogroup" aria-label="' + esc(FW.t("choose_language")) + '">' +
-          [["ta", "தமிழ்"], ["en", "EN"]].map(([id, label]) =>
+          [["ta", "தமிழ்"], ["en", "EN"], ["hi", "हि"]].map(([id, label]) =>
             '<button type="button" role="radio" aria-checked="' + (id === cur) + '" class="' + (id === cur ? "on" : "") + '" data-lang="' + id + '">' + label + "</button>").join("") +
           "</div></header>" +
           '<div class="w2-copy"><h1>' + esc(FW.t("welcome_title")) + "</h1><p>" + esc(FW.t("tagline")) + "</p></div>" +

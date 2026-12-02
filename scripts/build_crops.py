@@ -98,7 +98,7 @@ def main():
             c = existing[cid]
             c["name"] = {"en": en, "ta": ta}
             for st in c["stages"]:
-                st["name"] = {k: v for k, v in st["name"].items() if k in ("en", "ta")}
+                st["name"] = {k: v for k, v in st["name"].items() if k in ("en", "ta", "hi")}
         else:
             days, ki, km, ke, rmin, rmax, p = row[4:11]
             perennial = len(row) > 11 and row[11]
@@ -111,7 +111,7 @@ def main():
     data["crops"] = crops
     for group in ("soils", "methods"):
         for item in data[group]:
-            item["name"] = {k: v for k, v in item["name"].items() if k in ("en", "ta")}
+            item["name"] = {k: v for k, v in item["name"].items() if k in ("en", "ta", "hi")}
     data["version"] = "2026.12.2"
     PATH.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"{len(crops)} crops written")

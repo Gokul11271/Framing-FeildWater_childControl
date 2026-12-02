@@ -32,8 +32,8 @@ def apply_crop(db: Session, field: Field, body: FieldCropIn) -> FieldCrop:
     try:
         agronomy.method(body.method_id)
         if body.stage_id:
-            agronomy.stage(body.crop_id, body.stage_id)
-            stage_id = body.stage_id
+            stage_id = agronomy.current_stage_id(body.stage_id)
+            agronomy.stage(body.crop_id, stage_id)
         elif body.planting_date:
             stage_id = agronomy.stage_for_planting_date(body.crop_id, body.planting_date)["id"]
         else:

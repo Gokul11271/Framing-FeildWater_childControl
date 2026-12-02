@@ -31,7 +31,12 @@ def crop(crop_id: str) -> dict:
 
 
 def stage(crop_id: str, stage_id: str) -> dict:
-    return _by_id(crop(crop_id)["stages"], stage_id, "growth stage")
+    return _by_id(crop(crop_id)["stages"], current_stage_id(stage_id), "growth stage")
+
+
+def current_stage_id(stage_id: str | None) -> str | None:
+    """Stage ids were standardised; phones may still send an old id (e.g. 'tillering')."""
+    return data().get("legacy_stage_ids", {}).get(stage_id, stage_id) if stage_id else stage_id
 
 
 def soil(soil_id: str) -> dict:

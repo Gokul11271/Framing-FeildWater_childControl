@@ -61,21 +61,77 @@
     } finally { clearTimeout(t); }
   }
 
-  /** Play an answer: server audio first, the phone's own voice as a fallback. */
-  async function readAloud(text, lang, btn) {
+  /** Split an answer into its first sentence and the rest: the short first part comes back
+   *  from the TTS server quickly, so speech can start while the rest is still being made. */
+  function chunks(text) {
+    const m = text.match(/^(.{12,}?[.?!।])\s+(.{12,})$/s);
+    return m ? [m[1], m[2]] : [text];
+  }
+
+  function withTimeout(p, ms) {
+    return Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), ms))]);
+  }
+
+  let playToken = 0;
+  /** Play an answer: server audio (chunked) first, the phone's own voice as a fallback.
+   *  `onStart` fires the moment sound begins, so the text can appear in step with the voice. */
+  async function readAloud(text, lang, btn, onStart) {
     stopAudio();
+    const token = ++playToken;
+    let started = false;
+    const start = () => {
+      if (started) return;
+      started = true;
+      const b = onStart && onStart();
+      if (b) { btn = b; if (player) btn.classList.add("playing"); }
+    };
     if (btn) btn.classList.add("loading");
     try {
       if (!FW.account.linked() || !navigator.onLine) throw new Error("offline");
-      const url = await serverAudio(text, lang);
-      player = new Audio(url);
-      if (btn) { btn.classList.add("playing"); player.onended = () => btn.classList.remove("playing"); }
-      await player.play();
+      const urls = chunks(text).map((c) => serverAudio(c, lang));
+      urls.forEach((u) => u.catch(() => {}));
+      for (let i = 0; i < urls.length; i++) {
+        const url = await (i === 0 ? withTimeout(urls[0], 12000) : urls[i]);
+        if (token !== playToken) return;
+        player = new Audio(url);
+        if (btn) { btn.classList.remove("loading"); btn.classList.add("playing"); }
+        const done = new Promise((res) => { player.onended = res; player.onerror = res; });
+        await player.play();
+        start();
+        await done;
+        if (token !== playToken) return;
+      }
+      if (btn) btn.classList.remove("playing");
     } catch (e) {
+      if (token !== playToken) return;
+      if (started) return;   // a later chunk failed mid-way: keep what was heard
       if (!FW.speak(text, lang)) FW.ui.toast(FW.t("tts_unavailable"), "error");
     } finally {
+      start();
       if (btn) btn.classList.remove("loading");
     }
+  }
+
+  /** Reveal the last answer word by word while it is being spoken. */
+  function typeOut(root, text) {
+    const p = root.querySelector("#chat .chat-a:last-child p");
+    if (!p) return;
+    const small = p.querySelector("small");
+    const words = text.split(/(\s+)/);
+    let i = 0;
+    p.textContent = "";
+    const span = document.createElement("span");
+    p.appendChild(span);
+    if (small) p.appendChild(small);
+    const body = root.querySelector(".screen-body");
+    const step = () => {
+      if (!span.isConnected) return;
+      i = Math.min(words.length, i + 2);
+      span.textContent = words.slice(0, i).join("");
+      if (body) body.scrollTop = body.scrollHeight;
+      if (i < words.length) setTimeout(step, 140);
+    };
+    step();
   }
 
   function bubble(m) {
@@ -89,7 +145,7 @@
     const list = root.querySelector("#chat");
     const items = FW.store.get().assistantChat || [];
     list.innerHTML = items.length ? items.map(bubble).join("")
-      : '<div class="chat-empty">' + FW.icon("sparkle") + "<p>" + esc(FW.t("ask_examples")) + "</p></div>";
+      : '<div class="chat-empty"><span class="ce-orb"><i></i><i></i>' + FW.icon("sparkle") + "</span><p>" + esc(FW.t("ask_examples")) + "</p></div>";
     list.querySelectorAll("[data-say]").forEach((b) => b.addEventListener("click", () => {
       if (b.classList.contains("playing")) return stopAudio();
       readAloud(b.dataset.say, b.dataset.lang, b);
@@ -116,16 +172,21 @@
     }
     FW.store.update((s) => {
       const last = s.assistantChat[s.assistantChat.length - 1];
-      Object.assign(last, { answer: res.answer, status: res.status, language: lang, error: res.error || null });
+      Object.assign(last, { answer: res.answer, status: res.status, language: res.language || lang, error: res.error || null });
     }, { local: true });
     busy = false;
     if (!root.isConnected) return;
-    paintChat(root);
-    setState(root, "idle");
-    if (FW.store.get().settings.sound !== false && res.status === "ok") {
+    const speakIt = FW.store.get().settings.sound !== false && res.status === "ok";
+    if (!speakIt) { paintChat(root); setState(root, "idle"); return; }
+    // Keep "thinking" until the voice is ready, then show the text and speak it together.
+    readAloud(res.answer, res.language || lang, null, () => {
+      if (!root.isConnected) return;
+      paintChat(root);
+      setState(root, "idle");
+      typeOut(root, res.answer);
       const btns = root.querySelectorAll(".chat-say");
-      readAloud(res.answer, lang, btns[btns.length - 1]);
-    }
+      return btns[btns.length - 1];   // speaker button shows "playing" while the voice runs
+    });
   }
 
   function setState(root, state) {

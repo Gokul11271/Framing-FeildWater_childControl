@@ -140,3 +140,32 @@ def test_other_errors_do_not_retry(monkeypatch):
     with pytest.raises(RuntimeError, match="21219"):
         asyncio.run(ivr_service._twilio_dial(_call()))
     assert len(calls) == 1
+
+
+def test_twilio_falls_back_to_url_then_prototype(monkeypatch):
+    _twilio_settings(monkeypatch)
+    monkeypatch.setattr(settings, "public_base_url", "https://example.test")
+    sent = []
+
+    def handler(req: httpx.Request):
+        body = dict(httpx.QueryParams(req.content.decode()))
+        sent.append(body)
+        if "Url" in body and body.get("Method") == "GET":
+            return httpx.Response(201, json={"sid": "CAurl"})
+        return httpx.Response(400, json={"code": 0, "message": "trial accounts have limited parameter access"})
+    _patch_httpx(monkeypatch, handler)
+    assert asyncio.run(ivr_service._twilio_dial(_call())) == "CAurl"
+    assert sent[-1]["Url"].startswith("https://example.test/api/ivr/twiml?call_id=")
+
+
+def test_hindi_call_uses_hindi_voice():
+    xml = ivr_service.twiml(_call("hi"), 2)
+    assert 'language="hi-IN"' in xml and "मोटर" in xml
+    assert "धन्यवाद" in ivr_service.reply_twiml(_call("hi"), "1")
+
+
+def test_hindi_sms_texts():
+    from app.services import sms_service
+    for kind in sms_service.TEXTS:
+        txt = sms_service.text_for(kind, "hi", field="खेत", farmer="Ram", minutes=30)
+        assert txt.startswith("உழவன் நீர்வளம்:") and any("ऀ" <= ch <= "ॿ" for ch in txt)

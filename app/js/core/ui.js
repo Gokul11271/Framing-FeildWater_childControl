@@ -12,7 +12,7 @@
   };
 
   // ------------------------------------------------------------ formatting
-  const locale = () => ({ ta: "ta-IN", kn: "kn-IN", ml: "ml-IN" }[FW.store.get().lang] || "en-IN");
+  const locale = () => ({ ta: "ta-IN", hi: "hi-IN" }[FW.store.get().lang] || "en-IN");
   const fmt = {
     num: (n, d) => Number(n || 0).toLocaleString("en-IN", { maximumFractionDigits: d == null ? 0 : d }),
     litres(n) {
@@ -117,6 +117,7 @@
     { id: "fields", icon: "pin", key: "tab_fields", route: "fields" },
     { id: "plan", icon: "droplet", key: "tab_plan", route: "irrigation" },
     { id: "ask", icon: "mic", key: "tab_ask", route: "ask" },
+    { id: "schemes", icon: "landmark", key: "tab_schemes", route: "schemes" },
     { id: "family", icon: "users", key: "tab_family", route: "family" },
     { id: "profile", icon: "user", key: "tab_profile", route: "profile" },
   ];

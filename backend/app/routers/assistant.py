@@ -20,7 +20,7 @@ router = APIRouter(tags=["Voice assistant"])
 
 class AskIn(BaseModel):
     question: str = F(min_length=1, max_length=500)
-    language: Literal["ta", "en"] = "ta"
+    language: Literal["ta", "en", "hi"] = "ta"
     context: dict[str, Any] | None = None
 
 
@@ -31,7 +31,10 @@ def _out(m: AssistantMessage) -> dict:
 
 @router.post("/assistant/ask")
 async def ask(body: AskIn, db: Session = Depends(get_db), user: User = Depends(current_user)) -> dict:
-    lang = body.language
+    question = body.question.strip()
+    # Reply in the language the farmer actually used (Tamil script -> Tamil, English -> English);
+    # the app language is only the fallback for messages without letters.
+    lang = assistant_service.detect_language(question, body.language)
     if not assistant_service.ready():
         return {"answer": assistant_service.NOT_SET_UP[lang], "status": "not_configured"}
 
@@ -46,12 +49,13 @@ async def ask(body: AskIn, db: Session = Depends(get_db), user: User = Depends(c
     history = [(m.question, m.answer) for m in reversed(recent) if utcnow() - m.created_at < timedelta(minutes=30)]
     error = None
     try:
-        text = await assistant_service.answer(body.question.strip(), lang, body.context, history)
+        text = await assistant_service.answer(question, lang, body.context, history)
         status = "ok"
+        lang = assistant_service.detect_language(text, lang)   # Tanglish questions get Tamil answers
     except Exception as exc:  # network, quota, safety block
         assistant_service.log.warning("assistant failed for user %s: %s", user.id, exc)
         text, status, error = assistant_service.FAILED[lang], "error", str(exc)
-    msg = AssistantMessage(user_id=user.id, language=lang, question=body.question.strip(), answer=text, status=status)
+    msg = AssistantMessage(user_id=user.id, language=lang, question=question, answer=text, status=status)
     db.add(msg)
     db.commit()
     return {**_out(msg), "error": error, "remaining_today": max(0, settings.assistant_daily_limit - used - (status == "ok"))}
@@ -59,7 +63,7 @@ async def ask(body: AskIn, db: Session = Depends(get_db), user: User = Depends(c
 
 class SpeakIn(BaseModel):
     text: str = F(min_length=1, max_length=1500)
-    language: Literal["ta", "en"] = "ta"
+    language: Literal["ta", "en", "hi"] = "ta"
 
 
 @router.post("/assistant/speak")

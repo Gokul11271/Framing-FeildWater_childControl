@@ -23,7 +23,8 @@
       "efficiency": 0.6,
       "name": {
         "en": "Normal (flood)",
-        "ta": "சாதாரணம் (வாய்க்கால்)"
+        "ta": "சாதாரணம் (வாய்க்கால்)",
+        "hi": "सामान्य (खुली सिंचाई)"
       }
     },
     {
@@ -31,7 +32,8 @@
       "efficiency": 0.7,
       "name": {
         "en": "Furrow",
-        "ta": "சால் பாசனம்"
+        "ta": "சால் பாசனம்",
+        "hi": "कुंड सिंचाई"
       }
     },
     {
@@ -39,7 +41,8 @@
       "efficiency": 0.75,
       "name": {
         "en": "Sprinkler",
-        "ta": "தெளிப்பு"
+        "ta": "தெளிப்பு",
+        "hi": "फव्वारा सिंचाई"
       }
     },
     {
@@ -47,7 +50,8 @@
       "efficiency": 0.9,
       "name": {
         "en": "Drip",
-        "ta": "சொட்டு நீர்"
+        "ta": "சொட்டு நீர்",
+        "hi": "ड्रिप सिंचाई"
       }
     }
   ],
@@ -60,7 +64,8 @@
       "waterlog_base": 2,
       "name": {
         "en": "Clay",
-        "ta": "களிமண்"
+        "ta": "களிமண்",
+        "hi": "चिकनी मिट्टी"
       }
     },
     {
@@ -71,7 +76,8 @@
       "waterlog_base": 1,
       "name": {
         "en": "Clay loam",
-        "ta": "களி வண்டல் மண்"
+        "ta": "களி வண்டல் மண்",
+        "hi": "मटियार दोमट"
       }
     },
     {
@@ -82,7 +88,8 @@
       "waterlog_base": 1,
       "name": {
         "en": "Alluvial (delta)",
-        "ta": "வண்டல் மண்"
+        "ta": "வண்டல் மண்",
+        "hi": "कछारी मिट्टी"
       }
     },
     {
@@ -93,7 +100,8 @@
       "waterlog_base": 2,
       "name": {
         "en": "Black cotton",
-        "ta": "கரிசல் மண்"
+        "ta": "கரிசல் மண்",
+        "hi": "काली मिट्टी"
       }
     },
     {
@@ -104,7 +112,8 @@
       "waterlog_base": 0,
       "name": {
         "en": "Red sandy loam",
-        "ta": "செம்மண்"
+        "ta": "செம்மண்",
+        "hi": "लाल बलुई दोमट"
       }
     },
     {
@@ -115,7 +124,8 @@
       "waterlog_base": 0,
       "name": {
         "en": "Sandy",
-        "ta": "மணல் மண்"
+        "ta": "மணல் மண்",
+        "hi": "बलुई मिट्टी"
       }
     }
   ],
@@ -127,7 +137,8 @@
       "p": 0.2,
       "name": {
         "en": "Paddy",
-        "ta": "நெல்"
+        "ta": "நெல்",
+        "hi": "धान"
       },
       "varieties": [
         "ADT 45",
@@ -138,65 +149,96 @@
       ],
       "stages": [
         {
-          "id": "nursery",
+          "id": "germination",
           "from_day": 0,
-          "to_day": 20,
+          "to_day": 8,
           "kc": 1.05,
           "root_m": 0.2,
           "ponding_mm": 20,
           "name": {
-            "en": "Nursery / transplanting",
-            "ta": "நாற்றங்கால் / நடவு"
+            "en": "Germination",
+            "ta": "முளைப்பு",
+            "hi": "अंकुरण"
+          }
+        },
+        {
+          "id": "seedling",
+          "from_day": 9,
+          "to_day": 22,
+          "kc": 1.05,
+          "root_m": 0.2,
+          "ponding_mm": 20,
+          "name": {
+            "en": "Seedling",
+            "ta": "நாற்று பருவம்",
+            "hi": "पौध"
           }
         },
         {
           "id": "vegetative",
-          "from_day": 21,
-          "to_day": 50,
+          "from_day": 23,
+          "to_day": 54,
           "kc": 1.1,
           "root_m": 0.3,
           "ponding_mm": 25,
-          "critical": true,
           "name": {
-            "en": "Vegetative (tillering)",
-            "ta": "தூர் கட்டும் பருவம்"
+            "en": "Vegetative growth",
+            "ta": "வளர்ச்சி பருவம்",
+            "hi": "शाकीय वृद्धि"
           }
         },
         {
           "id": "flowering",
-          "from_day": 51,
-          "to_day": 85,
+          "from_day": 55,
+          "to_day": 78,
           "kc": 1.2,
           "root_m": 0.4,
           "ponding_mm": 50,
           "critical": true,
           "name": {
-            "en": "Panicle & flowering",
-            "ta": "கதிர் / பூக்கும் பருவம்"
+            "en": "Flowering & pollination",
+            "ta": "பூக்கும் / மகரந்தச் சேர்க்கை பருவம்",
+            "hi": "फूल आना और परागण"
           }
         },
         {
-          "id": "ripening",
-          "from_day": 86,
-          "to_day": 110,
+          "id": "filling",
+          "from_day": 79,
+          "to_day": 102,
+          "kc": 0.9,
+          "root_m": 0.4,
+          "ponding_mm": 20,
+          "critical": true,
+          "name": {
+            "en": "Fruit / grain filling",
+            "ta": "காய் / மணி பிடிக்கும் பருவம்",
+            "hi": "दाना/फल भराव"
+          }
+        },
+        {
+          "id": "maturation",
+          "from_day": 103,
+          "to_day": 114,
           "kc": 0.9,
           "root_m": 0.4,
           "ponding_mm": 20,
           "name": {
-            "en": "Grain filling (AWD)",
-            "ta": "மணி பிடிக்கும் பருவம்"
+            "en": "Maturation",
+            "ta": "முதிர்ச்சி பருவம்",
+            "hi": "पकना"
           }
         },
         {
           "id": "harvest",
-          "from_day": 111,
+          "from_day": 115,
           "to_day": 120,
           "kc": 0.0,
           "root_m": 0.4,
           "ponding_mm": 0,
           "name": {
-            "en": "Pre-harvest (drain)",
-            "ta": "அறுவடைக்கு முன் (வடிகால்)"
+            "en": "Harvest",
+            "ta": "அறுவடை",
+            "hi": "कटाई"
           }
         }
       ],
@@ -209,7 +251,8 @@
       "p": 0.5,
       "name": {
         "en": "Groundnut",
-        "ta": "நிலக்கடலை"
+        "ta": "நிலக்கடலை",
+        "hi": "मूंगफली"
       },
       "varieties": [
         "TMV 7",
@@ -219,60 +262,89 @@
       ],
       "stages": [
         {
-          "id": "initial",
+          "id": "germination",
           "from_day": 0,
-          "to_day": 20,
+          "to_day": 7,
           "kc": 0.4,
           "root_m": 0.3,
           "name": {
-            "en": "Initial",
-            "ta": "ஆரம்ப நிலை"
+            "en": "Germination",
+            "ta": "முளைப்பு",
+            "hi": "अंकुरण"
+          }
+        },
+        {
+          "id": "seedling",
+          "from_day": 8,
+          "to_day": 19,
+          "kc": 0.4,
+          "root_m": 0.3,
+          "name": {
+            "en": "Seedling",
+            "ta": "நாற்று பருவம்",
+            "hi": "पौध"
+          }
+        },
+        {
+          "id": "vegetative",
+          "from_day": 20,
+          "to_day": 47,
+          "kc": 0.75,
+          "root_m": 0.5,
+          "name": {
+            "en": "Vegetative growth",
+            "ta": "வளர்ச்சி பருவம்",
+            "hi": "शाकीय वृद्धि"
           }
         },
         {
           "id": "flowering",
-          "from_day": 21,
-          "to_day": 40,
-          "kc": 0.75,
-          "root_m": 0.5,
-          "critical": true,
-          "name": {
-            "en": "Flowering",
-            "ta": "பூக்கும் பருவம்"
-          }
-        },
-        {
-          "id": "pegging",
-          "from_day": 41,
-          "to_day": 70,
+          "from_day": 48,
+          "to_day": 68,
           "kc": 1.15,
           "root_m": 0.8,
           "critical": true,
           "name": {
-            "en": "Pegging & pod setting",
-            "ta": "விழுது இறங்கும் பருவம்"
+            "en": "Flowering & pollination",
+            "ta": "பூக்கும் / மகரந்தச் சேர்க்கை பருவம்",
+            "hi": "फूल आना और परागण"
           }
         },
         {
-          "id": "pod_filling",
-          "from_day": 71,
-          "to_day": 95,
+          "id": "filling",
+          "from_day": 69,
+          "to_day": 89,
+          "kc": 0.85,
+          "root_m": 0.9,
+          "critical": true,
+          "name": {
+            "en": "Fruit / grain filling",
+            "ta": "காய் / மணி பிடிக்கும் பருவம்",
+            "hi": "दाना/फल भराव"
+          }
+        },
+        {
+          "id": "maturation",
+          "from_day": 90,
+          "to_day": 100,
           "kc": 0.85,
           "root_m": 0.9,
           "name": {
-            "en": "Pod filling",
-            "ta": "காய் முதிர்ச்சி"
+            "en": "Maturation",
+            "ta": "முதிர்ச்சி பருவம்",
+            "hi": "पकना"
           }
         },
         {
-          "id": "maturity",
-          "from_day": 96,
+          "id": "harvest",
+          "from_day": 101,
           "to_day": 105,
           "kc": 0.6,
           "root_m": 0.9,
           "name": {
-            "en": "Maturity",
-            "ta": "அறுவடை நிலை"
+            "en": "Harvest",
+            "ta": "அறுவடை",
+            "hi": "कटाई"
           }
         }
       ],
@@ -285,7 +357,8 @@
       "p": 0.55,
       "name": {
         "en": "Maize",
-        "ta": "மக்காச்சோளம்"
+        "ta": "மக்காச்சோளம்",
+        "hi": "मक्का"
       },
       "varieties": [
         "CO H(M) 8",
@@ -294,48 +367,89 @@
       ],
       "stages": [
         {
-          "id": "initial",
+          "id": "germination",
           "from_day": 0,
+          "to_day": 8,
+          "kc": 0.3,
+          "root_m": 0.3,
+          "name": {
+            "en": "Germination",
+            "ta": "முளைப்பு",
+            "hi": "अंकुरण"
+          }
+        },
+        {
+          "id": "seedling",
+          "from_day": 9,
           "to_day": 20,
           "kc": 0.3,
           "root_m": 0.3,
           "name": {
-            "en": "Initial",
-            "ta": "ஆரம்ப நிலை"
+            "en": "Seedling",
+            "ta": "நாற்று பருவம்",
+            "hi": "पौध"
           }
         },
         {
           "id": "vegetative",
           "from_day": 21,
-          "to_day": 45,
+          "to_day": 50,
           "kc": 0.7,
           "root_m": 0.6,
           "name": {
-            "en": "Vegetative",
-            "ta": "வளர்ச்சி பருவம்"
+            "en": "Vegetative growth",
+            "ta": "வளர்ச்சி பருவம்",
+            "hi": "शाकीय वृद्धि"
           }
         },
         {
-          "id": "tasseling",
-          "from_day": 46,
-          "to_day": 80,
+          "id": "flowering",
+          "from_day": 51,
+          "to_day": 72,
           "kc": 1.2,
           "root_m": 1.0,
           "critical": true,
           "name": {
-            "en": "Tasseling & silking",
-            "ta": "ஆண் பூ / கதிர் பருவம்"
+            "en": "Flowering & pollination",
+            "ta": "பூக்கும் / மகரந்தச் சேர்க்கை பருவம்",
+            "hi": "फूल आना और परागण"
           }
         },
         {
-          "id": "grain_fill",
-          "from_day": 81,
+          "id": "filling",
+          "from_day": 73,
+          "to_day": 94,
+          "kc": 0.6,
+          "root_m": 1.0,
+          "critical": true,
+          "name": {
+            "en": "Fruit / grain filling",
+            "ta": "காய் / மணி பிடிக்கும் பருவம்",
+            "hi": "दाना/फल भराव"
+          }
+        },
+        {
+          "id": "maturation",
+          "from_day": 95,
+          "to_day": 104,
+          "kc": 0.6,
+          "root_m": 1.0,
+          "name": {
+            "en": "Maturation",
+            "ta": "முதிர்ச்சி பருவம்",
+            "hi": "पकना"
+          }
+        },
+        {
+          "id": "harvest",
+          "from_day": 105,
           "to_day": 110,
           "kc": 0.6,
           "root_m": 1.0,
           "name": {
-            "en": "Grain filling",
-            "ta": "மணி பிடிக்கும் பருவம்"
+            "en": "Harvest",
+            "ta": "அறுவடை",
+            "hi": "कटाई"
           }
         }
       ],
@@ -348,7 +462,8 @@
       "p": 0.65,
       "name": {
         "en": "Cotton",
-        "ta": "பருத்தி"
+        "ta": "பருத்தி",
+        "hi": "कपास"
       },
       "varieties": [
         "MCU 5",
@@ -357,48 +472,89 @@
       ],
       "stages": [
         {
-          "id": "initial",
+          "id": "germination",
           "from_day": 0,
-          "to_day": 30,
+          "to_day": 11,
           "kc": 0.35,
           "root_m": 0.3,
           "name": {
-            "en": "Initial",
-            "ta": "ஆரம்ப நிலை"
+            "en": "Germination",
+            "ta": "முளைப்பு",
+            "hi": "अंकुरण"
+          }
+        },
+        {
+          "id": "seedling",
+          "from_day": 12,
+          "to_day": 29,
+          "kc": 0.35,
+          "root_m": 0.3,
+          "name": {
+            "en": "Seedling",
+            "ta": "நாற்று பருவம்",
+            "hi": "पौध"
           }
         },
         {
           "id": "vegetative",
-          "from_day": 31,
-          "to_day": 70,
+          "from_day": 30,
+          "to_day": 72,
           "kc": 0.75,
           "root_m": 0.7,
           "name": {
-            "en": "Squaring",
-            "ta": "மொட்டு பருவம்"
+            "en": "Vegetative growth",
+            "ta": "வளர்ச்சி பருவம்",
+            "hi": "शाकीय वृद्धि"
           }
         },
         {
           "id": "flowering",
-          "from_day": 71,
-          "to_day": 130,
+          "from_day": 73,
+          "to_day": 104,
           "kc": 1.15,
           "root_m": 1.0,
           "critical": true,
           "name": {
-            "en": "Flowering & boll",
-            "ta": "பூ / காய் பருவம்"
+            "en": "Flowering & pollination",
+            "ta": "பூக்கும் / மகரந்தச் சேர்க்கை பருவம்",
+            "hi": "फूल आना और परागण"
           }
         },
         {
-          "id": "maturity",
-          "from_day": 131,
+          "id": "filling",
+          "from_day": 105,
+          "to_day": 136,
+          "kc": 1.15,
+          "root_m": 1.0,
+          "critical": true,
+          "name": {
+            "en": "Fruit / grain filling",
+            "ta": "காய் / மணி பிடிக்கும் பருவம்",
+            "hi": "दाना/फल भराव"
+          }
+        },
+        {
+          "id": "maturation",
+          "from_day": 137,
+          "to_day": 152,
+          "kc": 0.7,
+          "root_m": 1.0,
+          "name": {
+            "en": "Maturation",
+            "ta": "முதிர்ச்சி பருவம்",
+            "hi": "पकना"
+          }
+        },
+        {
+          "id": "harvest",
+          "from_day": 153,
           "to_day": 160,
           "kc": 0.7,
           "root_m": 1.0,
           "name": {
-            "en": "Boll opening",
-            "ta": "காய் வெடிப்பு"
+            "en": "Harvest",
+            "ta": "அறுவடை",
+            "hi": "कटाई"
           }
         }
       ],
@@ -411,7 +567,8 @@
       "p": 0.65,
       "name": {
         "en": "Sugarcane",
-        "ta": "கரும்பு"
+        "ta": "கரும்பு",
+        "hi": "गन्ना"
       },
       "varieties": [
         "Co 86032",
@@ -422,47 +579,87 @@
         {
           "id": "germination",
           "from_day": 0,
-          "to_day": 35,
+          "to_day": 26,
           "kc": 0.4,
           "root_m": 0.3,
           "name": {
             "en": "Germination",
-            "ta": "முளைப்பு"
+            "ta": "முளைப்பு",
+            "hi": "अंकुरण"
           }
         },
         {
-          "id": "tillering",
-          "from_day": 36,
-          "to_day": 120,
+          "id": "seedling",
+          "from_day": 27,
+          "to_day": 66,
           "kc": 0.75,
           "root_m": 0.6,
-          "critical": true,
           "name": {
-            "en": "Tillering",
-            "ta": "தூர் வெடிப்பு"
+            "en": "Seedling",
+            "ta": "நாற்று பருவம்",
+            "hi": "पौध"
           }
         },
         {
-          "id": "grand_growth",
-          "from_day": 121,
-          "to_day": 270,
+          "id": "vegetative",
+          "from_day": 67,
+          "to_day": 164,
+          "kc": 0.75,
+          "root_m": 0.6,
+          "name": {
+            "en": "Vegetative growth",
+            "ta": "வளர்ச்சி பருவம்",
+            "hi": "शाकीय वृद्धि"
+          }
+        },
+        {
+          "id": "flowering",
+          "from_day": 165,
+          "to_day": 237,
           "kc": 1.25,
           "root_m": 1.2,
           "critical": true,
           "name": {
-            "en": "Grand growth",
-            "ta": "அதிவேக வளர்ச்சி"
+            "en": "Flowering & pollination",
+            "ta": "பூக்கும் / மகரந்தச் சேர்க்கை பருவம்",
+            "hi": "फूल आना और परागण"
           }
         },
         {
-          "id": "maturity",
-          "from_day": 271,
+          "id": "filling",
+          "from_day": 238,
+          "to_day": 310,
+          "kc": 0.75,
+          "root_m": 1.2,
+          "critical": true,
+          "name": {
+            "en": "Fruit / grain filling",
+            "ta": "காய் / மணி பிடிக்கும் பருவம்",
+            "hi": "दाना/फल भराव"
+          }
+        },
+        {
+          "id": "maturation",
+          "from_day": 311,
+          "to_day": 347,
+          "kc": 0.75,
+          "root_m": 1.2,
+          "name": {
+            "en": "Maturation",
+            "ta": "முதிர்ச்சி பருவம்",
+            "hi": "पकना"
+          }
+        },
+        {
+          "id": "harvest",
+          "from_day": 348,
           "to_day": 365,
           "kc": 0.75,
           "root_m": 1.2,
           "name": {
-            "en": "Maturity",
-            "ta": "முதிர்ச்சி"
+            "en": "Harvest",
+            "ta": "அறுவடை",
+            "hi": "कटाई"
           }
         }
       ],
@@ -475,53 +672,95 @@
       "p": 0.55,
       "name": {
         "en": "Sorghum",
-        "ta": "சோளம்"
+        "ta": "சோளம்",
+        "hi": "ज्वार"
       },
       "varieties": [],
       "stages": [
         {
-          "id": "initial",
+          "id": "germination",
           "from_day": 0,
-          "to_day": 15,
+          "to_day": 8,
           "kc": 0.3,
           "root_m": 0.3,
           "name": {
-            "en": "Initial",
-            "ta": "ஆரம்ப நிலை"
+            "en": "Germination",
+            "ta": "முளைப்பு",
+            "hi": "अंकुरण"
           }
         },
         {
-          "id": "development",
-          "from_day": 16,
-          "to_day": 43,
+          "id": "seedling",
+          "from_day": 9,
+          "to_day": 20,
+          "kc": 0.3,
+          "root_m": 0.3,
+          "name": {
+            "en": "Seedling",
+            "ta": "நாற்று பருவம்",
+            "hi": "पौध"
+          }
+        },
+        {
+          "id": "vegetative",
+          "from_day": 21,
+          "to_day": 50,
           "kc": 0.65,
           "root_m": 0.75,
           "name": {
-            "en": "Growth",
-            "ta": "வளர்ச்சி நிலை"
+            "en": "Vegetative growth",
+            "ta": "வளர்ச்சி பருவம்",
+            "hi": "शाकीय वृद्धि"
           }
         },
         {
-          "id": "mid",
-          "from_day": 44,
-          "to_day": 87,
+          "id": "flowering",
+          "from_day": 51,
+          "to_day": 72,
           "kc": 1.0,
           "root_m": 1.2,
           "critical": true,
           "name": {
-            "en": "Flowering & yield",
-            "ta": "பூ / காய் நிலை"
+            "en": "Flowering & pollination",
+            "ta": "பூக்கும் / மகரந்தச் சேர்க்கை பருவம்",
+            "hi": "फूल आना और परागण"
           }
         },
         {
-          "id": "late",
-          "from_day": 88,
+          "id": "filling",
+          "from_day": 73,
+          "to_day": 94,
+          "kc": 1.0,
+          "root_m": 1.2,
+          "critical": true,
+          "name": {
+            "en": "Fruit / grain filling",
+            "ta": "காய் / மணி பிடிக்கும் பருவம்",
+            "hi": "दाना/फल भराव"
+          }
+        },
+        {
+          "id": "maturation",
+          "from_day": 95,
+          "to_day": 104,
+          "kc": 0.55,
+          "root_m": 1.2,
+          "name": {
+            "en": "Maturation",
+            "ta": "முதிர்ச்சி பருவம்",
+            "hi": "पकना"
+          }
+        },
+        {
+          "id": "harvest",
+          "from_day": 105,
           "to_day": 110,
           "kc": 0.55,
           "root_m": 1.2,
           "name": {
-            "en": "Maturity",
-            "ta": "முதிர்ச்சி"
+            "en": "Harvest",
+            "ta": "அறுவடை",
+            "hi": "कटाई"
           }
         }
       ],
@@ -534,53 +773,95 @@
       "p": 0.55,
       "name": {
         "en": "Pearl Millet",
-        "ta": "கம்பு"
+        "ta": "கம்பு",
+        "hi": "बाजरा"
       },
       "varieties": [],
       "stages": [
         {
-          "id": "initial",
+          "id": "germination",
           "from_day": 0,
-          "to_day": 13,
+          "to_day": 7,
           "kc": 0.3,
           "root_m": 0.3,
           "name": {
-            "en": "Initial",
-            "ta": "ஆரம்ப நிலை"
+            "en": "Germination",
+            "ta": "முளைப்பு",
+            "hi": "अंकुरण"
           }
         },
         {
-          "id": "development",
-          "from_day": 14,
-          "to_day": 37,
+          "id": "seedling",
+          "from_day": 8,
+          "to_day": 17,
+          "kc": 0.3,
+          "root_m": 0.3,
+          "name": {
+            "en": "Seedling",
+            "ta": "நாற்று பருவம்",
+            "hi": "पौध"
+          }
+        },
+        {
+          "id": "vegetative",
+          "from_day": 18,
+          "to_day": 43,
           "kc": 0.65,
           "root_m": 0.65,
           "name": {
-            "en": "Growth",
-            "ta": "வளர்ச்சி நிலை"
+            "en": "Vegetative growth",
+            "ta": "வளர்ச்சி பருவம்",
+            "hi": "शाकीय वृद्धि"
           }
         },
         {
-          "id": "mid",
-          "from_day": 38,
-          "to_day": 75,
+          "id": "flowering",
+          "from_day": 44,
+          "to_day": 62,
           "kc": 1.0,
           "root_m": 1.0,
           "critical": true,
           "name": {
-            "en": "Flowering & yield",
-            "ta": "பூ / காய் நிலை"
+            "en": "Flowering & pollination",
+            "ta": "பூக்கும் / மகரந்தச் சேர்க்கை பருவம்",
+            "hi": "फूल आना और परागण"
           }
         },
         {
-          "id": "late",
-          "from_day": 76,
+          "id": "filling",
+          "from_day": 63,
+          "to_day": 81,
+          "kc": 1.0,
+          "root_m": 1.0,
+          "critical": true,
+          "name": {
+            "en": "Fruit / grain filling",
+            "ta": "காய் / மணி பிடிக்கும் பருவம்",
+            "hi": "दाना/फल भराव"
+          }
+        },
+        {
+          "id": "maturation",
+          "from_day": 82,
+          "to_day": 90,
+          "kc": 0.3,
+          "root_m": 1.0,
+          "name": {
+            "en": "Maturation",
+            "ta": "முதிர்ச்சி பருவம்",
+            "hi": "पकना"
+          }
+        },
+        {
+          "id": "harvest",
+          "from_day": 91,
           "to_day": 95,
           "kc": 0.3,
           "root_m": 1.0,
           "name": {
-            "en": "Maturity",
-            "ta": "முதிர்ச்சி"
+            "en": "Harvest",
+            "ta": "அறுவடை",
+            "hi": "कटाई"
           }
         }
       ],
@@ -593,53 +874,95 @@
       "p": 0.55,
       "name": {
         "en": "Ragi",
-        "ta": "கேழ்வரகு"
+        "ta": "கேழ்வரகு",
+        "hi": "रागी"
       },
       "varieties": [],
       "stages": [
         {
-          "id": "initial",
+          "id": "germination",
           "from_day": 0,
-          "to_day": 15,
+          "to_day": 8,
           "kc": 0.3,
           "root_m": 0.3,
           "name": {
-            "en": "Initial",
-            "ta": "ஆரம்ப நிலை"
+            "en": "Germination",
+            "ta": "முளைப்பு",
+            "hi": "अंकुरण"
           }
         },
         {
-          "id": "development",
-          "from_day": 16,
-          "to_day": 43,
+          "id": "seedling",
+          "from_day": 9,
+          "to_day": 20,
+          "kc": 0.3,
+          "root_m": 0.3,
+          "name": {
+            "en": "Seedling",
+            "ta": "நாற்று பருவம்",
+            "hi": "पौध"
+          }
+        },
+        {
+          "id": "vegetative",
+          "from_day": 21,
+          "to_day": 50,
           "kc": 0.65,
           "root_m": 0.55,
           "name": {
-            "en": "Growth",
-            "ta": "வளர்ச்சி நிலை"
+            "en": "Vegetative growth",
+            "ta": "வளர்ச்சி பருவம்",
+            "hi": "शाकीय वृद्धि"
           }
         },
         {
-          "id": "mid",
-          "from_day": 44,
-          "to_day": 87,
+          "id": "flowering",
+          "from_day": 51,
+          "to_day": 72,
           "kc": 1.0,
           "root_m": 0.8,
           "critical": true,
           "name": {
-            "en": "Flowering & yield",
-            "ta": "பூ / காய் நிலை"
+            "en": "Flowering & pollination",
+            "ta": "பூக்கும் / மகரந்தச் சேர்க்கை பருவம்",
+            "hi": "फूल आना और परागण"
           }
         },
         {
-          "id": "late",
-          "from_day": 88,
+          "id": "filling",
+          "from_day": 73,
+          "to_day": 94,
+          "kc": 1.0,
+          "root_m": 0.8,
+          "critical": true,
+          "name": {
+            "en": "Fruit / grain filling",
+            "ta": "காய் / மணி பிடிக்கும் பருவம்",
+            "hi": "दाना/फल भराव"
+          }
+        },
+        {
+          "id": "maturation",
+          "from_day": 95,
+          "to_day": 104,
+          "kc": 0.3,
+          "root_m": 0.8,
+          "name": {
+            "en": "Maturation",
+            "ta": "முதிர்ச்சி பருவம்",
+            "hi": "पकना"
+          }
+        },
+        {
+          "id": "harvest",
+          "from_day": 105,
           "to_day": 110,
           "kc": 0.3,
           "root_m": 0.8,
           "name": {
-            "en": "Maturity",
-            "ta": "முதிர்ச்சி"
+            "en": "Harvest",
+            "ta": "அறுவடை",
+            "hi": "कटाई"
           }
         }
       ],
@@ -652,53 +975,95 @@
       "p": 0.45,
       "name": {
         "en": "Black Gram",
-        "ta": "உளுந்து"
+        "ta": "உளுந்து",
+        "hi": "उड़द"
       },
       "varieties": [],
       "stages": [
         {
-          "id": "initial",
+          "id": "germination",
           "from_day": 0,
-          "to_day": 10,
+          "to_day": 5,
           "kc": 0.4,
           "root_m": 0.3,
           "name": {
-            "en": "Initial",
-            "ta": "ஆரம்ப நிலை"
+            "en": "Germination",
+            "ta": "முளைப்பு",
+            "hi": "अंकुरण"
           }
         },
         {
-          "id": "development",
-          "from_day": 11,
-          "to_day": 29,
+          "id": "seedling",
+          "from_day": 6,
+          "to_day": 14,
+          "kc": 0.4,
+          "root_m": 0.3,
+          "name": {
+            "en": "Seedling",
+            "ta": "நாற்று பருவம்",
+            "hi": "पौध"
+          }
+        },
+        {
+          "id": "vegetative",
+          "from_day": 15,
+          "to_day": 34,
           "kc": 0.73,
           "root_m": 0.5,
           "name": {
-            "en": "Growth",
-            "ta": "வளர்ச்சி நிலை"
+            "en": "Vegetative growth",
+            "ta": "வளர்ச்சி பருவம்",
+            "hi": "शाकीय वृद्धि"
           }
         },
         {
-          "id": "mid",
-          "from_day": 30,
-          "to_day": 59,
+          "id": "flowering",
+          "from_day": 35,
+          "to_day": 49,
           "kc": 1.05,
           "root_m": 0.7,
           "critical": true,
           "name": {
-            "en": "Flowering & yield",
-            "ta": "பூ / காய் நிலை"
+            "en": "Flowering & pollination",
+            "ta": "பூக்கும் / மகரந்தச் சேர்க்கை பருவம்",
+            "hi": "फूल आना और परागण"
           }
         },
         {
-          "id": "late",
-          "from_day": 60,
+          "id": "filling",
+          "from_day": 50,
+          "to_day": 64,
+          "kc": 1.05,
+          "root_m": 0.7,
+          "critical": true,
+          "name": {
+            "en": "Fruit / grain filling",
+            "ta": "காய் / மணி பிடிக்கும் பருவம்",
+            "hi": "दाना/फल भराव"
+          }
+        },
+        {
+          "id": "maturation",
+          "from_day": 65,
+          "to_day": 71,
+          "kc": 0.35,
+          "root_m": 0.7,
+          "name": {
+            "en": "Maturation",
+            "ta": "முதிர்ச்சி பருவம்",
+            "hi": "पकना"
+          }
+        },
+        {
+          "id": "harvest",
+          "from_day": 72,
           "to_day": 75,
           "kc": 0.35,
           "root_m": 0.7,
           "name": {
-            "en": "Maturity",
-            "ta": "முதிர்ச்சி"
+            "en": "Harvest",
+            "ta": "அறுவடை",
+            "hi": "कटाई"
           }
         }
       ],
@@ -711,53 +1076,95 @@
       "p": 0.45,
       "name": {
         "en": "Green Gram",
-        "ta": "பாசிப்பயறு"
+        "ta": "பாசிப்பயறு",
+        "hi": "मूंग"
       },
       "varieties": [],
       "stages": [
         {
-          "id": "initial",
+          "id": "germination",
           "from_day": 0,
-          "to_day": 9,
+          "to_day": 5,
           "kc": 0.4,
           "root_m": 0.3,
           "name": {
-            "en": "Initial",
-            "ta": "ஆரம்ப நிலை"
+            "en": "Germination",
+            "ta": "முளைப்பு",
+            "hi": "अंकुरण"
           }
         },
         {
-          "id": "development",
-          "from_day": 10,
-          "to_day": 27,
+          "id": "seedling",
+          "from_day": 6,
+          "to_day": 13,
           "kc": 0.73,
           "root_m": 0.5,
           "name": {
-            "en": "Growth",
-            "ta": "வளர்ச்சி நிலை"
+            "en": "Seedling",
+            "ta": "நாற்று பருவம்",
+            "hi": "पौध"
           }
         },
         {
-          "id": "mid",
-          "from_day": 28,
-          "to_day": 55,
+          "id": "vegetative",
+          "from_day": 14,
+          "to_day": 32,
+          "kc": 0.73,
+          "root_m": 0.5,
+          "name": {
+            "en": "Vegetative growth",
+            "ta": "வளர்ச்சி பருவம்",
+            "hi": "शाकीय वृद्धि"
+          }
+        },
+        {
+          "id": "flowering",
+          "from_day": 33,
+          "to_day": 46,
           "kc": 1.05,
           "root_m": 0.7,
           "critical": true,
           "name": {
-            "en": "Flowering & yield",
-            "ta": "பூ / காய் நிலை"
+            "en": "Flowering & pollination",
+            "ta": "பூக்கும் / மகரந்தச் சேர்க்கை பருவம்",
+            "hi": "फूल आना और परागण"
           }
         },
         {
-          "id": "late",
-          "from_day": 56,
+          "id": "filling",
+          "from_day": 47,
+          "to_day": 60,
+          "kc": 1.05,
+          "root_m": 0.7,
+          "critical": true,
+          "name": {
+            "en": "Fruit / grain filling",
+            "ta": "காய் / மணி பிடிக்கும் பருவம்",
+            "hi": "दाना/फल भराव"
+          }
+        },
+        {
+          "id": "maturation",
+          "from_day": 61,
+          "to_day": 66,
+          "kc": 0.35,
+          "root_m": 0.7,
+          "name": {
+            "en": "Maturation",
+            "ta": "முதிர்ச்சி பருவம்",
+            "hi": "पकना"
+          }
+        },
+        {
+          "id": "harvest",
+          "from_day": 67,
           "to_day": 70,
           "kc": 0.35,
           "root_m": 0.7,
           "name": {
-            "en": "Maturity",
-            "ta": "முதிர்ச்சி"
+            "en": "Harvest",
+            "ta": "அறுவடை",
+            "hi": "कटाई"
           }
         }
       ],
@@ -770,53 +1177,95 @@
       "p": 0.5,
       "name": {
         "en": "Red Gram",
-        "ta": "துவரை"
+        "ta": "துவரை",
+        "hi": "अरहर"
       },
       "varieties": [],
       "stages": [
         {
-          "id": "initial",
+          "id": "germination",
           "from_day": 0,
-          "to_day": 21,
+          "to_day": 11,
           "kc": 0.4,
           "root_m": 0.3,
           "name": {
-            "en": "Initial",
-            "ta": "ஆரம்ப நிலை"
+            "en": "Germination",
+            "ta": "முளைப்பு",
+            "hi": "अंकुरण"
           }
         },
         {
-          "id": "development",
-          "from_day": 22,
-          "to_day": 59,
+          "id": "seedling",
+          "from_day": 12,
+          "to_day": 27,
+          "kc": 0.4,
+          "root_m": 0.3,
+          "name": {
+            "en": "Seedling",
+            "ta": "நாற்று பருவம்",
+            "hi": "पौध"
+          }
+        },
+        {
+          "id": "vegetative",
+          "from_day": 28,
+          "to_day": 68,
           "kc": 0.77,
           "root_m": 0.65,
           "name": {
-            "en": "Growth",
-            "ta": "வளர்ச்சி நிலை"
+            "en": "Vegetative growth",
+            "ta": "வளர்ச்சி பருவம்",
+            "hi": "शाकीय वृद्धि"
           }
         },
         {
-          "id": "mid",
-          "from_day": 60,
-          "to_day": 119,
+          "id": "flowering",
+          "from_day": 69,
+          "to_day": 98,
           "kc": 1.15,
           "root_m": 1.0,
           "critical": true,
           "name": {
-            "en": "Flowering & yield",
-            "ta": "பூ / காய் நிலை"
+            "en": "Flowering & pollination",
+            "ta": "பூக்கும் / மகரந்தச் சேர்க்கை பருவம்",
+            "hi": "फूल आना और परागण"
           }
         },
         {
-          "id": "late",
-          "from_day": 120,
+          "id": "filling",
+          "from_day": 99,
+          "to_day": 128,
+          "kc": 1.15,
+          "root_m": 1.0,
+          "critical": true,
+          "name": {
+            "en": "Fruit / grain filling",
+            "ta": "காய் / மணி பிடிக்கும் பருவம்",
+            "hi": "दाना/फल भराव"
+          }
+        },
+        {
+          "id": "maturation",
+          "from_day": 129,
+          "to_day": 142,
+          "kc": 0.35,
+          "root_m": 1.0,
+          "name": {
+            "en": "Maturation",
+            "ta": "முதிர்ச்சி பருவம்",
+            "hi": "पकना"
+          }
+        },
+        {
+          "id": "harvest",
+          "from_day": 143,
           "to_day": 150,
           "kc": 0.35,
           "root_m": 1.0,
           "name": {
-            "en": "Maturity",
-            "ta": "முதிர்ச்சி"
+            "en": "Harvest",
+            "ta": "அறுவடை",
+            "hi": "कटाई"
           }
         }
       ],
@@ -829,53 +1278,95 @@
       "p": 0.6,
       "name": {
         "en": "Sesame",
-        "ta": "எள்"
+        "ta": "எள்",
+        "hi": "तिल"
       },
       "varieties": [],
       "stages": [
         {
-          "id": "initial",
+          "id": "germination",
           "from_day": 0,
-          "to_day": 13,
+          "to_day": 6,
           "kc": 0.35,
           "root_m": 0.3,
           "name": {
-            "en": "Initial",
-            "ta": "ஆரம்ப நிலை"
+            "en": "Germination",
+            "ta": "முளைப்பு",
+            "hi": "अंकुरण"
           }
         },
         {
-          "id": "development",
-          "from_day": 14,
-          "to_day": 35,
+          "id": "seedling",
+          "from_day": 7,
+          "to_day": 16,
+          "kc": 0.35,
+          "root_m": 0.3,
+          "name": {
+            "en": "Seedling",
+            "ta": "நாற்று பருவம்",
+            "hi": "पौध"
+          }
+        },
+        {
+          "id": "vegetative",
+          "from_day": 17,
+          "to_day": 40,
           "kc": 0.73,
           "root_m": 0.65,
           "name": {
-            "en": "Growth",
-            "ta": "வளர்ச்சி நிலை"
+            "en": "Vegetative growth",
+            "ta": "வளர்ச்சி பருவம்",
+            "hi": "शाकीय वृद्धि"
           }
         },
         {
-          "id": "mid",
-          "from_day": 36,
-          "to_day": 71,
+          "id": "flowering",
+          "from_day": 41,
+          "to_day": 58,
           "kc": 1.1,
           "root_m": 1.0,
           "critical": true,
           "name": {
-            "en": "Flowering & yield",
-            "ta": "பூ / காய் நிலை"
+            "en": "Flowering & pollination",
+            "ta": "பூக்கும் / மகரந்தச் சேர்க்கை பருவம்",
+            "hi": "फूल आना और परागण"
           }
         },
         {
-          "id": "late",
-          "from_day": 72,
+          "id": "filling",
+          "from_day": 59,
+          "to_day": 76,
+          "kc": 1.1,
+          "root_m": 1.0,
+          "critical": true,
+          "name": {
+            "en": "Fruit / grain filling",
+            "ta": "காய் / மணி பிடிக்கும் பருவம்",
+            "hi": "दाना/फल भराव"
+          }
+        },
+        {
+          "id": "maturation",
+          "from_day": 77,
+          "to_day": 86,
+          "kc": 0.25,
+          "root_m": 1.0,
+          "name": {
+            "en": "Maturation",
+            "ta": "முதிர்ச்சி பருவம்",
+            "hi": "पकना"
+          }
+        },
+        {
+          "id": "harvest",
+          "from_day": 87,
           "to_day": 90,
           "kc": 0.25,
           "root_m": 1.0,
           "name": {
-            "en": "Maturity",
-            "ta": "முதிர்ச்சி"
+            "en": "Harvest",
+            "ta": "அறுவடை",
+            "hi": "कटाई"
           }
         }
       ],
@@ -888,53 +1379,95 @@
       "p": 0.45,
       "name": {
         "en": "Sunflower",
-        "ta": "சூரியகாந்தி"
+        "ta": "சூரியகாந்தி",
+        "hi": "सूरजमुखी"
       },
       "varieties": [],
       "stages": [
         {
-          "id": "initial",
+          "id": "germination",
           "from_day": 0,
-          "to_day": 14,
+          "to_day": 7,
           "kc": 0.35,
           "root_m": 0.3,
           "name": {
-            "en": "Initial",
-            "ta": "ஆரம்ப நிலை"
+            "en": "Germination",
+            "ta": "முளைப்பு",
+            "hi": "अंकुरण"
           }
         },
         {
-          "id": "development",
-          "from_day": 15,
-          "to_day": 39,
+          "id": "seedling",
+          "from_day": 8,
+          "to_day": 18,
+          "kc": 0.35,
+          "root_m": 0.3,
+          "name": {
+            "en": "Seedling",
+            "ta": "நாற்று பருவம்",
+            "hi": "पौध"
+          }
+        },
+        {
+          "id": "vegetative",
+          "from_day": 19,
+          "to_day": 45,
           "kc": 0.68,
           "root_m": 0.65,
           "name": {
-            "en": "Growth",
-            "ta": "வளர்ச்சி நிலை"
+            "en": "Vegetative growth",
+            "ta": "வளர்ச்சி பருவம்",
+            "hi": "शाकीय वृद्धि"
           }
         },
         {
-          "id": "mid",
-          "from_day": 40,
-          "to_day": 79,
+          "id": "flowering",
+          "from_day": 46,
+          "to_day": 65,
           "kc": 1.0,
           "root_m": 1.0,
           "critical": true,
           "name": {
-            "en": "Flowering & yield",
-            "ta": "பூ / காய் நிலை"
+            "en": "Flowering & pollination",
+            "ta": "பூக்கும் / மகரந்தச் சேர்க்கை பருவம்",
+            "hi": "फूल आना और परागण"
           }
         },
         {
-          "id": "late",
-          "from_day": 80,
+          "id": "filling",
+          "from_day": 66,
+          "to_day": 85,
+          "kc": 1.0,
+          "root_m": 1.0,
+          "critical": true,
+          "name": {
+            "en": "Fruit / grain filling",
+            "ta": "காய் / மணி பிடிக்கும் பருவம்",
+            "hi": "दाना/फल भराव"
+          }
+        },
+        {
+          "id": "maturation",
+          "from_day": 86,
+          "to_day": 95,
+          "kc": 0.35,
+          "root_m": 1.0,
+          "name": {
+            "en": "Maturation",
+            "ta": "முதிர்ச்சி பருவம்",
+            "hi": "पकना"
+          }
+        },
+        {
+          "id": "harvest",
+          "from_day": 96,
           "to_day": 100,
           "kc": 0.35,
           "root_m": 1.0,
           "name": {
-            "en": "Maturity",
-            "ta": "முதிர்ச்சி"
+            "en": "Harvest",
+            "ta": "அறுவடை",
+            "hi": "कटाई"
           }
         }
       ],
@@ -947,53 +1480,95 @@
       "p": 0.5,
       "name": {
         "en": "Castor",
-        "ta": "ஆமணக்கு"
+        "ta": "ஆமணக்கு",
+        "hi": "अरंडी"
       },
       "varieties": [],
       "stages": [
         {
-          "id": "initial",
+          "id": "germination",
           "from_day": 0,
-          "to_day": 21,
+          "to_day": 11,
           "kc": 0.35,
           "root_m": 0.3,
           "name": {
-            "en": "Initial",
-            "ta": "ஆரம்ப நிலை"
+            "en": "Germination",
+            "ta": "முளைப்பு",
+            "hi": "अंकुरण"
           }
         },
         {
-          "id": "development",
-          "from_day": 22,
-          "to_day": 59,
+          "id": "seedling",
+          "from_day": 12,
+          "to_day": 27,
+          "kc": 0.35,
+          "root_m": 0.3,
+          "name": {
+            "en": "Seedling",
+            "ta": "நாற்று பருவம்",
+            "hi": "पौध"
+          }
+        },
+        {
+          "id": "vegetative",
+          "from_day": 28,
+          "to_day": 68,
           "kc": 0.75,
           "root_m": 0.75,
           "name": {
-            "en": "Growth",
-            "ta": "வளர்ச்சி நிலை"
+            "en": "Vegetative growth",
+            "ta": "வளர்ச்சி பருவம்",
+            "hi": "शाकीय वृद्धि"
           }
         },
         {
-          "id": "mid",
-          "from_day": 60,
-          "to_day": 119,
+          "id": "flowering",
+          "from_day": 69,
+          "to_day": 98,
           "kc": 1.15,
           "root_m": 1.2,
           "critical": true,
           "name": {
-            "en": "Flowering & yield",
-            "ta": "பூ / காய் நிலை"
+            "en": "Flowering & pollination",
+            "ta": "பூக்கும் / மகரந்தச் சேர்க்கை பருவம்",
+            "hi": "फूल आना और परागण"
           }
         },
         {
-          "id": "late",
-          "from_day": 120,
+          "id": "filling",
+          "from_day": 99,
+          "to_day": 128,
+          "kc": 1.15,
+          "root_m": 1.2,
+          "critical": true,
+          "name": {
+            "en": "Fruit / grain filling",
+            "ta": "காய் / மணி பிடிக்கும் பருவம்",
+            "hi": "दाना/फल भराव"
+          }
+        },
+        {
+          "id": "maturation",
+          "from_day": 129,
+          "to_day": 142,
+          "kc": 0.55,
+          "root_m": 1.2,
+          "name": {
+            "en": "Maturation",
+            "ta": "முதிர்ச்சி பருவம்",
+            "hi": "पकना"
+          }
+        },
+        {
+          "id": "harvest",
+          "from_day": 143,
           "to_day": 150,
           "kc": 0.55,
           "root_m": 1.2,
           "name": {
-            "en": "Maturity",
-            "ta": "முதிர்ச்சி"
+            "en": "Harvest",
+            "ta": "அறுவடை",
+            "hi": "कटाई"
           }
         }
       ],
@@ -1006,53 +1581,95 @@
       "p": 0.35,
       "name": {
         "en": "Tapioca",
-        "ta": "மரவள்ளிக்கிழங்கு"
+        "ta": "மரவள்ளிக்கிழங்கு",
+        "hi": "कसावा"
       },
       "varieties": [],
       "stages": [
         {
-          "id": "initial",
+          "id": "germination",
           "from_day": 0,
-          "to_day": 44,
+          "to_day": 21,
           "kc": 0.3,
           "root_m": 0.3,
           "name": {
-            "en": "Initial",
-            "ta": "ஆரம்ப நிலை"
+            "en": "Germination",
+            "ta": "முளைப்பு",
+            "hi": "अंकुरण"
           }
         },
         {
-          "id": "development",
-          "from_day": 45,
-          "to_day": 119,
+          "id": "seedling",
+          "from_day": 22,
+          "to_day": 54,
+          "kc": 0.3,
+          "root_m": 0.3,
+          "name": {
+            "en": "Seedling",
+            "ta": "நாற்று பருவம்",
+            "hi": "पौध"
+          }
+        },
+        {
+          "id": "vegetative",
+          "from_day": 55,
+          "to_day": 135,
           "kc": 0.55,
           "root_m": 0.55,
           "name": {
-            "en": "Growth",
-            "ta": "வளர்ச்சி நிலை"
+            "en": "Vegetative growth",
+            "ta": "வளர்ச்சி பருவம்",
+            "hi": "शाकीय वृद्धि"
           }
         },
         {
-          "id": "mid",
-          "from_day": 120,
-          "to_day": 239,
+          "id": "flowering",
+          "from_day": 136,
+          "to_day": 195,
           "kc": 0.8,
           "root_m": 0.8,
           "critical": true,
           "name": {
-            "en": "Flowering & yield",
-            "ta": "பூ / காய் நிலை"
+            "en": "Flowering & pollination",
+            "ta": "பூக்கும் / மகரந்தச் சேர்க்கை பருவம்",
+            "hi": "फूल आना और परागण"
           }
         },
         {
-          "id": "late",
-          "from_day": 240,
+          "id": "filling",
+          "from_day": 196,
+          "to_day": 255,
+          "kc": 0.8,
+          "root_m": 0.8,
+          "critical": true,
+          "name": {
+            "en": "Fruit / grain filling",
+            "ta": "காய் / மணி பிடிக்கும் பருவம்",
+            "hi": "दाना/फल भराव"
+          }
+        },
+        {
+          "id": "maturation",
+          "from_day": 256,
+          "to_day": 285,
+          "kc": 0.3,
+          "root_m": 0.8,
+          "name": {
+            "en": "Maturation",
+            "ta": "முதிர்ச்சி பருவம்",
+            "hi": "पकना"
+          }
+        },
+        {
+          "id": "harvest",
+          "from_day": 286,
           "to_day": 300,
           "kc": 0.3,
           "root_m": 0.8,
           "name": {
-            "en": "Maturity",
-            "ta": "முதிர்ச்சி"
+            "en": "Harvest",
+            "ta": "அறுவடை",
+            "hi": "कटाई"
           }
         }
       ],
@@ -1065,7 +1682,8 @@
       "p": 0.4,
       "name": {
         "en": "Tomato",
-        "ta": "தக்காளி"
+        "ta": "தக்காளி",
+        "hi": "टमाटर"
       },
       "varieties": [
         "PKM 1",
@@ -1074,48 +1692,89 @@
       ],
       "stages": [
         {
-          "id": "initial",
+          "id": "germination",
           "from_day": 0,
-          "to_day": 30,
+          "to_day": 8,
           "kc": 0.6,
           "root_m": 0.3,
           "name": {
-            "en": "Transplant & establishment",
-            "ta": "நடவு நிலை"
+            "en": "Germination",
+            "ta": "முளைப்பு",
+            "hi": "अंकुरण"
+          }
+        },
+        {
+          "id": "seedling",
+          "from_day": 9,
+          "to_day": 22,
+          "kc": 0.6,
+          "root_m": 0.3,
+          "name": {
+            "en": "Seedling",
+            "ta": "நாற்று பருவம்",
+            "hi": "पौध"
           }
         },
         {
           "id": "vegetative",
-          "from_day": 31,
-          "to_day": 60,
+          "from_day": 23,
+          "to_day": 54,
           "kc": 0.85,
           "root_m": 0.5,
           "name": {
-            "en": "Vegetative",
-            "ta": "வளர்ச்சி பருவம்"
+            "en": "Vegetative growth",
+            "ta": "வளர்ச்சி பருவம்",
+            "hi": "शाकीय वृद्धि"
           }
         },
         {
-          "id": "fruiting",
-          "from_day": 61,
-          "to_day": 100,
+          "id": "flowering",
+          "from_day": 55,
+          "to_day": 78,
           "kc": 1.15,
           "root_m": 0.7,
           "critical": true,
           "name": {
-            "en": "Flowering & fruiting",
-            "ta": "பூ / காய் பருவம்"
+            "en": "Flowering & pollination",
+            "ta": "பூக்கும் / மகரந்தச் சேர்க்கை பருவம்",
+            "hi": "फूल आना और परागण"
+          }
+        },
+        {
+          "id": "filling",
+          "from_day": 79,
+          "to_day": 102,
+          "kc": 1.15,
+          "root_m": 0.7,
+          "critical": true,
+          "name": {
+            "en": "Fruit / grain filling",
+            "ta": "காய் / மணி பிடிக்கும் பருவம்",
+            "hi": "दाना/फल भराव"
+          }
+        },
+        {
+          "id": "maturation",
+          "from_day": 103,
+          "to_day": 114,
+          "kc": 0.8,
+          "root_m": 0.7,
+          "name": {
+            "en": "Maturation",
+            "ta": "முதிர்ச்சி பருவம்",
+            "hi": "पकना"
           }
         },
         {
           "id": "harvest",
-          "from_day": 101,
+          "from_day": 115,
           "to_day": 120,
           "kc": 0.8,
           "root_m": 0.7,
           "name": {
-            "en": "Harvesting",
-            "ta": "அறுவடை பருவம்"
+            "en": "Harvest",
+            "ta": "அறுவடை",
+            "hi": "कटाई"
           }
         }
       ],
@@ -1128,53 +1787,95 @@
       "p": 0.45,
       "name": {
         "en": "Brinjal",
-        "ta": "கத்தரி"
+        "ta": "கத்தரி",
+        "hi": "बैंगन"
       },
       "varieties": [],
       "stages": [
         {
-          "id": "initial",
+          "id": "germination",
           "from_day": 0,
-          "to_day": 20,
+          "to_day": 10,
           "kc": 0.6,
           "root_m": 0.3,
           "name": {
-            "en": "Initial",
-            "ta": "ஆரம்ப நிலை"
+            "en": "Germination",
+            "ta": "முளைப்பு",
+            "hi": "अंकुरण"
           }
         },
         {
-          "id": "development",
-          "from_day": 21,
-          "to_day": 55,
+          "id": "seedling",
+          "from_day": 11,
+          "to_day": 25,
+          "kc": 0.6,
+          "root_m": 0.3,
+          "name": {
+            "en": "Seedling",
+            "ta": "நாற்று பருவம்",
+            "hi": "पौध"
+          }
+        },
+        {
+          "id": "vegetative",
+          "from_day": 26,
+          "to_day": 63,
           "kc": 0.82,
           "root_m": 0.6,
           "name": {
-            "en": "Growth",
-            "ta": "வளர்ச்சி நிலை"
+            "en": "Vegetative growth",
+            "ta": "வளர்ச்சி பருவம்",
+            "hi": "शाकीय वृद्धि"
           }
         },
         {
-          "id": "mid",
-          "from_day": 56,
-          "to_day": 111,
+          "id": "flowering",
+          "from_day": 64,
+          "to_day": 91,
           "kc": 1.05,
           "root_m": 0.9,
           "critical": true,
           "name": {
-            "en": "Flowering & yield",
-            "ta": "பூ / காய் நிலை"
+            "en": "Flowering & pollination",
+            "ta": "பூக்கும் / மகரந்தச் சேர்க்கை பருவம்",
+            "hi": "फूल आना और परागण"
           }
         },
         {
-          "id": "late",
-          "from_day": 112,
+          "id": "filling",
+          "from_day": 92,
+          "to_day": 119,
+          "kc": 1.05,
+          "root_m": 0.9,
+          "critical": true,
+          "name": {
+            "en": "Fruit / grain filling",
+            "ta": "காய் / மணி பிடிக்கும் பருவம்",
+            "hi": "दाना/फल भराव"
+          }
+        },
+        {
+          "id": "maturation",
+          "from_day": 120,
+          "to_day": 133,
+          "kc": 0.9,
+          "root_m": 0.9,
+          "name": {
+            "en": "Maturation",
+            "ta": "முதிர்ச்சி பருவம்",
+            "hi": "पकना"
+          }
+        },
+        {
+          "id": "harvest",
+          "from_day": 134,
           "to_day": 140,
           "kc": 0.9,
           "root_m": 0.9,
           "name": {
-            "en": "Maturity",
-            "ta": "முதிர்ச்சி"
+            "en": "Harvest",
+            "ta": "அறுவடை",
+            "hi": "कटाई"
           }
         }
       ],
@@ -1187,53 +1888,95 @@
       "p": 0.3,
       "name": {
         "en": "Onion",
-        "ta": "வெங்காயம்"
+        "ta": "வெங்காயம்",
+        "hi": "प्याज"
       },
       "varieties": [],
       "stages": [
         {
-          "id": "initial",
+          "id": "germination",
           "from_day": 0,
-          "to_day": 15,
+          "to_day": 8,
           "kc": 0.7,
           "root_m": 0.2,
           "name": {
-            "en": "Initial",
-            "ta": "ஆரம்ப நிலை"
+            "en": "Germination",
+            "ta": "முளைப்பு",
+            "hi": "अंकुरण"
           }
         },
         {
-          "id": "development",
-          "from_day": 16,
-          "to_day": 43,
+          "id": "seedling",
+          "from_day": 9,
+          "to_day": 20,
+          "kc": 0.7,
+          "root_m": 0.2,
+          "name": {
+            "en": "Seedling",
+            "ta": "நாற்று பருவம்",
+            "hi": "पौध"
+          }
+        },
+        {
+          "id": "vegetative",
+          "from_day": 21,
+          "to_day": 50,
           "kc": 0.88,
           "root_m": 0.35,
           "name": {
-            "en": "Growth",
-            "ta": "வளர்ச்சி நிலை"
+            "en": "Vegetative growth",
+            "ta": "வளர்ச்சி பருவம்",
+            "hi": "शाकीय वृद्धि"
           }
         },
         {
-          "id": "mid",
-          "from_day": 44,
-          "to_day": 87,
+          "id": "flowering",
+          "from_day": 51,
+          "to_day": 72,
           "kc": 1.05,
           "root_m": 0.5,
           "critical": true,
           "name": {
-            "en": "Flowering & yield",
-            "ta": "பூ / காய் நிலை"
+            "en": "Flowering & pollination",
+            "ta": "பூக்கும் / மகரந்தச் சேர்க்கை பருவம்",
+            "hi": "फूल आना और परागण"
           }
         },
         {
-          "id": "late",
-          "from_day": 88,
+          "id": "filling",
+          "from_day": 73,
+          "to_day": 94,
+          "kc": 1.05,
+          "root_m": 0.5,
+          "critical": true,
+          "name": {
+            "en": "Fruit / grain filling",
+            "ta": "காய் / மணி பிடிக்கும் பருவம்",
+            "hi": "दाना/फल भराव"
+          }
+        },
+        {
+          "id": "maturation",
+          "from_day": 95,
+          "to_day": 104,
+          "kc": 0.75,
+          "root_m": 0.5,
+          "name": {
+            "en": "Maturation",
+            "ta": "முதிர்ச்சி பருவம்",
+            "hi": "पकना"
+          }
+        },
+        {
+          "id": "harvest",
+          "from_day": 105,
           "to_day": 110,
           "kc": 0.75,
           "root_m": 0.5,
           "name": {
-            "en": "Maturity",
-            "ta": "முதிர்ச்சி"
+            "en": "Harvest",
+            "ta": "அறுவடை",
+            "hi": "कटाई"
           }
         }
       ],
@@ -1246,53 +1989,95 @@
       "p": 0.3,
       "name": {
         "en": "Chilli",
-        "ta": "மிளகாய்"
+        "ta": "மிளகாய்",
+        "hi": "मिर्च"
       },
       "varieties": [],
       "stages": [
         {
-          "id": "initial",
+          "id": "germination",
           "from_day": 0,
-          "to_day": 21,
+          "to_day": 11,
           "kc": 0.6,
           "root_m": 0.3,
           "name": {
-            "en": "Initial",
-            "ta": "ஆரம்ப நிலை"
+            "en": "Germination",
+            "ta": "முளைப்பு",
+            "hi": "अंकुरण"
           }
         },
         {
-          "id": "development",
-          "from_day": 22,
-          "to_day": 59,
+          "id": "seedling",
+          "from_day": 12,
+          "to_day": 27,
+          "kc": 0.6,
+          "root_m": 0.3,
+          "name": {
+            "en": "Seedling",
+            "ta": "நாற்று பருவம்",
+            "hi": "पौध"
+          }
+        },
+        {
+          "id": "vegetative",
+          "from_day": 28,
+          "to_day": 68,
           "kc": 0.82,
           "root_m": 0.55,
           "name": {
-            "en": "Growth",
-            "ta": "வளர்ச்சி நிலை"
+            "en": "Vegetative growth",
+            "ta": "வளர்ச்சி பருவம்",
+            "hi": "शाकीय वृद्धि"
           }
         },
         {
-          "id": "mid",
-          "from_day": 60,
-          "to_day": 119,
+          "id": "flowering",
+          "from_day": 69,
+          "to_day": 98,
           "kc": 1.05,
           "root_m": 0.8,
           "critical": true,
           "name": {
-            "en": "Flowering & yield",
-            "ta": "பூ / காய் நிலை"
+            "en": "Flowering & pollination",
+            "ta": "பூக்கும் / மகரந்தச் சேர்க்கை பருவம்",
+            "hi": "फूल आना और परागण"
           }
         },
         {
-          "id": "late",
-          "from_day": 120,
+          "id": "filling",
+          "from_day": 99,
+          "to_day": 128,
+          "kc": 1.05,
+          "root_m": 0.8,
+          "critical": true,
+          "name": {
+            "en": "Fruit / grain filling",
+            "ta": "காய் / மணி பிடிக்கும் பருவம்",
+            "hi": "दाना/फल भराव"
+          }
+        },
+        {
+          "id": "maturation",
+          "from_day": 129,
+          "to_day": 142,
+          "kc": 0.9,
+          "root_m": 0.8,
+          "name": {
+            "en": "Maturation",
+            "ta": "முதிர்ச்சி பருவம்",
+            "hi": "पकना"
+          }
+        },
+        {
+          "id": "harvest",
+          "from_day": 143,
           "to_day": 150,
           "kc": 0.9,
           "root_m": 0.8,
           "name": {
-            "en": "Maturity",
-            "ta": "முதிர்ச்சி"
+            "en": "Harvest",
+            "ta": "அறுவடை",
+            "hi": "कटाई"
           }
         }
       ],
@@ -1305,53 +2090,95 @@
       "p": 0.4,
       "name": {
         "en": "Okra",
-        "ta": "வெண்டை"
+        "ta": "வெண்டை",
+        "hi": "भिंडी"
       },
       "varieties": [],
       "stages": [
         {
-          "id": "initial",
+          "id": "germination",
           "from_day": 0,
-          "to_day": 14,
+          "to_day": 7,
           "kc": 0.5,
           "root_m": 0.3,
           "name": {
-            "en": "Initial",
-            "ta": "ஆரம்ப நிலை"
+            "en": "Germination",
+            "ta": "முளைப்பு",
+            "hi": "अंकुरण"
           }
         },
         {
-          "id": "development",
-          "from_day": 15,
-          "to_day": 39,
+          "id": "seedling",
+          "from_day": 8,
+          "to_day": 18,
+          "kc": 0.5,
+          "root_m": 0.3,
+          "name": {
+            "en": "Seedling",
+            "ta": "நாற்று பருவம்",
+            "hi": "पौध"
+          }
+        },
+        {
+          "id": "vegetative",
+          "from_day": 19,
+          "to_day": 45,
           "kc": 0.75,
           "root_m": 0.45,
           "name": {
-            "en": "Growth",
-            "ta": "வளர்ச்சி நிலை"
+            "en": "Vegetative growth",
+            "ta": "வளர்ச்சி பருவம்",
+            "hi": "शाकीय वृद्धि"
           }
         },
         {
-          "id": "mid",
-          "from_day": 40,
-          "to_day": 79,
+          "id": "flowering",
+          "from_day": 46,
+          "to_day": 65,
           "kc": 1.0,
           "root_m": 0.6,
           "critical": true,
           "name": {
-            "en": "Flowering & yield",
-            "ta": "பூ / காய் நிலை"
+            "en": "Flowering & pollination",
+            "ta": "பூக்கும் / மகரந்தச் சேர்க்கை பருவம்",
+            "hi": "फूल आना और परागण"
           }
         },
         {
-          "id": "late",
-          "from_day": 80,
+          "id": "filling",
+          "from_day": 66,
+          "to_day": 85,
+          "kc": 1.0,
+          "root_m": 0.6,
+          "critical": true,
+          "name": {
+            "en": "Fruit / grain filling",
+            "ta": "காய் / மணி பிடிக்கும் பருவம்",
+            "hi": "दाना/फल भराव"
+          }
+        },
+        {
+          "id": "maturation",
+          "from_day": 86,
+          "to_day": 95,
+          "kc": 0.9,
+          "root_m": 0.6,
+          "name": {
+            "en": "Maturation",
+            "ta": "முதிர்ச்சி பருவம்",
+            "hi": "पकना"
+          }
+        },
+        {
+          "id": "harvest",
+          "from_day": 96,
           "to_day": 100,
           "kc": 0.9,
           "root_m": 0.6,
           "name": {
-            "en": "Maturity",
-            "ta": "முதிர்ச்சி"
+            "en": "Harvest",
+            "ta": "அறுவடை",
+            "hi": "कटाई"
           }
         }
       ],
@@ -1364,53 +2191,95 @@
       "p": 0.35,
       "name": {
         "en": "Potato",
-        "ta": "உருளைக்கிழங்கு"
+        "ta": "உருளைக்கிழங்கு",
+        "hi": "आलू"
       },
       "varieties": [],
       "stages": [
         {
-          "id": "initial",
+          "id": "germination",
           "from_day": 0,
-          "to_day": 15,
+          "to_day": 8,
           "kc": 0.5,
           "root_m": 0.2,
           "name": {
-            "en": "Initial",
-            "ta": "ஆரம்ப நிலை"
+            "en": "Germination",
+            "ta": "முளைப்பு",
+            "hi": "अंकुरण"
           }
         },
         {
-          "id": "development",
-          "from_day": 16,
-          "to_day": 43,
+          "id": "seedling",
+          "from_day": 9,
+          "to_day": 20,
+          "kc": 0.5,
+          "root_m": 0.2,
+          "name": {
+            "en": "Seedling",
+            "ta": "நாற்று பருவம்",
+            "hi": "पौध"
+          }
+        },
+        {
+          "id": "vegetative",
+          "from_day": 21,
+          "to_day": 50,
           "kc": 0.82,
           "root_m": 0.35,
           "name": {
-            "en": "Growth",
-            "ta": "வளர்ச்சி நிலை"
+            "en": "Vegetative growth",
+            "ta": "வளர்ச்சி பருவம்",
+            "hi": "शाकीय वृद्धि"
           }
         },
         {
-          "id": "mid",
-          "from_day": 44,
-          "to_day": 87,
+          "id": "flowering",
+          "from_day": 51,
+          "to_day": 72,
           "kc": 1.15,
           "root_m": 0.5,
           "critical": true,
           "name": {
-            "en": "Flowering & yield",
-            "ta": "பூ / காய் நிலை"
+            "en": "Flowering & pollination",
+            "ta": "பூக்கும் / மகரந்தச் சேர்க்கை பருவம்",
+            "hi": "फूल आना और परागण"
           }
         },
         {
-          "id": "late",
-          "from_day": 88,
+          "id": "filling",
+          "from_day": 73,
+          "to_day": 94,
+          "kc": 1.15,
+          "root_m": 0.5,
+          "critical": true,
+          "name": {
+            "en": "Fruit / grain filling",
+            "ta": "காய் / மணி பிடிக்கும் பருவம்",
+            "hi": "दाना/फल भराव"
+          }
+        },
+        {
+          "id": "maturation",
+          "from_day": 95,
+          "to_day": 104,
+          "kc": 0.75,
+          "root_m": 0.5,
+          "name": {
+            "en": "Maturation",
+            "ta": "முதிர்ச்சி பருவம்",
+            "hi": "पकना"
+          }
+        },
+        {
+          "id": "harvest",
+          "from_day": 105,
           "to_day": 110,
           "kc": 0.75,
           "root_m": 0.5,
           "name": {
-            "en": "Maturity",
-            "ta": "முதிர்ச்சி"
+            "en": "Harvest",
+            "ta": "அறுவடை",
+            "hi": "कटाई"
           }
         }
       ],
@@ -1423,53 +2292,95 @@
       "p": 0.45,
       "name": {
         "en": "Cabbage",
-        "ta": "முட்டைக்கோஸ்"
+        "ta": "முட்டைக்கோஸ்",
+        "hi": "पत्तागोभी"
       },
       "varieties": [],
       "stages": [
         {
-          "id": "initial",
+          "id": "germination",
           "from_day": 0,
-          "to_day": 15,
+          "to_day": 8,
           "kc": 0.7,
           "root_m": 0.2,
           "name": {
-            "en": "Initial",
-            "ta": "ஆரம்ப நிலை"
+            "en": "Germination",
+            "ta": "முளைப்பு",
+            "hi": "अंकुरण"
           }
         },
         {
-          "id": "development",
-          "from_day": 16,
-          "to_day": 43,
+          "id": "seedling",
+          "from_day": 9,
+          "to_day": 20,
+          "kc": 0.7,
+          "root_m": 0.2,
+          "name": {
+            "en": "Seedling",
+            "ta": "நாற்று பருவம்",
+            "hi": "पौध"
+          }
+        },
+        {
+          "id": "vegetative",
+          "from_day": 21,
+          "to_day": 50,
           "kc": 0.88,
           "root_m": 0.4,
           "name": {
-            "en": "Growth",
-            "ta": "வளர்ச்சி நிலை"
+            "en": "Vegetative growth",
+            "ta": "வளர்ச்சி பருவம்",
+            "hi": "शाकीय वृद्धि"
           }
         },
         {
-          "id": "mid",
-          "from_day": 44,
-          "to_day": 87,
+          "id": "flowering",
+          "from_day": 51,
+          "to_day": 72,
           "kc": 1.05,
           "root_m": 0.6,
           "critical": true,
           "name": {
-            "en": "Flowering & yield",
-            "ta": "பூ / காய் நிலை"
+            "en": "Flowering & pollination",
+            "ta": "பூக்கும் / மகரந்தச் சேர்க்கை பருவம்",
+            "hi": "फूल आना और परागण"
           }
         },
         {
-          "id": "late",
-          "from_day": 88,
+          "id": "filling",
+          "from_day": 73,
+          "to_day": 94,
+          "kc": 1.05,
+          "root_m": 0.6,
+          "critical": true,
+          "name": {
+            "en": "Fruit / grain filling",
+            "ta": "காய் / மணி பிடிக்கும் பருவம்",
+            "hi": "दाना/फल भराव"
+          }
+        },
+        {
+          "id": "maturation",
+          "from_day": 95,
+          "to_day": 104,
+          "kc": 0.95,
+          "root_m": 0.6,
+          "name": {
+            "en": "Maturation",
+            "ta": "முதிர்ச்சி பருவம்",
+            "hi": "पकना"
+          }
+        },
+        {
+          "id": "harvest",
+          "from_day": 105,
           "to_day": 110,
           "kc": 0.95,
           "root_m": 0.6,
           "name": {
-            "en": "Maturity",
-            "ta": "முதிர்ச்சி"
+            "en": "Harvest",
+            "ta": "அறுவடை",
+            "hi": "कटाई"
           }
         }
       ],
@@ -1482,53 +2393,95 @@
       "p": 0.45,
       "name": {
         "en": "Cauliflower",
-        "ta": "காலிஃபிளவர்"
+        "ta": "காலிஃபிளவர்",
+        "hi": "फूलगोभी"
       },
       "varieties": [],
       "stages": [
         {
-          "id": "initial",
+          "id": "germination",
           "from_day": 0,
-          "to_day": 15,
+          "to_day": 8,
           "kc": 0.7,
           "root_m": 0.2,
           "name": {
-            "en": "Initial",
-            "ta": "ஆரம்ப நிலை"
+            "en": "Germination",
+            "ta": "முளைப்பு",
+            "hi": "अंकुरण"
           }
         },
         {
-          "id": "development",
-          "from_day": 16,
-          "to_day": 43,
+          "id": "seedling",
+          "from_day": 9,
+          "to_day": 20,
+          "kc": 0.7,
+          "root_m": 0.2,
+          "name": {
+            "en": "Seedling",
+            "ta": "நாற்று பருவம்",
+            "hi": "पौध"
+          }
+        },
+        {
+          "id": "vegetative",
+          "from_day": 21,
+          "to_day": 50,
           "kc": 0.88,
           "root_m": 0.4,
           "name": {
-            "en": "Growth",
-            "ta": "வளர்ச்சி நிலை"
+            "en": "Vegetative growth",
+            "ta": "வளர்ச்சி பருவம்",
+            "hi": "शाकीय वृद्धि"
           }
         },
         {
-          "id": "mid",
-          "from_day": 44,
-          "to_day": 87,
+          "id": "flowering",
+          "from_day": 51,
+          "to_day": 72,
           "kc": 1.05,
           "root_m": 0.6,
           "critical": true,
           "name": {
-            "en": "Flowering & yield",
-            "ta": "பூ / காய் நிலை"
+            "en": "Flowering & pollination",
+            "ta": "பூக்கும் / மகரந்தச் சேர்க்கை பருவம்",
+            "hi": "फूल आना और परागण"
           }
         },
         {
-          "id": "late",
-          "from_day": 88,
+          "id": "filling",
+          "from_day": 73,
+          "to_day": 94,
+          "kc": 1.05,
+          "root_m": 0.6,
+          "critical": true,
+          "name": {
+            "en": "Fruit / grain filling",
+            "ta": "காய் / மணி பிடிக்கும் பருவம்",
+            "hi": "दाना/फल भराव"
+          }
+        },
+        {
+          "id": "maturation",
+          "from_day": 95,
+          "to_day": 104,
+          "kc": 0.95,
+          "root_m": 0.6,
+          "name": {
+            "en": "Maturation",
+            "ta": "முதிர்ச்சி பருவம்",
+            "hi": "पकना"
+          }
+        },
+        {
+          "id": "harvest",
+          "from_day": 105,
           "to_day": 110,
           "kc": 0.95,
           "root_m": 0.6,
           "name": {
-            "en": "Maturity",
-            "ta": "முதிர்ச்சி"
+            "en": "Harvest",
+            "ta": "அறுவடை",
+            "hi": "कटाई"
           }
         }
       ],
@@ -1541,53 +2494,95 @@
       "p": 0.35,
       "name": {
         "en": "Carrot",
-        "ta": "கேரட்"
+        "ta": "கேரட்",
+        "hi": "गाजर"
       },
       "varieties": [],
       "stages": [
         {
-          "id": "initial",
+          "id": "germination",
           "from_day": 0,
-          "to_day": 14,
+          "to_day": 7,
           "kc": 0.7,
           "root_m": 0.2,
           "name": {
-            "en": "Initial",
-            "ta": "ஆரம்ப நிலை"
+            "en": "Germination",
+            "ta": "முளைப்பு",
+            "hi": "अंकुरण"
           }
         },
         {
-          "id": "development",
-          "from_day": 15,
-          "to_day": 39,
+          "id": "seedling",
+          "from_day": 8,
+          "to_day": 18,
+          "kc": 0.7,
+          "root_m": 0.2,
+          "name": {
+            "en": "Seedling",
+            "ta": "நாற்று பருவம்",
+            "hi": "पौध"
+          }
+        },
+        {
+          "id": "vegetative",
+          "from_day": 19,
+          "to_day": 45,
           "kc": 0.88,
           "root_m": 0.5,
           "name": {
-            "en": "Growth",
-            "ta": "வளர்ச்சி நிலை"
+            "en": "Vegetative growth",
+            "ta": "வளர்ச்சி பருவம்",
+            "hi": "शाकीय वृद्धि"
           }
         },
         {
-          "id": "mid",
-          "from_day": 40,
-          "to_day": 79,
+          "id": "flowering",
+          "from_day": 46,
+          "to_day": 65,
           "kc": 1.05,
           "root_m": 0.8,
           "critical": true,
           "name": {
-            "en": "Flowering & yield",
-            "ta": "பூ / காய் நிலை"
+            "en": "Flowering & pollination",
+            "ta": "பூக்கும் / மகரந்தச் சேர்க்கை பருவம்",
+            "hi": "फूल आना और परागण"
           }
         },
         {
-          "id": "late",
-          "from_day": 80,
+          "id": "filling",
+          "from_day": 66,
+          "to_day": 85,
+          "kc": 1.05,
+          "root_m": 0.8,
+          "critical": true,
+          "name": {
+            "en": "Fruit / grain filling",
+            "ta": "காய் / மணி பிடிக்கும் பருவம்",
+            "hi": "दाना/फल भराव"
+          }
+        },
+        {
+          "id": "maturation",
+          "from_day": 86,
+          "to_day": 95,
+          "kc": 0.95,
+          "root_m": 0.8,
+          "name": {
+            "en": "Maturation",
+            "ta": "முதிர்ச்சி பருவம்",
+            "hi": "पकना"
+          }
+        },
+        {
+          "id": "harvest",
+          "from_day": 96,
           "to_day": 100,
           "kc": 0.95,
           "root_m": 0.8,
           "name": {
-            "en": "Maturity",
-            "ta": "முதிர்ச்சி"
+            "en": "Harvest",
+            "ta": "அறுவடை",
+            "hi": "कटाई"
           }
         }
       ],
@@ -1600,53 +2595,95 @@
       "p": 0.45,
       "name": {
         "en": "Beans",
-        "ta": "பீன்ஸ்"
+        "ta": "பீன்ஸ்",
+        "hi": "बीन्स"
       },
       "varieties": [],
       "stages": [
         {
-          "id": "initial",
+          "id": "germination",
           "from_day": 0,
-          "to_day": 11,
+          "to_day": 6,
           "kc": 0.5,
           "root_m": 0.3,
           "name": {
-            "en": "Initial",
-            "ta": "ஆரம்ப நிலை"
+            "en": "Germination",
+            "ta": "முளைப்பு",
+            "hi": "अंकुरण"
           }
         },
         {
-          "id": "development",
-          "from_day": 12,
-          "to_day": 31,
+          "id": "seedling",
+          "from_day": 7,
+          "to_day": 14,
+          "kc": 0.5,
+          "root_m": 0.3,
+          "name": {
+            "en": "Seedling",
+            "ta": "நாற்று பருவம்",
+            "hi": "पौध"
+          }
+        },
+        {
+          "id": "vegetative",
+          "from_day": 15,
+          "to_day": 36,
           "kc": 0.78,
           "root_m": 0.45,
           "name": {
-            "en": "Growth",
-            "ta": "வளர்ச்சி நிலை"
+            "en": "Vegetative growth",
+            "ta": "வளர்ச்சி பருவம்",
+            "hi": "शाकीय वृद्धि"
           }
         },
         {
-          "id": "mid",
-          "from_day": 32,
-          "to_day": 63,
+          "id": "flowering",
+          "from_day": 37,
+          "to_day": 52,
           "kc": 1.05,
           "root_m": 0.6,
           "critical": true,
           "name": {
-            "en": "Flowering & yield",
-            "ta": "பூ / காய் நிலை"
+            "en": "Flowering & pollination",
+            "ta": "பூக்கும் / மகரந்தச் சேர்க்கை பருவம்",
+            "hi": "फूल आना और परागण"
           }
         },
         {
-          "id": "late",
-          "from_day": 64,
+          "id": "filling",
+          "from_day": 53,
+          "to_day": 68,
+          "kc": 1.05,
+          "root_m": 0.6,
+          "critical": true,
+          "name": {
+            "en": "Fruit / grain filling",
+            "ta": "காய் / மணி பிடிக்கும் பருவம்",
+            "hi": "दाना/फल भराव"
+          }
+        },
+        {
+          "id": "maturation",
+          "from_day": 69,
+          "to_day": 76,
+          "kc": 0.9,
+          "root_m": 0.6,
+          "name": {
+            "en": "Maturation",
+            "ta": "முதிர்ச்சி பருவம்",
+            "hi": "पकना"
+          }
+        },
+        {
+          "id": "harvest",
+          "from_day": 77,
           "to_day": 80,
           "kc": 0.9,
           "root_m": 0.6,
           "name": {
-            "en": "Maturity",
-            "ta": "முதிர்ச்சி"
+            "en": "Harvest",
+            "ta": "அறுவடை",
+            "hi": "कटाई"
           }
         }
       ],
@@ -1659,53 +2696,95 @@
       "p": 0.45,
       "name": {
         "en": "Avarai",
-        "ta": "அவரை"
+        "ta": "அவரை",
+        "hi": "सेम"
       },
       "varieties": [],
       "stages": [
         {
-          "id": "initial",
+          "id": "germination",
           "from_day": 0,
-          "to_day": 17,
+          "to_day": 8,
           "kc": 0.5,
           "root_m": 0.3,
           "name": {
-            "en": "Initial",
-            "ta": "ஆரம்ப நிலை"
+            "en": "Germination",
+            "ta": "முளைப்பு",
+            "hi": "अंकुरण"
           }
         },
         {
-          "id": "development",
-          "from_day": 18,
-          "to_day": 47,
+          "id": "seedling",
+          "from_day": 9,
+          "to_day": 22,
+          "kc": 0.5,
+          "root_m": 0.3,
+          "name": {
+            "en": "Seedling",
+            "ta": "நாற்று பருவம்",
+            "hi": "पौध"
+          }
+        },
+        {
+          "id": "vegetative",
+          "from_day": 23,
+          "to_day": 54,
           "kc": 0.78,
           "root_m": 0.55,
           "name": {
-            "en": "Growth",
-            "ta": "வளர்ச்சி நிலை"
+            "en": "Vegetative growth",
+            "ta": "வளர்ச்சி பருவம்",
+            "hi": "शाकीय वृद्धि"
           }
         },
         {
-          "id": "mid",
-          "from_day": 48,
-          "to_day": 95,
+          "id": "flowering",
+          "from_day": 55,
+          "to_day": 78,
           "kc": 1.05,
           "root_m": 0.8,
           "critical": true,
           "name": {
-            "en": "Flowering & yield",
-            "ta": "பூ / காய் நிலை"
+            "en": "Flowering & pollination",
+            "ta": "பூக்கும் / மகரந்தச் சேர்க்கை பருவம்",
+            "hi": "फूल आना और परागण"
           }
         },
         {
-          "id": "late",
-          "from_day": 96,
+          "id": "filling",
+          "from_day": 79,
+          "to_day": 102,
+          "kc": 1.05,
+          "root_m": 0.8,
+          "critical": true,
+          "name": {
+            "en": "Fruit / grain filling",
+            "ta": "காய் / மணி பிடிக்கும் பருவம்",
+            "hi": "दाना/फल भराव"
+          }
+        },
+        {
+          "id": "maturation",
+          "from_day": 103,
+          "to_day": 114,
+          "kc": 0.9,
+          "root_m": 0.8,
+          "name": {
+            "en": "Maturation",
+            "ta": "முதிர்ச்சி பருவம்",
+            "hi": "पकना"
+          }
+        },
+        {
+          "id": "harvest",
+          "from_day": 115,
           "to_day": 120,
           "kc": 0.9,
           "root_m": 0.8,
           "name": {
-            "en": "Maturity",
-            "ta": "முதிர்ச்சி"
+            "en": "Harvest",
+            "ta": "அறுவடை",
+            "hi": "कटाई"
           }
         }
       ],
@@ -1718,53 +2797,95 @@
       "p": 0.5,
       "name": {
         "en": "Cucumber",
-        "ta": "வெள்ளரி"
+        "ta": "வெள்ளரி",
+        "hi": "खीरा"
       },
       "varieties": [],
       "stages": [
         {
-          "id": "initial",
+          "id": "germination",
           "from_day": 0,
-          "to_day": 13,
+          "to_day": 6,
           "kc": 0.6,
           "root_m": 0.3,
           "name": {
-            "en": "Initial",
-            "ta": "ஆரம்ப நிலை"
+            "en": "Germination",
+            "ta": "முளைப்பு",
+            "hi": "अंकुरण"
           }
         },
         {
-          "id": "development",
-          "from_day": 14,
-          "to_day": 35,
+          "id": "seedling",
+          "from_day": 7,
+          "to_day": 16,
+          "kc": 0.6,
+          "root_m": 0.3,
+          "name": {
+            "en": "Seedling",
+            "ta": "நாற்று பருவம்",
+            "hi": "पौध"
+          }
+        },
+        {
+          "id": "vegetative",
+          "from_day": 17,
+          "to_day": 40,
           "kc": 0.8,
           "root_m": 0.6,
           "name": {
-            "en": "Growth",
-            "ta": "வளர்ச்சி நிலை"
+            "en": "Vegetative growth",
+            "ta": "வளர்ச்சி பருவம்",
+            "hi": "शाकीय वृद्धि"
           }
         },
         {
-          "id": "mid",
-          "from_day": 36,
-          "to_day": 71,
+          "id": "flowering",
+          "from_day": 41,
+          "to_day": 58,
           "kc": 1.0,
           "root_m": 0.9,
           "critical": true,
           "name": {
-            "en": "Flowering & yield",
-            "ta": "பூ / காய் நிலை"
+            "en": "Flowering & pollination",
+            "ta": "பூக்கும் / மகரந்தச் சேர்க்கை பருவம்",
+            "hi": "फूल आना और परागण"
           }
         },
         {
-          "id": "late",
-          "from_day": 72,
+          "id": "filling",
+          "from_day": 59,
+          "to_day": 76,
+          "kc": 1.0,
+          "root_m": 0.9,
+          "critical": true,
+          "name": {
+            "en": "Fruit / grain filling",
+            "ta": "காய் / மணி பிடிக்கும் பருவம்",
+            "hi": "दाना/फल भराव"
+          }
+        },
+        {
+          "id": "maturation",
+          "from_day": 77,
+          "to_day": 86,
+          "kc": 0.75,
+          "root_m": 0.9,
+          "name": {
+            "en": "Maturation",
+            "ta": "முதிர்ச்சி பருவம்",
+            "hi": "पकना"
+          }
+        },
+        {
+          "id": "harvest",
+          "from_day": 87,
           "to_day": 90,
           "kc": 0.75,
           "root_m": 0.9,
           "name": {
-            "en": "Maturity",
-            "ta": "முதிர்ச்சி"
+            "en": "Harvest",
+            "ta": "அறுவடை",
+            "hi": "कटाई"
           }
         }
       ],
@@ -1777,53 +2898,95 @@
       "p": 0.4,
       "name": {
         "en": "Bitter Gourd",
-        "ta": "பாகற்காய்"
+        "ta": "பாகற்காய்",
+        "hi": "करेला"
       },
       "varieties": [],
       "stages": [
         {
-          "id": "initial",
+          "id": "germination",
           "from_day": 0,
-          "to_day": 15,
+          "to_day": 8,
           "kc": 0.5,
           "root_m": 0.3,
           "name": {
-            "en": "Initial",
-            "ta": "ஆரம்ப நிலை"
+            "en": "Germination",
+            "ta": "முளைப்பு",
+            "hi": "अंकुरण"
           }
         },
         {
-          "id": "development",
-          "from_day": 16,
-          "to_day": 43,
+          "id": "seedling",
+          "from_day": 9,
+          "to_day": 20,
+          "kc": 0.5,
+          "root_m": 0.3,
+          "name": {
+            "en": "Seedling",
+            "ta": "நாற்று பருவம்",
+            "hi": "पौध"
+          }
+        },
+        {
+          "id": "vegetative",
+          "from_day": 21,
+          "to_day": 50,
           "kc": 0.75,
           "root_m": 0.6,
           "name": {
-            "en": "Growth",
-            "ta": "வளர்ச்சி நிலை"
+            "en": "Vegetative growth",
+            "ta": "வளர்ச்சி பருவம்",
+            "hi": "शाकीय वृद्धि"
           }
         },
         {
-          "id": "mid",
-          "from_day": 44,
-          "to_day": 87,
+          "id": "flowering",
+          "from_day": 51,
+          "to_day": 72,
           "kc": 1.0,
           "root_m": 0.9,
           "critical": true,
           "name": {
-            "en": "Flowering & yield",
-            "ta": "பூ / காய் நிலை"
+            "en": "Flowering & pollination",
+            "ta": "பூக்கும் / மகரந்தச் சேர்க்கை பருவம்",
+            "hi": "फूल आना और परागण"
           }
         },
         {
-          "id": "late",
-          "from_day": 88,
+          "id": "filling",
+          "from_day": 73,
+          "to_day": 94,
+          "kc": 1.0,
+          "root_m": 0.9,
+          "critical": true,
+          "name": {
+            "en": "Fruit / grain filling",
+            "ta": "காய் / மணி பிடிக்கும் பருவம்",
+            "hi": "दाना/फल भराव"
+          }
+        },
+        {
+          "id": "maturation",
+          "from_day": 95,
+          "to_day": 104,
+          "kc": 0.8,
+          "root_m": 0.9,
+          "name": {
+            "en": "Maturation",
+            "ta": "முதிர்ச்சி பருவம்",
+            "hi": "पकना"
+          }
+        },
+        {
+          "id": "harvest",
+          "from_day": 105,
           "to_day": 110,
           "kc": 0.8,
           "root_m": 0.9,
           "name": {
-            "en": "Maturity",
-            "ta": "முதிர்ச்சி"
+            "en": "Harvest",
+            "ta": "அறுவடை",
+            "hi": "कटाई"
           }
         }
       ],
@@ -1836,53 +2999,95 @@
       "p": 0.4,
       "name": {
         "en": "Ridge Gourd",
-        "ta": "பீர்க்கங்காய்"
+        "ta": "பீர்க்கங்காய்",
+        "hi": "तोरई"
       },
       "varieties": [],
       "stages": [
         {
-          "id": "initial",
+          "id": "germination",
           "from_day": 0,
-          "to_day": 14,
+          "to_day": 7,
           "kc": 0.5,
           "root_m": 0.3,
           "name": {
-            "en": "Initial",
-            "ta": "ஆரம்ப நிலை"
+            "en": "Germination",
+            "ta": "முளைப்பு",
+            "hi": "अंकुरण"
           }
         },
         {
-          "id": "development",
-          "from_day": 15,
-          "to_day": 39,
+          "id": "seedling",
+          "from_day": 8,
+          "to_day": 18,
+          "kc": 0.5,
+          "root_m": 0.3,
+          "name": {
+            "en": "Seedling",
+            "ta": "நாற்று பருவம்",
+            "hi": "पौध"
+          }
+        },
+        {
+          "id": "vegetative",
+          "from_day": 19,
+          "to_day": 45,
           "kc": 0.75,
           "root_m": 0.6,
           "name": {
-            "en": "Growth",
-            "ta": "வளர்ச்சி நிலை"
+            "en": "Vegetative growth",
+            "ta": "வளர்ச்சி பருவம்",
+            "hi": "शाकीय वृद्धि"
           }
         },
         {
-          "id": "mid",
-          "from_day": 40,
-          "to_day": 79,
+          "id": "flowering",
+          "from_day": 46,
+          "to_day": 65,
           "kc": 1.0,
           "root_m": 0.9,
           "critical": true,
           "name": {
-            "en": "Flowering & yield",
-            "ta": "பூ / காய் நிலை"
+            "en": "Flowering & pollination",
+            "ta": "பூக்கும் / மகரந்தச் சேர்க்கை பருவம்",
+            "hi": "फूल आना और परागण"
           }
         },
         {
-          "id": "late",
-          "from_day": 80,
+          "id": "filling",
+          "from_day": 66,
+          "to_day": 85,
+          "kc": 1.0,
+          "root_m": 0.9,
+          "critical": true,
+          "name": {
+            "en": "Fruit / grain filling",
+            "ta": "காய் / மணி பிடிக்கும் பருவம்",
+            "hi": "दाना/फल भराव"
+          }
+        },
+        {
+          "id": "maturation",
+          "from_day": 86,
+          "to_day": 95,
+          "kc": 0.8,
+          "root_m": 0.9,
+          "name": {
+            "en": "Maturation",
+            "ta": "முதிர்ச்சி பருவம்",
+            "hi": "पकना"
+          }
+        },
+        {
+          "id": "harvest",
+          "from_day": 96,
           "to_day": 100,
           "kc": 0.8,
           "root_m": 0.9,
           "name": {
-            "en": "Maturity",
-            "ta": "முதிர்ச்சி"
+            "en": "Harvest",
+            "ta": "அறுவடை",
+            "hi": "कटाई"
           }
         }
       ],
@@ -1895,53 +3100,95 @@
       "p": 0.4,
       "name": {
         "en": "Bottle Gourd",
-        "ta": "சுரைக்காய்"
+        "ta": "சுரைக்காய்",
+        "hi": "लौकी"
       },
       "varieties": [],
       "stages": [
         {
-          "id": "initial",
+          "id": "germination",
           "from_day": 0,
-          "to_day": 15,
+          "to_day": 8,
           "kc": 0.5,
           "root_m": 0.3,
           "name": {
-            "en": "Initial",
-            "ta": "ஆரம்ப நிலை"
+            "en": "Germination",
+            "ta": "முளைப்பு",
+            "hi": "अंकुरण"
           }
         },
         {
-          "id": "development",
-          "from_day": 16,
-          "to_day": 43,
+          "id": "seedling",
+          "from_day": 9,
+          "to_day": 20,
+          "kc": 0.5,
+          "root_m": 0.3,
+          "name": {
+            "en": "Seedling",
+            "ta": "நாற்று பருவம்",
+            "hi": "पौध"
+          }
+        },
+        {
+          "id": "vegetative",
+          "from_day": 21,
+          "to_day": 50,
           "kc": 0.75,
           "root_m": 0.6,
           "name": {
-            "en": "Growth",
-            "ta": "வளர்ச்சி நிலை"
+            "en": "Vegetative growth",
+            "ta": "வளர்ச்சி பருவம்",
+            "hi": "शाकीय वृद्धि"
           }
         },
         {
-          "id": "mid",
-          "from_day": 44,
-          "to_day": 87,
+          "id": "flowering",
+          "from_day": 51,
+          "to_day": 72,
           "kc": 1.0,
           "root_m": 0.9,
           "critical": true,
           "name": {
-            "en": "Flowering & yield",
-            "ta": "பூ / காய் நிலை"
+            "en": "Flowering & pollination",
+            "ta": "பூக்கும் / மகரந்தச் சேர்க்கை பருவம்",
+            "hi": "फूल आना और परागण"
           }
         },
         {
-          "id": "late",
-          "from_day": 88,
+          "id": "filling",
+          "from_day": 73,
+          "to_day": 94,
+          "kc": 1.0,
+          "root_m": 0.9,
+          "critical": true,
+          "name": {
+            "en": "Fruit / grain filling",
+            "ta": "காய் / மணி பிடிக்கும் பருவம்",
+            "hi": "दाना/फल भराव"
+          }
+        },
+        {
+          "id": "maturation",
+          "from_day": 95,
+          "to_day": 104,
+          "kc": 0.8,
+          "root_m": 0.9,
+          "name": {
+            "en": "Maturation",
+            "ta": "முதிர்ச்சி பருவம்",
+            "hi": "पकना"
+          }
+        },
+        {
+          "id": "harvest",
+          "from_day": 105,
           "to_day": 110,
           "kc": 0.8,
           "root_m": 0.9,
           "name": {
-            "en": "Maturity",
-            "ta": "முதிர்ச்சி"
+            "en": "Harvest",
+            "ta": "அறுவடை",
+            "hi": "कटाई"
           }
         }
       ],
@@ -1954,53 +3201,95 @@
       "p": 0.4,
       "name": {
         "en": "Snake Gourd",
-        "ta": "புடலங்காய்"
+        "ta": "புடலங்காய்",
+        "hi": "चिचिंडा"
       },
       "varieties": [],
       "stages": [
         {
-          "id": "initial",
+          "id": "germination",
           "from_day": 0,
-          "to_day": 15,
+          "to_day": 8,
           "kc": 0.5,
           "root_m": 0.3,
           "name": {
-            "en": "Initial",
-            "ta": "ஆரம்ப நிலை"
+            "en": "Germination",
+            "ta": "முளைப்பு",
+            "hi": "अंकुरण"
           }
         },
         {
-          "id": "development",
-          "from_day": 16,
-          "to_day": 43,
+          "id": "seedling",
+          "from_day": 9,
+          "to_day": 20,
+          "kc": 0.5,
+          "root_m": 0.3,
+          "name": {
+            "en": "Seedling",
+            "ta": "நாற்று பருவம்",
+            "hi": "पौध"
+          }
+        },
+        {
+          "id": "vegetative",
+          "from_day": 21,
+          "to_day": 50,
           "kc": 0.75,
           "root_m": 0.6,
           "name": {
-            "en": "Growth",
-            "ta": "வளர்ச்சி நிலை"
+            "en": "Vegetative growth",
+            "ta": "வளர்ச்சி பருவம்",
+            "hi": "शाकीय वृद्धि"
           }
         },
         {
-          "id": "mid",
-          "from_day": 44,
-          "to_day": 87,
+          "id": "flowering",
+          "from_day": 51,
+          "to_day": 72,
           "kc": 1.0,
           "root_m": 0.9,
           "critical": true,
           "name": {
-            "en": "Flowering & yield",
-            "ta": "பூ / காய் நிலை"
+            "en": "Flowering & pollination",
+            "ta": "பூக்கும் / மகரந்தச் சேர்க்கை பருவம்",
+            "hi": "फूल आना और परागण"
           }
         },
         {
-          "id": "late",
-          "from_day": 88,
+          "id": "filling",
+          "from_day": 73,
+          "to_day": 94,
+          "kc": 1.0,
+          "root_m": 0.9,
+          "critical": true,
+          "name": {
+            "en": "Fruit / grain filling",
+            "ta": "காய் / மணி பிடிக்கும் பருவம்",
+            "hi": "दाना/फल भराव"
+          }
+        },
+        {
+          "id": "maturation",
+          "from_day": 95,
+          "to_day": 104,
+          "kc": 0.8,
+          "root_m": 0.9,
+          "name": {
+            "en": "Maturation",
+            "ta": "முதிர்ச்சி பருவம்",
+            "hi": "पकना"
+          }
+        },
+        {
+          "id": "harvest",
+          "from_day": 105,
           "to_day": 110,
           "kc": 0.8,
           "root_m": 0.9,
           "name": {
-            "en": "Maturity",
-            "ta": "முதிர்ச்சி"
+            "en": "Harvest",
+            "ta": "அறுவடை",
+            "hi": "कटाई"
           }
         }
       ],
@@ -2013,53 +3302,95 @@
       "p": 0.35,
       "name": {
         "en": "Pumpkin",
-        "ta": "பூசணி"
+        "ta": "பூசணி",
+        "hi": "कद्दू"
       },
       "varieties": [],
       "stages": [
         {
-          "id": "initial",
+          "id": "germination",
           "from_day": 0,
-          "to_day": 15,
+          "to_day": 8,
           "kc": 0.5,
           "root_m": 0.3,
           "name": {
-            "en": "Initial",
-            "ta": "ஆரம்ப நிலை"
+            "en": "Germination",
+            "ta": "முளைப்பு",
+            "hi": "अंकुरण"
           }
         },
         {
-          "id": "development",
-          "from_day": 16,
-          "to_day": 43,
+          "id": "seedling",
+          "from_day": 9,
+          "to_day": 20,
+          "kc": 0.5,
+          "root_m": 0.3,
+          "name": {
+            "en": "Seedling",
+            "ta": "நாற்று பருவம்",
+            "hi": "पौध"
+          }
+        },
+        {
+          "id": "vegetative",
+          "from_day": 21,
+          "to_day": 50,
           "kc": 0.75,
           "root_m": 0.65,
           "name": {
-            "en": "Growth",
-            "ta": "வளர்ச்சி நிலை"
+            "en": "Vegetative growth",
+            "ta": "வளர்ச்சி பருவம்",
+            "hi": "शाकीय वृद्धि"
           }
         },
         {
-          "id": "mid",
-          "from_day": 44,
-          "to_day": 87,
+          "id": "flowering",
+          "from_day": 51,
+          "to_day": 72,
           "kc": 1.0,
           "root_m": 1.0,
           "critical": true,
           "name": {
-            "en": "Flowering & yield",
-            "ta": "பூ / காய் நிலை"
+            "en": "Flowering & pollination",
+            "ta": "பூக்கும் / மகரந்தச் சேர்க்கை பருவம்",
+            "hi": "फूल आना और परागण"
           }
         },
         {
-          "id": "late",
-          "from_day": 88,
+          "id": "filling",
+          "from_day": 73,
+          "to_day": 94,
+          "kc": 1.0,
+          "root_m": 1.0,
+          "critical": true,
+          "name": {
+            "en": "Fruit / grain filling",
+            "ta": "காய் / மணி பிடிக்கும் பருவம்",
+            "hi": "दाना/फल भराव"
+          }
+        },
+        {
+          "id": "maturation",
+          "from_day": 95,
+          "to_day": 104,
+          "kc": 0.8,
+          "root_m": 1.0,
+          "name": {
+            "en": "Maturation",
+            "ta": "முதிர்ச்சி பருவம்",
+            "hi": "पकना"
+          }
+        },
+        {
+          "id": "harvest",
+          "from_day": 105,
           "to_day": 110,
           "kc": 0.8,
           "root_m": 1.0,
           "name": {
-            "en": "Maturity",
-            "ta": "முதிர்ச்சி"
+            "en": "Harvest",
+            "ta": "அறுவடை",
+            "hi": "कटाई"
           }
         }
       ],
@@ -2072,53 +3403,95 @@
       "p": 0.5,
       "name": {
         "en": "Drumstick",
-        "ta": "முருங்கை"
+        "ta": "முருங்கை",
+        "hi": "सहजन"
       },
       "varieties": [],
       "stages": [
         {
-          "id": "initial",
+          "id": "germination",
           "from_day": 0,
-          "to_day": 54,
+          "to_day": 26,
           "kc": 0.6,
           "root_m": 1.2,
           "name": {
-            "en": "New leaves",
-            "ta": "இளந்தளிர்"
+            "en": "Germination",
+            "ta": "முளைப்பு",
+            "hi": "अंकुरण"
           }
         },
         {
-          "id": "development",
-          "from_day": 55,
-          "to_day": 145,
+          "id": "seedling",
+          "from_day": 27,
+          "to_day": 66,
+          "kc": 0.6,
+          "root_m": 1.2,
+          "name": {
+            "en": "Seedling",
+            "ta": "நாற்று பருவம்",
+            "hi": "पौध"
+          }
+        },
+        {
+          "id": "vegetative",
+          "from_day": 67,
+          "to_day": 164,
           "kc": 0.75,
           "root_m": 1.2,
           "name": {
-            "en": "Growth",
-            "ta": "வளர்ச்சி"
+            "en": "Vegetative growth",
+            "ta": "வளர்ச்சி பருவம்",
+            "hi": "शाकीय वृद्धि"
           }
         },
         {
-          "id": "mid",
-          "from_day": 146,
-          "to_day": 291,
+          "id": "flowering",
+          "from_day": 165,
+          "to_day": 237,
           "kc": 0.9,
           "root_m": 1.2,
           "critical": true,
           "name": {
-            "en": "Flowering & fruiting",
-            "ta": "பூ / காய் பருவம்"
+            "en": "Flowering & pollination",
+            "ta": "பூக்கும் / மகரந்தச் சேர்க்கை பருவம்",
+            "hi": "फूल आना और परागण"
           }
         },
         {
-          "id": "late",
-          "from_day": 292,
+          "id": "filling",
+          "from_day": 238,
+          "to_day": 310,
+          "kc": 0.9,
+          "root_m": 1.2,
+          "critical": true,
+          "name": {
+            "en": "Fruit / grain filling",
+            "ta": "காய் / மணி பிடிக்கும் பருவம்",
+            "hi": "दाना/फल भराव"
+          }
+        },
+        {
+          "id": "maturation",
+          "from_day": 311,
+          "to_day": 347,
+          "kc": 0.7,
+          "root_m": 1.2,
+          "name": {
+            "en": "Maturation",
+            "ta": "முதிர்ச்சி பருவம்",
+            "hi": "पकना"
+          }
+        },
+        {
+          "id": "harvest",
+          "from_day": 348,
           "to_day": 365,
           "kc": 0.7,
           "root_m": 1.2,
           "name": {
-            "en": "After harvest",
-            "ta": "அறுவடைக்குப் பின்"
+            "en": "Harvest",
+            "ta": "அறுவடை",
+            "hi": "कटाई"
           }
         }
       ],
@@ -2132,53 +3505,95 @@
       "p": 0.5,
       "name": {
         "en": "Beetroot",
-        "ta": "பீட்ரூட்"
+        "ta": "பீட்ரூட்",
+        "hi": "चुकंदर"
       },
       "varieties": [],
       "stages": [
         {
-          "id": "initial",
+          "id": "germination",
           "from_day": 0,
-          "to_day": 11,
+          "to_day": 6,
           "kc": 0.5,
           "root_m": 0.2,
           "name": {
-            "en": "Initial",
-            "ta": "ஆரம்ப நிலை"
+            "en": "Germination",
+            "ta": "முளைப்பு",
+            "hi": "अंकुरण"
           }
         },
         {
-          "id": "development",
-          "from_day": 12,
-          "to_day": 31,
+          "id": "seedling",
+          "from_day": 7,
+          "to_day": 14,
+          "kc": 0.5,
+          "root_m": 0.2,
+          "name": {
+            "en": "Seedling",
+            "ta": "நாற்று பருவம்",
+            "hi": "पौध"
+          }
+        },
+        {
+          "id": "vegetative",
+          "from_day": 15,
+          "to_day": 36,
           "kc": 0.78,
           "root_m": 0.45,
           "name": {
-            "en": "Growth",
-            "ta": "வளர்ச்சி நிலை"
+            "en": "Vegetative growth",
+            "ta": "வளர்ச்சி பருவம்",
+            "hi": "शाकीय वृद्धि"
           }
         },
         {
-          "id": "mid",
-          "from_day": 32,
-          "to_day": 63,
+          "id": "flowering",
+          "from_day": 37,
+          "to_day": 52,
           "kc": 1.05,
           "root_m": 0.7,
           "critical": true,
           "name": {
-            "en": "Flowering & yield",
-            "ta": "பூ / காய் நிலை"
+            "en": "Flowering & pollination",
+            "ta": "பூக்கும் / மகரந்தச் சேர்க்கை பருவம்",
+            "hi": "फूल आना और परागण"
           }
         },
         {
-          "id": "late",
-          "from_day": 64,
+          "id": "filling",
+          "from_day": 53,
+          "to_day": 68,
+          "kc": 1.05,
+          "root_m": 0.7,
+          "critical": true,
+          "name": {
+            "en": "Fruit / grain filling",
+            "ta": "காய் / மணி பிடிக்கும் பருவம்",
+            "hi": "दाना/फल भराव"
+          }
+        },
+        {
+          "id": "maturation",
+          "from_day": 69,
+          "to_day": 76,
+          "kc": 0.95,
+          "root_m": 0.7,
+          "name": {
+            "en": "Maturation",
+            "ta": "முதிர்ச்சி பருவம்",
+            "hi": "पकना"
+          }
+        },
+        {
+          "id": "harvest",
+          "from_day": 77,
           "to_day": 80,
           "kc": 0.95,
           "root_m": 0.7,
           "name": {
-            "en": "Maturity",
-            "ta": "முதிர்ச்சி"
+            "en": "Harvest",
+            "ta": "அறுவடை",
+            "hi": "कटाई"
           }
         }
       ],
@@ -2191,53 +3606,95 @@
       "p": 0.3,
       "name": {
         "en": "Radish",
-        "ta": "முள்ளங்கி"
+        "ta": "முள்ளங்கி",
+        "hi": "मूली"
       },
       "varieties": [],
       "stages": [
         {
-          "id": "initial",
+          "id": "germination",
           "from_day": 0,
-          "to_day": 6,
+          "to_day": 3,
           "kc": 0.7,
           "root_m": 0.2,
           "name": {
-            "en": "Initial",
-            "ta": "ஆரம்ப நிலை"
+            "en": "Germination",
+            "ta": "முளைப்பு",
+            "hi": "अंकुरण"
           }
         },
         {
-          "id": "development",
-          "from_day": 7,
-          "to_day": 17,
+          "id": "seedling",
+          "from_day": 4,
+          "to_day": 8,
+          "kc": 0.7,
+          "root_m": 0.2,
+          "name": {
+            "en": "Seedling",
+            "ta": "நாற்று பருவம்",
+            "hi": "पौध"
+          }
+        },
+        {
+          "id": "vegetative",
+          "from_day": 9,
+          "to_day": 20,
           "kc": 0.8,
           "root_m": 0.3,
           "name": {
-            "en": "Growth",
-            "ta": "வளர்ச்சி நிலை"
+            "en": "Vegetative growth",
+            "ta": "வளர்ச்சி பருவம்",
+            "hi": "शाकीय वृद्धि"
           }
         },
         {
-          "id": "mid",
-          "from_day": 18,
-          "to_day": 35,
+          "id": "flowering",
+          "from_day": 21,
+          "to_day": 29,
           "kc": 0.9,
           "root_m": 0.4,
           "critical": true,
           "name": {
-            "en": "Flowering & yield",
-            "ta": "பூ / காய் நிலை"
+            "en": "Flowering & pollination",
+            "ta": "பூக்கும் / மகரந்தச் சேர்க்கை பருவம்",
+            "hi": "फूल आना और परागण"
           }
         },
         {
-          "id": "late",
-          "from_day": 36,
+          "id": "filling",
+          "from_day": 30,
+          "to_day": 38,
+          "kc": 0.9,
+          "root_m": 0.4,
+          "critical": true,
+          "name": {
+            "en": "Fruit / grain filling",
+            "ta": "காய் / மணி பிடிக்கும் பருவம்",
+            "hi": "दाना/फल भराव"
+          }
+        },
+        {
+          "id": "maturation",
+          "from_day": 39,
+          "to_day": 43,
+          "kc": 0.85,
+          "root_m": 0.4,
+          "name": {
+            "en": "Maturation",
+            "ta": "முதிர்ச்சி பருவம்",
+            "hi": "पकना"
+          }
+        },
+        {
+          "id": "harvest",
+          "from_day": 44,
           "to_day": 45,
           "kc": 0.85,
           "root_m": 0.4,
           "name": {
-            "en": "Maturity",
-            "ta": "முதிர்ச்சி"
+            "en": "Harvest",
+            "ta": "அறுவடை",
+            "hi": "कटाई"
           }
         }
       ],
@@ -2250,53 +3707,95 @@
       "p": 0.5,
       "name": {
         "en": "Mango",
-        "ta": "மா"
+        "ta": "மா",
+        "hi": "आम"
       },
       "varieties": [],
       "stages": [
         {
-          "id": "initial",
+          "id": "germination",
           "from_day": 0,
-          "to_day": 54,
+          "to_day": 26,
           "kc": 0.6,
           "root_m": 1.5,
           "name": {
-            "en": "New leaves",
-            "ta": "இளந்தளிர்"
+            "en": "Germination",
+            "ta": "முளைப்பு",
+            "hi": "अंकुरण"
           }
         },
         {
-          "id": "development",
-          "from_day": 55,
-          "to_day": 145,
+          "id": "seedling",
+          "from_day": 27,
+          "to_day": 66,
+          "kc": 0.6,
+          "root_m": 1.5,
+          "name": {
+            "en": "Seedling",
+            "ta": "நாற்று பருவம்",
+            "hi": "पौध"
+          }
+        },
+        {
+          "id": "vegetative",
+          "from_day": 67,
+          "to_day": 164,
           "kc": 0.72,
           "root_m": 1.5,
           "name": {
-            "en": "Growth",
-            "ta": "வளர்ச்சி"
+            "en": "Vegetative growth",
+            "ta": "வளர்ச்சி பருவம்",
+            "hi": "शाकीय वृद्धि"
           }
         },
         {
-          "id": "mid",
-          "from_day": 146,
-          "to_day": 291,
+          "id": "flowering",
+          "from_day": 165,
+          "to_day": 237,
           "kc": 0.85,
           "root_m": 1.5,
           "critical": true,
           "name": {
-            "en": "Flowering & fruiting",
-            "ta": "பூ / காய் பருவம்"
+            "en": "Flowering & pollination",
+            "ta": "பூக்கும் / மகரந்தச் சேர்க்கை பருவம்",
+            "hi": "फूल आना और परागण"
           }
         },
         {
-          "id": "late",
-          "from_day": 292,
+          "id": "filling",
+          "from_day": 238,
+          "to_day": 310,
+          "kc": 0.85,
+          "root_m": 1.5,
+          "critical": true,
+          "name": {
+            "en": "Fruit / grain filling",
+            "ta": "காய் / மணி பிடிக்கும் பருவம்",
+            "hi": "दाना/फल भराव"
+          }
+        },
+        {
+          "id": "maturation",
+          "from_day": 311,
+          "to_day": 347,
+          "kc": 0.7,
+          "root_m": 1.5,
+          "name": {
+            "en": "Maturation",
+            "ta": "முதிர்ச்சி பருவம்",
+            "hi": "पकना"
+          }
+        },
+        {
+          "id": "harvest",
+          "from_day": 348,
           "to_day": 365,
           "kc": 0.7,
           "root_m": 1.5,
           "name": {
-            "en": "After harvest",
-            "ta": "அறுவடைக்குப் பின்"
+            "en": "Harvest",
+            "ta": "அறுவடை",
+            "hi": "कटाई"
           }
         }
       ],
@@ -2310,7 +3809,8 @@
       "p": 0.35,
       "name": {
         "en": "Banana",
-        "ta": "வாழை"
+        "ta": "வாழை",
+        "hi": "केला"
       },
       "varieties": [
         "Grand Naine",
@@ -2320,48 +3820,89 @@
       ],
       "stages": [
         {
-          "id": "establishment",
+          "id": "germination",
           "from_day": 0,
-          "to_day": 90,
+          "to_day": 23,
           "kc": 0.5,
           "root_m": 0.4,
           "name": {
-            "en": "Establishment",
-            "ta": "ஆரம்ப வளர்ச்சி"
+            "en": "Germination",
+            "ta": "முளைப்பு",
+            "hi": "अंकुरण"
           }
         },
         {
-          "id": "shooting",
-          "from_day": 91,
-          "to_day": 210,
+          "id": "seedling",
+          "from_day": 24,
+          "to_day": 59,
+          "kc": 0.5,
+          "root_m": 0.4,
+          "name": {
+            "en": "Seedling",
+            "ta": "நாற்று பருவம்",
+            "hi": "पौध"
+          }
+        },
+        {
+          "id": "vegetative",
+          "from_day": 60,
+          "to_day": 148,
+          "kc": 1.1,
+          "root_m": 0.7,
+          "name": {
+            "en": "Vegetative growth",
+            "ta": "வளர்ச்சி பருவம்",
+            "hi": "शाकीय वृद्धि"
+          }
+        },
+        {
+          "id": "flowering",
+          "from_day": 149,
+          "to_day": 214,
           "kc": 1.1,
           "root_m": 0.7,
           "critical": true,
           "name": {
-            "en": "Shooting",
-            "ta": "தார் விடும் பருவம்"
+            "en": "Flowering & pollination",
+            "ta": "பூக்கும் / மகரந்தச் சேர்க்கை பருவம்",
+            "hi": "फूल आना और परागण"
           }
         },
         {
-          "id": "bunch",
-          "from_day": 211,
-          "to_day": 300,
+          "id": "filling",
+          "from_day": 215,
+          "to_day": 280,
+          "kc": 1.05,
+          "root_m": 0.9,
+          "critical": true,
+          "name": {
+            "en": "Fruit / grain filling",
+            "ta": "காய் / மணி பிடிக்கும் பருவம்",
+            "hi": "दाना/फल भराव"
+          }
+        },
+        {
+          "id": "maturation",
+          "from_day": 281,
+          "to_day": 314,
           "kc": 1.05,
           "root_m": 0.9,
           "name": {
-            "en": "Bunch development",
-            "ta": "குலை வளர்ச்சி"
+            "en": "Maturation",
+            "ta": "முதிர்ச்சி பருவம்",
+            "hi": "पकना"
           }
         },
         {
-          "id": "maturity",
-          "from_day": 301,
+          "id": "harvest",
+          "from_day": 315,
           "to_day": 330,
           "kc": 0.9,
           "root_m": 0.9,
           "name": {
-            "en": "Maturity",
-            "ta": "முதிர்ச்சி"
+            "en": "Harvest",
+            "ta": "அறுவடை",
+            "hi": "कटाई"
           }
         }
       ],
@@ -2374,53 +3915,95 @@
       "p": 0.5,
       "name": {
         "en": "Guava",
-        "ta": "கொய்யா"
+        "ta": "கொய்யா",
+        "hi": "अमूद"
       },
       "varieties": [],
       "stages": [
         {
-          "id": "initial",
+          "id": "germination",
           "from_day": 0,
-          "to_day": 54,
+          "to_day": 26,
           "kc": 0.6,
           "root_m": 1.2,
           "name": {
-            "en": "New leaves",
-            "ta": "இளந்தளிர்"
+            "en": "Germination",
+            "ta": "முளைப்பு",
+            "hi": "अंकुरण"
           }
         },
         {
-          "id": "development",
-          "from_day": 55,
-          "to_day": 145,
+          "id": "seedling",
+          "from_day": 27,
+          "to_day": 66,
+          "kc": 0.6,
+          "root_m": 1.2,
+          "name": {
+            "en": "Seedling",
+            "ta": "நாற்று பருவம்",
+            "hi": "पौध"
+          }
+        },
+        {
+          "id": "vegetative",
+          "from_day": 67,
+          "to_day": 164,
           "kc": 0.72,
           "root_m": 1.2,
           "name": {
-            "en": "Growth",
-            "ta": "வளர்ச்சி"
+            "en": "Vegetative growth",
+            "ta": "வளர்ச்சி பருவம்",
+            "hi": "शाकीय वृद्धि"
           }
         },
         {
-          "id": "mid",
-          "from_day": 146,
-          "to_day": 291,
+          "id": "flowering",
+          "from_day": 165,
+          "to_day": 237,
           "kc": 0.85,
           "root_m": 1.2,
           "critical": true,
           "name": {
-            "en": "Flowering & fruiting",
-            "ta": "பூ / காய் பருவம்"
+            "en": "Flowering & pollination",
+            "ta": "பூக்கும் / மகரந்தச் சேர்க்கை பருவம்",
+            "hi": "फूल आना और परागण"
           }
         },
         {
-          "id": "late",
-          "from_day": 292,
+          "id": "filling",
+          "from_day": 238,
+          "to_day": 310,
+          "kc": 0.85,
+          "root_m": 1.2,
+          "critical": true,
+          "name": {
+            "en": "Fruit / grain filling",
+            "ta": "காய் / மணி பிடிக்கும் பருவம்",
+            "hi": "दाना/फल भराव"
+          }
+        },
+        {
+          "id": "maturation",
+          "from_day": 311,
+          "to_day": 347,
+          "kc": 0.7,
+          "root_m": 1.2,
+          "name": {
+            "en": "Maturation",
+            "ta": "முதிர்ச்சி பருவம்",
+            "hi": "पकना"
+          }
+        },
+        {
+          "id": "harvest",
+          "from_day": 348,
           "to_day": 365,
           "kc": 0.7,
           "root_m": 1.2,
           "name": {
-            "en": "After harvest",
-            "ta": "அறுவடைக்குப் பின்"
+            "en": "Harvest",
+            "ta": "அறுவடை",
+            "hi": "कटाई"
           }
         }
       ],
@@ -2434,53 +4017,95 @@
       "p": 0.35,
       "name": {
         "en": "Papaya",
-        "ta": "பப்பாளி"
+        "ta": "பப்பாளி",
+        "hi": "पपीता"
       },
       "varieties": [],
       "stages": [
         {
-          "id": "initial",
+          "id": "germination",
           "from_day": 0,
-          "to_day": 44,
+          "to_day": 21,
           "kc": 0.6,
           "root_m": 0.4,
           "name": {
-            "en": "Initial",
-            "ta": "ஆரம்ப நிலை"
+            "en": "Germination",
+            "ta": "முளைப்பு",
+            "hi": "अंकुरण"
           }
         },
         {
-          "id": "development",
-          "from_day": 45,
-          "to_day": 119,
+          "id": "seedling",
+          "from_day": 22,
+          "to_day": 54,
+          "kc": 0.6,
+          "root_m": 0.4,
+          "name": {
+            "en": "Seedling",
+            "ta": "நாற்று பருவம்",
+            "hi": "पौध"
+          }
+        },
+        {
+          "id": "vegetative",
+          "from_day": 55,
+          "to_day": 135,
           "kc": 0.8,
           "root_m": 0.7,
           "name": {
-            "en": "Growth",
-            "ta": "வளர்ச்சி நிலை"
+            "en": "Vegetative growth",
+            "ta": "வளர்ச்சி பருவம்",
+            "hi": "शाकीय वृद्धि"
           }
         },
         {
-          "id": "mid",
-          "from_day": 120,
-          "to_day": 239,
+          "id": "flowering",
+          "from_day": 136,
+          "to_day": 195,
           "kc": 1.0,
           "root_m": 1.0,
           "critical": true,
           "name": {
-            "en": "Flowering & yield",
-            "ta": "பூ / காய் நிலை"
+            "en": "Flowering & pollination",
+            "ta": "பூக்கும் / மகரந்தச் சேர்க்கை பருவம்",
+            "hi": "फूल आना और परागण"
           }
         },
         {
-          "id": "late",
-          "from_day": 240,
+          "id": "filling",
+          "from_day": 196,
+          "to_day": 255,
+          "kc": 1.0,
+          "root_m": 1.0,
+          "critical": true,
+          "name": {
+            "en": "Fruit / grain filling",
+            "ta": "காய் / மணி பிடிக்கும் பருவம்",
+            "hi": "दाना/फल भराव"
+          }
+        },
+        {
+          "id": "maturation",
+          "from_day": 256,
+          "to_day": 285,
+          "kc": 0.85,
+          "root_m": 1.0,
+          "name": {
+            "en": "Maturation",
+            "ta": "முதிர்ச்சி பருவம்",
+            "hi": "पकना"
+          }
+        },
+        {
+          "id": "harvest",
+          "from_day": 286,
           "to_day": 300,
           "kc": 0.85,
           "root_m": 1.0,
           "name": {
-            "en": "Maturity",
-            "ta": "முதிர்ச்சி"
+            "en": "Harvest",
+            "ta": "அறுவடை",
+            "hi": "कटाई"
           }
         }
       ],
@@ -2493,53 +4118,95 @@
       "p": 0.5,
       "name": {
         "en": "Sapota",
-        "ta": "சப்போட்டா"
+        "ta": "சப்போட்டா",
+        "hi": "चीकू"
       },
       "varieties": [],
       "stages": [
         {
-          "id": "initial",
+          "id": "germination",
           "from_day": 0,
-          "to_day": 54,
+          "to_day": 26,
           "kc": 0.6,
           "root_m": 1.5,
           "name": {
-            "en": "New leaves",
-            "ta": "இளந்தளிர்"
+            "en": "Germination",
+            "ta": "முளைப்பு",
+            "hi": "अंकुरण"
           }
         },
         {
-          "id": "development",
-          "from_day": 55,
-          "to_day": 145,
+          "id": "seedling",
+          "from_day": 27,
+          "to_day": 66,
+          "kc": 0.6,
+          "root_m": 1.5,
+          "name": {
+            "en": "Seedling",
+            "ta": "நாற்று பருவம்",
+            "hi": "पौध"
+          }
+        },
+        {
+          "id": "vegetative",
+          "from_day": 67,
+          "to_day": 164,
           "kc": 0.72,
           "root_m": 1.5,
           "name": {
-            "en": "Growth",
-            "ta": "வளர்ச்சி"
+            "en": "Vegetative growth",
+            "ta": "வளர்ச்சி பருவம்",
+            "hi": "शाकीय वृद्धि"
           }
         },
         {
-          "id": "mid",
-          "from_day": 146,
-          "to_day": 291,
+          "id": "flowering",
+          "from_day": 165,
+          "to_day": 237,
           "kc": 0.85,
           "root_m": 1.5,
           "critical": true,
           "name": {
-            "en": "Flowering & fruiting",
-            "ta": "பூ / காய் பருவம்"
+            "en": "Flowering & pollination",
+            "ta": "பூக்கும் / மகரந்தச் சேர்க்கை பருவம்",
+            "hi": "फूल आना और परागण"
           }
         },
         {
-          "id": "late",
-          "from_day": 292,
+          "id": "filling",
+          "from_day": 238,
+          "to_day": 310,
+          "kc": 0.85,
+          "root_m": 1.5,
+          "critical": true,
+          "name": {
+            "en": "Fruit / grain filling",
+            "ta": "காய் / மணி பிடிக்கும் பருவம்",
+            "hi": "दाना/फल भराव"
+          }
+        },
+        {
+          "id": "maturation",
+          "from_day": 311,
+          "to_day": 347,
+          "kc": 0.7,
+          "root_m": 1.5,
+          "name": {
+            "en": "Maturation",
+            "ta": "முதிர்ச்சி பருவம்",
+            "hi": "पकना"
+          }
+        },
+        {
+          "id": "harvest",
+          "from_day": 348,
           "to_day": 365,
           "kc": 0.7,
           "root_m": 1.5,
           "name": {
-            "en": "After harvest",
-            "ta": "அறுவடைக்குப் பின்"
+            "en": "Harvest",
+            "ta": "அறுவடை",
+            "hi": "कटाई"
           }
         }
       ],
@@ -2553,53 +4220,95 @@
       "p": 0.5,
       "name": {
         "en": "Pomegranate",
-        "ta": "மாதுளை"
+        "ta": "மாதுளை",
+        "hi": "अनार"
       },
       "varieties": [],
       "stages": [
         {
-          "id": "initial",
+          "id": "germination",
           "from_day": 0,
-          "to_day": 54,
+          "to_day": 26,
           "kc": 0.5,
           "root_m": 1.2,
           "name": {
-            "en": "New leaves",
-            "ta": "இளந்தளிர்"
+            "en": "Germination",
+            "ta": "முளைப்பு",
+            "hi": "अंकुरण"
           }
         },
         {
-          "id": "development",
-          "from_day": 55,
-          "to_day": 145,
+          "id": "seedling",
+          "from_day": 27,
+          "to_day": 66,
+          "kc": 0.5,
+          "root_m": 1.2,
+          "name": {
+            "en": "Seedling",
+            "ta": "நாற்று பருவம்",
+            "hi": "पौध"
+          }
+        },
+        {
+          "id": "vegetative",
+          "from_day": 67,
+          "to_day": 164,
           "kc": 0.65,
           "root_m": 1.2,
           "name": {
-            "en": "Growth",
-            "ta": "வளர்ச்சி"
+            "en": "Vegetative growth",
+            "ta": "வளர்ச்சி பருவம்",
+            "hi": "शाकीय वृद्धि"
           }
         },
         {
-          "id": "mid",
-          "from_day": 146,
-          "to_day": 291,
+          "id": "flowering",
+          "from_day": 165,
+          "to_day": 237,
           "kc": 0.8,
           "root_m": 1.2,
           "critical": true,
           "name": {
-            "en": "Flowering & fruiting",
-            "ta": "பூ / காய் பருவம்"
+            "en": "Flowering & pollination",
+            "ta": "பூக்கும் / மகரந்தச் சேர்க்கை பருவம்",
+            "hi": "फूल आना और परागण"
           }
         },
         {
-          "id": "late",
-          "from_day": 292,
+          "id": "filling",
+          "from_day": 238,
+          "to_day": 310,
+          "kc": 0.8,
+          "root_m": 1.2,
+          "critical": true,
+          "name": {
+            "en": "Fruit / grain filling",
+            "ta": "காய் / மணி பிடிக்கும் பருவம்",
+            "hi": "दाना/फल भराव"
+          }
+        },
+        {
+          "id": "maturation",
+          "from_day": 311,
+          "to_day": 347,
+          "kc": 0.6,
+          "root_m": 1.2,
+          "name": {
+            "en": "Maturation",
+            "ta": "முதிர்ச்சி பருவம்",
+            "hi": "पकना"
+          }
+        },
+        {
+          "id": "harvest",
+          "from_day": 348,
           "to_day": 365,
           "kc": 0.6,
           "root_m": 1.2,
           "name": {
-            "en": "After harvest",
-            "ta": "அறுவடைக்குப் பின்"
+            "en": "Harvest",
+            "ta": "அறுவடை",
+            "hi": "कटाई"
           }
         }
       ],
@@ -2613,53 +4322,95 @@
       "p": 0.5,
       "name": {
         "en": "Lemon",
-        "ta": "எலுமிச்சை"
+        "ta": "எலுமிச்சை",
+        "hi": "नींबू"
       },
       "varieties": [],
       "stages": [
         {
-          "id": "initial",
+          "id": "germination",
           "from_day": 0,
-          "to_day": 54,
+          "to_day": 26,
           "kc": 0.7,
           "root_m": 1.2,
           "name": {
-            "en": "New leaves",
-            "ta": "இளந்தளிர்"
+            "en": "Germination",
+            "ta": "முளைப்பு",
+            "hi": "अंकुरण"
           }
         },
         {
-          "id": "development",
-          "from_day": 55,
-          "to_day": 145,
+          "id": "seedling",
+          "from_day": 27,
+          "to_day": 66,
           "kc": 0.7,
           "root_m": 1.2,
           "name": {
-            "en": "Growth",
-            "ta": "வளர்ச்சி"
+            "en": "Seedling",
+            "ta": "நாற்று பருவம்",
+            "hi": "पौध"
           }
         },
         {
-          "id": "mid",
-          "from_day": 146,
-          "to_day": 291,
+          "id": "vegetative",
+          "from_day": 67,
+          "to_day": 164,
+          "kc": 0.7,
+          "root_m": 1.2,
+          "name": {
+            "en": "Vegetative growth",
+            "ta": "வளர்ச்சி பருவம்",
+            "hi": "शाकीय वृद्धि"
+          }
+        },
+        {
+          "id": "flowering",
+          "from_day": 165,
+          "to_day": 237,
           "kc": 0.7,
           "root_m": 1.2,
           "critical": true,
           "name": {
-            "en": "Flowering & fruiting",
-            "ta": "பூ / காய் பருவம்"
+            "en": "Flowering & pollination",
+            "ta": "பூக்கும் / மகரந்தச் சேர்க்கை பருவம்",
+            "hi": "फूल आना और परागण"
           }
         },
         {
-          "id": "late",
-          "from_day": 292,
+          "id": "filling",
+          "from_day": 238,
+          "to_day": 310,
+          "kc": 0.7,
+          "root_m": 1.2,
+          "critical": true,
+          "name": {
+            "en": "Fruit / grain filling",
+            "ta": "காய் / மணி பிடிக்கும் பருவம்",
+            "hi": "दाना/फल भराव"
+          }
+        },
+        {
+          "id": "maturation",
+          "from_day": 311,
+          "to_day": 347,
+          "kc": 0.7,
+          "root_m": 1.2,
+          "name": {
+            "en": "Maturation",
+            "ta": "முதிர்ச்சி பருவம்",
+            "hi": "पकना"
+          }
+        },
+        {
+          "id": "harvest",
+          "from_day": 348,
           "to_day": 365,
           "kc": 0.7,
           "root_m": 1.2,
           "name": {
-            "en": "After harvest",
-            "ta": "அறுவடைக்குப் பின்"
+            "en": "Harvest",
+            "ta": "அறுவடை",
+            "hi": "कटाई"
           }
         }
       ],
@@ -2673,53 +4424,95 @@
       "p": 0.5,
       "name": {
         "en": "Orange",
-        "ta": "ஆரஞ்சு"
+        "ta": "ஆரஞ்சு",
+        "hi": "संतरा"
       },
       "varieties": [],
       "stages": [
         {
-          "id": "initial",
+          "id": "germination",
           "from_day": 0,
-          "to_day": 54,
+          "to_day": 26,
           "kc": 0.7,
           "root_m": 1.2,
           "name": {
-            "en": "New leaves",
-            "ta": "இளந்தளிர்"
+            "en": "Germination",
+            "ta": "முளைப்பு",
+            "hi": "अंकुरण"
           }
         },
         {
-          "id": "development",
-          "from_day": 55,
-          "to_day": 145,
+          "id": "seedling",
+          "from_day": 27,
+          "to_day": 66,
           "kc": 0.7,
           "root_m": 1.2,
           "name": {
-            "en": "Growth",
-            "ta": "வளர்ச்சி"
+            "en": "Seedling",
+            "ta": "நாற்று பருவம்",
+            "hi": "पौध"
           }
         },
         {
-          "id": "mid",
-          "from_day": 146,
-          "to_day": 291,
+          "id": "vegetative",
+          "from_day": 67,
+          "to_day": 164,
+          "kc": 0.7,
+          "root_m": 1.2,
+          "name": {
+            "en": "Vegetative growth",
+            "ta": "வளர்ச்சி பருவம்",
+            "hi": "शाकीय वृद्धि"
+          }
+        },
+        {
+          "id": "flowering",
+          "from_day": 165,
+          "to_day": 237,
           "kc": 0.7,
           "root_m": 1.2,
           "critical": true,
           "name": {
-            "en": "Flowering & fruiting",
-            "ta": "பூ / காய் பருவம்"
+            "en": "Flowering & pollination",
+            "ta": "பூக்கும் / மகரந்தச் சேர்க்கை பருவம்",
+            "hi": "फूल आना और परागण"
           }
         },
         {
-          "id": "late",
-          "from_day": 292,
+          "id": "filling",
+          "from_day": 238,
+          "to_day": 310,
+          "kc": 0.7,
+          "root_m": 1.2,
+          "critical": true,
+          "name": {
+            "en": "Fruit / grain filling",
+            "ta": "காய் / மணி பிடிக்கும் பருவம்",
+            "hi": "दाना/फल भराव"
+          }
+        },
+        {
+          "id": "maturation",
+          "from_day": 311,
+          "to_day": 347,
+          "kc": 0.7,
+          "root_m": 1.2,
+          "name": {
+            "en": "Maturation",
+            "ta": "முதிர்ச்சி பருவம்",
+            "hi": "पकना"
+          }
+        },
+        {
+          "id": "harvest",
+          "from_day": 348,
           "to_day": 365,
           "kc": 0.7,
           "root_m": 1.2,
           "name": {
-            "en": "After harvest",
-            "ta": "அறுவடைக்குப் பின்"
+            "en": "Harvest",
+            "ta": "அறுவடை",
+            "hi": "कटाई"
           }
         }
       ],
@@ -2733,53 +4526,95 @@
       "p": 0.45,
       "name": {
         "en": "Grapes",
-        "ta": "திராட்சை"
+        "ta": "திராட்சை",
+        "hi": "अंगूर"
       },
       "varieties": [],
       "stages": [
         {
-          "id": "initial",
+          "id": "germination",
           "from_day": 0,
-          "to_day": 21,
+          "to_day": 11,
           "kc": 0.3,
           "root_m": 0.5,
           "name": {
-            "en": "Initial",
-            "ta": "ஆரம்ப நிலை"
+            "en": "Germination",
+            "ta": "முளைப்பு",
+            "hi": "अंकुरण"
           }
         },
         {
-          "id": "development",
-          "from_day": 22,
-          "to_day": 59,
+          "id": "seedling",
+          "from_day": 12,
+          "to_day": 27,
+          "kc": 0.3,
+          "root_m": 0.5,
+          "name": {
+            "en": "Seedling",
+            "ta": "நாற்று பருவம்",
+            "hi": "पौध"
+          }
+        },
+        {
+          "id": "vegetative",
+          "from_day": 28,
+          "to_day": 68,
           "kc": 0.57,
           "root_m": 1.0,
           "name": {
-            "en": "Growth",
-            "ta": "வளர்ச்சி நிலை"
+            "en": "Vegetative growth",
+            "ta": "வளர்ச்சி பருவம்",
+            "hi": "शाकीय वृद्धि"
           }
         },
         {
-          "id": "mid",
-          "from_day": 60,
-          "to_day": 119,
+          "id": "flowering",
+          "from_day": 69,
+          "to_day": 98,
           "kc": 0.85,
           "root_m": 1.5,
           "critical": true,
           "name": {
-            "en": "Flowering & yield",
-            "ta": "பூ / காய் நிலை"
+            "en": "Flowering & pollination",
+            "ta": "பூக்கும் / மகரந்தச் சேர்க்கை பருவம்",
+            "hi": "फूल आना और परागण"
           }
         },
         {
-          "id": "late",
-          "from_day": 120,
+          "id": "filling",
+          "from_day": 99,
+          "to_day": 128,
+          "kc": 0.85,
+          "root_m": 1.5,
+          "critical": true,
+          "name": {
+            "en": "Fruit / grain filling",
+            "ta": "காய் / மணி பிடிக்கும் பருவம்",
+            "hi": "दाना/फल भराव"
+          }
+        },
+        {
+          "id": "maturation",
+          "from_day": 129,
+          "to_day": 142,
+          "kc": 0.45,
+          "root_m": 1.5,
+          "name": {
+            "en": "Maturation",
+            "ta": "முதிர்ச்சி பருவம்",
+            "hi": "पकना"
+          }
+        },
+        {
+          "id": "harvest",
+          "from_day": 143,
           "to_day": 150,
           "kc": 0.45,
           "root_m": 1.5,
           "name": {
-            "en": "Maturity",
-            "ta": "முதிர்ச்சி"
+            "en": "Harvest",
+            "ta": "அறுவடை",
+            "hi": "कटाई"
           }
         }
       ],
@@ -2792,53 +4627,95 @@
       "p": 0.4,
       "name": {
         "en": "Watermelon",
-        "ta": "தர்பூசணி"
+        "ta": "தர்பூசணி",
+        "hi": "तरबूज"
       },
       "varieties": [],
       "stages": [
         {
-          "id": "initial",
+          "id": "germination",
           "from_day": 0,
-          "to_day": 13,
+          "to_day": 6,
           "kc": 0.4,
           "root_m": 0.3,
           "name": {
-            "en": "Initial",
-            "ta": "ஆரம்ப நிலை"
+            "en": "Germination",
+            "ta": "முளைப்பு",
+            "hi": "अंकुरण"
           }
         },
         {
-          "id": "development",
-          "from_day": 14,
-          "to_day": 35,
+          "id": "seedling",
+          "from_day": 7,
+          "to_day": 16,
+          "kc": 0.4,
+          "root_m": 0.3,
+          "name": {
+            "en": "Seedling",
+            "ta": "நாற்று பருவம்",
+            "hi": "पौध"
+          }
+        },
+        {
+          "id": "vegetative",
+          "from_day": 17,
+          "to_day": 40,
           "kc": 0.7,
           "root_m": 0.65,
           "name": {
-            "en": "Growth",
-            "ta": "வளர்ச்சி நிலை"
+            "en": "Vegetative growth",
+            "ta": "வளர்ச்சி பருவம்",
+            "hi": "शाकीय वृद्धि"
           }
         },
         {
-          "id": "mid",
-          "from_day": 36,
-          "to_day": 71,
+          "id": "flowering",
+          "from_day": 41,
+          "to_day": 58,
           "kc": 1.0,
           "root_m": 1.0,
           "critical": true,
           "name": {
-            "en": "Flowering & yield",
-            "ta": "பூ / காய் நிலை"
+            "en": "Flowering & pollination",
+            "ta": "பூக்கும் / மகரந்தச் சேர்க்கை பருவம்",
+            "hi": "फूल आना और परागण"
           }
         },
         {
-          "id": "late",
-          "from_day": 72,
+          "id": "filling",
+          "from_day": 59,
+          "to_day": 76,
+          "kc": 1.0,
+          "root_m": 1.0,
+          "critical": true,
+          "name": {
+            "en": "Fruit / grain filling",
+            "ta": "காய் / மணி பிடிக்கும் பருவம்",
+            "hi": "दाना/फल भराव"
+          }
+        },
+        {
+          "id": "maturation",
+          "from_day": 77,
+          "to_day": 86,
+          "kc": 0.75,
+          "root_m": 1.0,
+          "name": {
+            "en": "Maturation",
+            "ta": "முதிர்ச்சி பருவம்",
+            "hi": "पकना"
+          }
+        },
+        {
+          "id": "harvest",
+          "from_day": 87,
           "to_day": 90,
           "kc": 0.75,
           "root_m": 1.0,
           "name": {
-            "en": "Maturity",
-            "ta": "முதிர்ச்சி"
+            "en": "Harvest",
+            "ta": "அறுவடை",
+            "hi": "कटाई"
           }
         }
       ],
@@ -2851,53 +4728,95 @@
       "p": 0.4,
       "name": {
         "en": "Muskmelon",
-        "ta": "முலாம்பழம்"
+        "ta": "முலாம்பழம்",
+        "hi": "खरबूजा"
       },
       "varieties": [],
       "stages": [
         {
-          "id": "initial",
+          "id": "germination",
           "from_day": 0,
-          "to_day": 13,
+          "to_day": 6,
           "kc": 0.5,
           "root_m": 0.3,
           "name": {
-            "en": "Initial",
-            "ta": "ஆரம்ப நிலை"
+            "en": "Germination",
+            "ta": "முளைப்பு",
+            "hi": "अंकुरण"
           }
         },
         {
-          "id": "development",
-          "from_day": 14,
-          "to_day": 35,
+          "id": "seedling",
+          "from_day": 7,
+          "to_day": 16,
+          "kc": 0.5,
+          "root_m": 0.3,
+          "name": {
+            "en": "Seedling",
+            "ta": "நாற்று பருவம்",
+            "hi": "पौध"
+          }
+        },
+        {
+          "id": "vegetative",
+          "from_day": 17,
+          "to_day": 40,
           "kc": 0.68,
           "root_m": 0.65,
           "name": {
-            "en": "Growth",
-            "ta": "வளர்ச்சி நிலை"
+            "en": "Vegetative growth",
+            "ta": "வளர்ச்சி பருவம்",
+            "hi": "शाकीय वृद्धि"
           }
         },
         {
-          "id": "mid",
-          "from_day": 36,
-          "to_day": 71,
+          "id": "flowering",
+          "from_day": 41,
+          "to_day": 58,
           "kc": 0.85,
           "root_m": 1.0,
           "critical": true,
           "name": {
-            "en": "Flowering & yield",
-            "ta": "பூ / காய் நிலை"
+            "en": "Flowering & pollination",
+            "ta": "பூக்கும் / மகரந்தச் சேர்க்கை பருவம்",
+            "hi": "फूल आना और परागण"
           }
         },
         {
-          "id": "late",
-          "from_day": 72,
+          "id": "filling",
+          "from_day": 59,
+          "to_day": 76,
+          "kc": 0.85,
+          "root_m": 1.0,
+          "critical": true,
+          "name": {
+            "en": "Fruit / grain filling",
+            "ta": "காய் / மணி பிடிக்கும் பருவம்",
+            "hi": "दाना/फल भराव"
+          }
+        },
+        {
+          "id": "maturation",
+          "from_day": 77,
+          "to_day": 86,
+          "kc": 0.6,
+          "root_m": 1.0,
+          "name": {
+            "en": "Maturation",
+            "ta": "முதிர்ச்சி பருவம்",
+            "hi": "पकना"
+          }
+        },
+        {
+          "id": "harvest",
+          "from_day": 87,
           "to_day": 90,
           "kc": 0.6,
           "root_m": 1.0,
           "name": {
-            "en": "Maturity",
-            "ta": "முதிர்ச்சி"
+            "en": "Harvest",
+            "ta": "அறுவடை",
+            "hi": "कटाई"
           }
         }
       ],
@@ -2910,53 +4829,95 @@
       "p": 0.5,
       "name": {
         "en": "Jackfruit",
-        "ta": "பலா"
+        "ta": "பலா",
+        "hi": "कटहल"
       },
       "varieties": [],
       "stages": [
         {
-          "id": "initial",
+          "id": "germination",
           "from_day": 0,
-          "to_day": 54,
+          "to_day": 26,
           "kc": 0.6,
           "root_m": 1.5,
           "name": {
-            "en": "New leaves",
-            "ta": "இளந்தளிர்"
+            "en": "Germination",
+            "ta": "முளைப்பு",
+            "hi": "अंकुरण"
           }
         },
         {
-          "id": "development",
-          "from_day": 55,
-          "to_day": 145,
+          "id": "seedling",
+          "from_day": 27,
+          "to_day": 66,
+          "kc": 0.6,
+          "root_m": 1.5,
+          "name": {
+            "en": "Seedling",
+            "ta": "நாற்று பருவம்",
+            "hi": "पौध"
+          }
+        },
+        {
+          "id": "vegetative",
+          "from_day": 67,
+          "to_day": 164,
           "kc": 0.75,
           "root_m": 1.5,
           "name": {
-            "en": "Growth",
-            "ta": "வளர்ச்சி"
+            "en": "Vegetative growth",
+            "ta": "வளர்ச்சி பருவம்",
+            "hi": "शाकीय वृद्धि"
           }
         },
         {
-          "id": "mid",
-          "from_day": 146,
-          "to_day": 291,
+          "id": "flowering",
+          "from_day": 165,
+          "to_day": 237,
           "kc": 0.9,
           "root_m": 1.5,
           "critical": true,
           "name": {
-            "en": "Flowering & fruiting",
-            "ta": "பூ / காய் பருவம்"
+            "en": "Flowering & pollination",
+            "ta": "பூக்கும் / மகரந்தச் சேர்க்கை பருவம்",
+            "hi": "फूल आना और परागण"
           }
         },
         {
-          "id": "late",
-          "from_day": 292,
+          "id": "filling",
+          "from_day": 238,
+          "to_day": 310,
+          "kc": 0.9,
+          "root_m": 1.5,
+          "critical": true,
+          "name": {
+            "en": "Fruit / grain filling",
+            "ta": "காய் / மணி பிடிக்கும் பருவம்",
+            "hi": "दाना/फल भराव"
+          }
+        },
+        {
+          "id": "maturation",
+          "from_day": 311,
+          "to_day": 347,
+          "kc": 0.75,
+          "root_m": 1.5,
+          "name": {
+            "en": "Maturation",
+            "ta": "முதிர்ச்சி பருவம்",
+            "hi": "पकना"
+          }
+        },
+        {
+          "id": "harvest",
+          "from_day": 348,
           "to_day": 365,
           "kc": 0.75,
           "root_m": 1.5,
           "name": {
-            "en": "After harvest",
-            "ta": "அறுவடைக்குப் பின்"
+            "en": "Harvest",
+            "ta": "அறுவடை",
+            "hi": "कटाई"
           }
         }
       ],
@@ -2970,53 +4931,95 @@
       "p": 0.65,
       "name": {
         "en": "Coconut",
-        "ta": "தென்னை"
+        "ta": "தென்னை",
+        "hi": "नारियल"
       },
       "varieties": [],
       "stages": [
         {
-          "id": "initial",
+          "id": "germination",
           "from_day": 0,
-          "to_day": 54,
+          "to_day": 26,
           "kc": 0.95,
           "root_m": 1.1,
           "name": {
-            "en": "New leaves",
-            "ta": "இளந்தளிர்"
+            "en": "Germination",
+            "ta": "முளைப்பு",
+            "hi": "अंकुरण"
           }
         },
         {
-          "id": "development",
-          "from_day": 55,
-          "to_day": 145,
+          "id": "seedling",
+          "from_day": 27,
+          "to_day": 66,
           "kc": 0.95,
           "root_m": 1.1,
           "name": {
-            "en": "Growth",
-            "ta": "வளர்ச்சி"
+            "en": "Seedling",
+            "ta": "நாற்று பருவம்",
+            "hi": "पौध"
           }
         },
         {
-          "id": "mid",
-          "from_day": 146,
-          "to_day": 291,
+          "id": "vegetative",
+          "from_day": 67,
+          "to_day": 164,
+          "kc": 0.95,
+          "root_m": 1.1,
+          "name": {
+            "en": "Vegetative growth",
+            "ta": "வளர்ச்சி பருவம்",
+            "hi": "शाकीय वृद्धि"
+          }
+        },
+        {
+          "id": "flowering",
+          "from_day": 165,
+          "to_day": 237,
           "kc": 0.95,
           "root_m": 1.1,
           "critical": true,
           "name": {
-            "en": "Flowering & fruiting",
-            "ta": "பூ / காய் பருவம்"
+            "en": "Flowering & pollination",
+            "ta": "பூக்கும் / மகரந்தச் சேர்க்கை பருவம்",
+            "hi": "फूल आना और परागण"
           }
         },
         {
-          "id": "late",
-          "from_day": 292,
+          "id": "filling",
+          "from_day": 238,
+          "to_day": 310,
+          "kc": 0.95,
+          "root_m": 1.1,
+          "critical": true,
+          "name": {
+            "en": "Fruit / grain filling",
+            "ta": "காய் / மணி பிடிக்கும் பருவம்",
+            "hi": "दाना/फल भराव"
+          }
+        },
+        {
+          "id": "maturation",
+          "from_day": 311,
+          "to_day": 347,
+          "kc": 0.95,
+          "root_m": 1.1,
+          "name": {
+            "en": "Maturation",
+            "ta": "முதிர்ச்சி பருவம்",
+            "hi": "पकना"
+          }
+        },
+        {
+          "id": "harvest",
+          "from_day": 348,
           "to_day": 365,
           "kc": 0.95,
           "root_m": 1.1,
           "name": {
-            "en": "After harvest",
-            "ta": "அறுவடைக்குப் பின்"
+            "en": "Harvest",
+            "ta": "அறுவடை",
+            "hi": "कटाई"
           }
         }
       ],
@@ -3030,53 +5033,95 @@
       "p": 0.5,
       "name": {
         "en": "Pineapple",
-        "ta": "அன்னாசி"
+        "ta": "அன்னாசி",
+        "hi": "अन्नानास"
       },
       "varieties": [],
       "stages": [
         {
-          "id": "initial",
+          "id": "germination",
           "from_day": 0,
-          "to_day": 54,
+          "to_day": 26,
           "kc": 0.5,
           "root_m": 0.6,
           "name": {
-            "en": "New leaves",
-            "ta": "இளந்தளிர்"
+            "en": "Germination",
+            "ta": "முளைப்பு",
+            "hi": "अंकुरण"
           }
         },
         {
-          "id": "development",
-          "from_day": 55,
-          "to_day": 145,
+          "id": "seedling",
+          "from_day": 27,
+          "to_day": 66,
+          "kc": 0.5,
+          "root_m": 0.6,
+          "name": {
+            "en": "Seedling",
+            "ta": "நாற்று பருவம்",
+            "hi": "पौध"
+          }
+        },
+        {
+          "id": "vegetative",
+          "from_day": 67,
+          "to_day": 164,
           "kc": 0.4,
           "root_m": 0.6,
           "name": {
-            "en": "Growth",
-            "ta": "வளர்ச்சி"
+            "en": "Vegetative growth",
+            "ta": "வளர்ச்சி பருவம்",
+            "hi": "शाकीय वृद्धि"
           }
         },
         {
-          "id": "mid",
-          "from_day": 146,
-          "to_day": 291,
+          "id": "flowering",
+          "from_day": 165,
+          "to_day": 237,
           "kc": 0.3,
           "root_m": 0.6,
           "critical": true,
           "name": {
-            "en": "Flowering & fruiting",
-            "ta": "பூ / காய் பருவம்"
+            "en": "Flowering & pollination",
+            "ta": "பூக்கும் / மகரந்தச் சேர்க்கை பருவம்",
+            "hi": "फूल आना और परागण"
           }
         },
         {
-          "id": "late",
-          "from_day": 292,
+          "id": "filling",
+          "from_day": 238,
+          "to_day": 310,
+          "kc": 0.3,
+          "root_m": 0.6,
+          "critical": true,
+          "name": {
+            "en": "Fruit / grain filling",
+            "ta": "காய் / மணி பிடிக்கும் பருவம்",
+            "hi": "दाना/फल भराव"
+          }
+        },
+        {
+          "id": "maturation",
+          "from_day": 311,
+          "to_day": 347,
+          "kc": 0.3,
+          "root_m": 0.6,
+          "name": {
+            "en": "Maturation",
+            "ta": "முதிர்ச்சி பருவம்",
+            "hi": "पकना"
+          }
+        },
+        {
+          "id": "harvest",
+          "from_day": 348,
           "to_day": 365,
           "kc": 0.3,
           "root_m": 0.6,
           "name": {
-            "en": "After harvest",
-            "ta": "அறுவடைக்குப் பின்"
+            "en": "Harvest",
+            "ta": "அறுவடை",
+            "hi": "कटाई"
           }
         }
       ],
@@ -3090,53 +5135,95 @@
       "p": 0.5,
       "name": {
         "en": "Custard Apple",
-        "ta": "சீதாப்பழம்"
+        "ta": "சீதாப்பழம்",
+        "hi": "शरीफा"
       },
       "varieties": [],
       "stages": [
         {
-          "id": "initial",
+          "id": "germination",
           "from_day": 0,
-          "to_day": 54,
+          "to_day": 26,
           "kc": 0.6,
           "root_m": 1.2,
           "name": {
-            "en": "New leaves",
-            "ta": "இளந்தளிர்"
+            "en": "Germination",
+            "ta": "முளைப்பு",
+            "hi": "अंकुरण"
           }
         },
         {
-          "id": "development",
-          "from_day": 55,
-          "to_day": 145,
+          "id": "seedling",
+          "from_day": 27,
+          "to_day": 66,
+          "kc": 0.6,
+          "root_m": 1.2,
+          "name": {
+            "en": "Seedling",
+            "ta": "நாற்று பருவம்",
+            "hi": "पौध"
+          }
+        },
+        {
+          "id": "vegetative",
+          "from_day": 67,
+          "to_day": 164,
           "kc": 0.7,
           "root_m": 1.2,
           "name": {
-            "en": "Growth",
-            "ta": "வளர்ச்சி"
+            "en": "Vegetative growth",
+            "ta": "வளர்ச்சி பருவம்",
+            "hi": "शाकीय वृद्धि"
           }
         },
         {
-          "id": "mid",
-          "from_day": 146,
-          "to_day": 291,
+          "id": "flowering",
+          "from_day": 165,
+          "to_day": 237,
           "kc": 0.8,
           "root_m": 1.2,
           "critical": true,
           "name": {
-            "en": "Flowering & fruiting",
-            "ta": "பூ / காய் பருவம்"
+            "en": "Flowering & pollination",
+            "ta": "பூக்கும் / மகரந்தச் சேர்க்கை பருவம்",
+            "hi": "फूल आना और परागण"
           }
         },
         {
-          "id": "late",
-          "from_day": 292,
+          "id": "filling",
+          "from_day": 238,
+          "to_day": 310,
+          "kc": 0.8,
+          "root_m": 1.2,
+          "critical": true,
+          "name": {
+            "en": "Fruit / grain filling",
+            "ta": "காய் / மணி பிடிக்கும் பருவம்",
+            "hi": "दाना/फल भराव"
+          }
+        },
+        {
+          "id": "maturation",
+          "from_day": 311,
+          "to_day": 347,
+          "kc": 0.7,
+          "root_m": 1.2,
+          "name": {
+            "en": "Maturation",
+            "ta": "முதிர்ச்சி பருவம்",
+            "hi": "पकना"
+          }
+        },
+        {
+          "id": "harvest",
+          "from_day": 348,
           "to_day": 365,
           "kc": 0.7,
           "root_m": 1.2,
           "name": {
-            "en": "After harvest",
-            "ta": "அறுவடைக்குப் பின்"
+            "en": "Harvest",
+            "ta": "அறுவடை",
+            "hi": "कटाई"
           }
         }
       ],
@@ -3373,5 +5460,24 @@
       "lng": 77.96,
       "soil": "black_cotton"
     }
-  ]
+  ],
+  "legacy_stage_ids": {
+    "nursery": "seedling",
+    "initial": "germination",
+    "establishment": "seedling",
+    "development": "vegetative",
+    "tillering": "vegetative",
+    "grand_growth": "vegetative",
+    "shooting": "flowering",
+    "tasseling": "flowering",
+    "pegging": "flowering",
+    "fruiting": "flowering",
+    "mid": "flowering",
+    "bunch": "filling",
+    "pod_filling": "filling",
+    "grain_fill": "filling",
+    "ripening": "filling",
+    "maturity": "maturation",
+    "late": "maturation"
+  }
 }

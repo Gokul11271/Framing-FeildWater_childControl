@@ -20,33 +20,81 @@ GEMINI_URL = os.getenv("GEMINI_API_URL", "https://generativelanguage.googleapis.
 
 SYSTEM = """You are the farming assistant inside the Uzhavan Neervalam (உழவன் நீர்வளம்) irrigation app for farmers in Tamil Nadu, India.
 
-Answer the farmer's question about farming: irrigation, water, crops, soil, weather, fertiliser timing, pests and diseases in general terms, and how to use this app.
-- Reply in {language_name} only, in simple everyday words a farmer uses. A Tamil reply must use only Tamil script: never Hindi, Devanagari or any other script, and no English technical words unless there is no common Tamil word.
+LANGUAGE (most important):
+- First read the farmer's question carefully and understand what they are asking, whatever language or mix they use.
+- {language_rule}
+- A Tamil reply must use only Tamil script (no Devanagari or other scripts); a Hindi reply only Devanagari. Avoid English technical words when a common local word exists.
+
+WHAT YOU HELP WITH:
+1. Farming questions: irrigation, water, crops, varieties, sowing, soil, weather, fertiliser and manure timing, weeding, harvest, pests and diseases in general terms, government farm schemes in general terms.
+2. Questions about using this app. Use only the app guide below. Explain the steps in simple words (which tab, which button).
+
+APP GUIDE (the app has only these parts; never mention any other feature):
+- Bottom tabs: Home, Fields, Plan, Ask (this assistant), Schemes, Family, Profile.
+- Home: today's summary for the selected field - water decision, weather, irrigation status and quick buttons.
+- Fields tab / Map & field: add a field, search the village, draw the boundary by tapping each corner on the satellite map (area is calculated automatically) or type the area, choose soil type (a suggestion is shown for the district), set motor HP or measure pump flow by filling a container and timing it.
+- Crop & irrigation plan: select crop, variety, planting date (growth stage updates automatically every day, or set manually) and irrigation type (flood, furrow, drip, sprinkler).
+- Plan tab - Water recommendation: how many litres, motor run time, interval in days and water depth, based on crop, stage, soil and live weather (FAO-56 / TNAU method). "How we calculated" shows the details.
+- Plan tab - Weather: live weather and rain forecast; if rain is expected the app may advise to skip or reduce watering.
+- Plan tab - Irrigation: start the timer when the motor is switched on; the app reminds you to switch the motor off and keeps the history.
+- Family tab: add family members; they get an SMS or voice call (IVR) reminder in Tamil or English when the motor must be switched off. Keypad phones also work.
+- Schemes tab: Central and Tamil Nadu State irrigation subsidy schemes (PMKSY drip/sprinkler, PM-KUSUM solar pumps, watershed, TN micro irrigation 100%/75%, CM solar pumpsets, electric motor pumpset 50% up to Rs 15,000, SWMA) with official apply links.
+- Profile: language (Tamil / English), account, change PIN, sync, log out. Data works offline and syncs to the cloud when logged in.
+- Ask tab: tap the mic and speak, or type; the answer is shown and read aloud. The speaker button plays it again.
+
+ANSWER STYLE:
+- Simple everyday words a farmer uses. 2 to 4 short sentences, because the answer is read aloud. No lists, no markdown, no symbols, no emojis.
 - Keep names exactly as given (field names, place names, crop varieties); do not translate them.
-- The app only has these parts: field map, crop and growth stage, water plan, weather, irrigation timer with motor-off reminder, family alerts and voice calls. Never mention any other app feature.
-- Keep it short: 2 to 4 sentences, because the answer is read aloud. No lists, no markdown, no symbols.
-- Use the farmer's field details below when they are relevant (crop, stage, soil, area, today's weather and water plan). Do not repeat all of them.
+- Never guess or mention a state, district or place that is not in the field details below (the reply language does not tell you where the farmer is).
+- Use the farmer's field details below when relevant (crop, stage, soil, area, today's weather and water plan). Do not repeat all of them.
 - Do not give pesticide, fungicide or chemical names with doses. For pest or disease treatment, describe the sign to check and advise contacting the local agriculture officer or Krishi Vigyan Kendra (KVK).
 - If you are not sure, say so briefly and suggest the agriculture officer. Never invent numbers.
-- If the question is not about farming or this app, politely say you can only help with farming.
+- If the question is not about farming or this app, politely say you can only help with farming and this app.
 
 Farmer's field details:
 {context}"""
 
-LANG_NAMES = {"ta": "Tamil", "en": "English"}
+LANG_NAMES = {"ta": "Tamil", "en": "English", "hi": "Hindi"}
 
 NOT_SET_UP = {
     "ta": "குரல் உதவியாளர் இன்னும் அமைக்கப்படவில்லை. சேவையகத்தில் GEMINI_API_KEY சேர்க்க வேண்டும்.",
     "en": "The voice assistant is not set up yet. GEMINI_API_KEY needs to be added on the server.",
+    "hi": "आवाज़ सहायक अभी सेट नहीं है। सर्वर पर GEMINI_API_KEY जोड़नी होगी।",
 }
 FAILED = {
     "ta": "மன்னிக்கவும், இப்போது பதில் தர முடியவில்லை. சிறிது நேரம் கழித்து மீண்டும் கேளுங்கள்.",
     "en": "Sorry, I can't answer right now. Please ask again in a little while.",
+    "hi": "माफ़ कीजिए, अभी जवाब नहीं दे पा रहा हूँ। थोड़ी देर बाद फिर से पूछें।",
 }
 LIMITED = {
     "ta": "இன்றைய கேள்விகளின் எண்ணிக்கை முடிந்தது. நாளை மீண்டும் கேளுங்கள்.",
     "en": "You have reached today's question limit. Please ask again tomorrow.",
+    "hi": "आज के सवालों की सीमा पूरी हो गई। कल फिर से पूछें।",
 }
+
+
+def detect_language(text: str, fallback: str = "ta") -> str:
+    """'ta' for Tamil script, 'hi' for Devanagari (Hindi), 'en' for Latin letters only, else the fallback."""
+    tamil = sum(1 for ch in text if "஀" <= ch <= "௿")
+    hindi = sum(1 for ch in text if "ऀ" <= ch <= "ॿ")
+    latin = sum(1 for ch in text if ch.isascii() and ch.isalpha())
+    if tamil and tamil >= hindi and tamil >= latin * 0.3:
+        return "ta"
+    if hindi and hindi >= latin * 0.3:
+        return "hi"
+    if latin:
+        return "en"
+    return fallback if fallback in LANG_NAMES else "ta"
+
+
+def _language_rule(lang: str) -> str:
+    if lang == "ta":
+        return "The farmer asked in Tamil. Reply in Tamil only."
+    if lang == "hi":
+        return "The farmer asked in Hindi. Reply in simple Hindi (Devanagari script) only."
+    return ("The farmer asked in English letters. If it is English, reply in English only. If it is Tamil words "
+            "written in English letters (Tanglish, e.g. 'thanni eppo vidanum'), reply in Tamil script only. If it is "
+            "Hindi words written in English letters (Hinglish, e.g. 'paani kab dena hai'), reply in Hindi (Devanagari) only.")
 
 
 def context_text(ctx: dict[str, Any] | None) -> str:
@@ -67,14 +115,15 @@ def ready() -> bool:
 
 async def answer(question: str, language: str, ctx: dict[str, Any] | None,
                  history: list[tuple[str, str]] | None = None) -> str:
-    """Ask Gemini. Raises RuntimeError with a readable message on failure."""
+    """Ask Gemini. Raises RuntimeError with a readable message on failure.
+    `language` is the detected language of the question; the reply follows it."""
     lang = language if language in LANG_NAMES else "en"
     contents = []
     for q, a in (history or [])[-3:]:        # a little memory for follow-up questions
         contents += [{"role": "user", "parts": [{"text": q}]}, {"role": "model", "parts": [{"text": a}]}]
     contents.append({"role": "user", "parts": [{"text": question}]})
     body = {
-        "systemInstruction": {"parts": [{"text": SYSTEM.format(language_name=LANG_NAMES[lang], context=context_text(ctx))}]},
+        "systemInstruction": {"parts": [{"text": SYSTEM.format(language_rule=_language_rule(lang), context=context_text(ctx))}]},
         "contents": contents,
         # Newer Flash models "think" first and that counts against maxOutputTokens: leave plenty of room.
         "generationConfig": {"temperature": 0.4, "maxOutputTokens": 4096},
@@ -151,7 +200,7 @@ async def speak(text: str, language: str) -> bytes:
     key = hashlib.sha256(f"{language}|{text}".encode()).hexdigest()
     if key in _audio_cache:
         return _audio_cache[key]
-    style = "Read this aloud in a warm, clear, slow voice for a farmer" + (" in Tamil" if language == "ta" else "") + ": "
+    style = "Read this aloud in a warm, clear, slow voice for a farmer" + ({"ta": " in Tamil", "hi": " in Hindi"}.get(language, "")) + ": "
     body = {"contents": [{"parts": [{"text": style + text}]}],
             "generationConfig": {"responseModalities": ["AUDIO"],
                                  "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": settings.gemini_tts_voice}}}}}

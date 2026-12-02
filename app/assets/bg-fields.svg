@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" preserveAspectRatio="xMidYMax slice">
+  <defs>
+    <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b8cc82"/><stop offset="1" stop-color="#9fb862"/></linearGradient>
+    <linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a6bf68"/><stop offset="1" stop-color="#86a33f"/></linearGradient>
+    <radialGradient id="sun"><stop offset="0" stop-color="#ffe9a8"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></radialGradient>
+  </defs>
+  <circle cx="300" cy="80" r="60" fill="url(#sun)" opacity=".8"/>
+  <circle cx="300" cy="80" r="16" fill="#fbe3a0" opacity=".8"/>
+  <path d="M0 110 Q90 80 190 100 T340 92 T400 96 V240 H0Z" fill="#cddba6" opacity=".9"/>
+  <g fill="#7f9a43" stroke="#6d8638" stroke-width="2.2">
+    <path d="M56 104 q3 -26 0 -44" fill="none"/><path d="M56 60 q-14 -6 -26 6 q13 -3 26 -6zM56 60 q14 -6 26 6 q-13 -3 -26 -6zM56 60 q-5 -12 -17 -13 q9 5 17 13zM56 60 q5 -12 17 -13 q-9 5 -17 13z" stroke="none"/>
+    <path d="M84 108 q2 -18 0 -30" fill="none"/><path d="M84 78 q-10 -4 -18 4 q9 -2 18 -4zM84 78 q10 -4 18 4 q-9 -2 -18 -4zM84 78 q-4 -8 -12 -9 q6 4 12 9zM84 78 q4 -8 12 -9 q-6 4 -12 9z" stroke="none"/>
+    <path d="M356 98 q2 -22 0 -36" fill="none"/><path d="M356 62 q-12 -5 -22 5 q11 -3 22 -5zM356 62 q12 -5 22 5 q-11 -3 -22 -5zM356 62 q-4 -10 -14 -11 q8 4 14 11zM356 62 q4 -10 14 -11 q-8 4 -14 11z" stroke="none"/>
+  </g>
+  <path d="M0 132 Q120 108 230 120 T400 114 V240 H0Z" fill="url(#g1)"/>
+  <g stroke="#8ea956" stroke-width="2.2" opacity=".8">
+    <path d="M200 124 L-80 240"/><path d="M200 124 L-10 240"/><path d="M200 124 L60 240"/><path d="M200 124 L130 240"/><path d="M200 124 L200 240"/><path d="M200 124 L270 240"/><path d="M200 124 L340 240"/><path d="M200 124 L410 240"/><path d="M200 124 L480 240"/>
+  </g>
+  <path d="M0 190 Q100 172 200 182 T400 176 V240 H0Z" fill="url(#g2)" opacity=".85"/>
+  <g fill="#6d8638">
+    <path d="M30 190 l3 -14 l3 14z"/><path d="M44 192 l2 -10 l2 10z"/><path d="M120 184 l3 -14 l3 14z"/><path d="M260 186 l3 -13 l3 13z"/><path d="M330 182 l3 -15 l3 15z"/><path d="M372 184 l2 -10 l2 10z"/>
+  </g>
+</svg>
