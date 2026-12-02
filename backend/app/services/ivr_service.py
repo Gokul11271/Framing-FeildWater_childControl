@@ -85,8 +85,15 @@ def _say(language: str, text_key: str = "script", reply: int | None = None) -> s
     return f'<Say voice="{voice}" language="{lang}">{escape(text)}</Say>'
 
 
-def twiml(call: IvrCall) -> str:
+def twiml(call: IvrCall, level: int = 0) -> str:
+    """level 0 = full; 1 = no 'no key pressed' redirect; 2 = old-script style (no callback URL at all)."""
     say = _say(call.language)
+    if settings.public_base_url and level == 1:
+        action = f"{settings.public_base_url}/api/ivr/webhook?call_id={call.id}"
+        return (f'<?xml version="1.0" encoding="UTF-8"?><Response>'
+                f'<Gather numDigits="1" timeout="10" action="{escape(action)}" method="POST">{say}</Gather>{say}</Response>')
+    if level >= 2:
+        return f'<?xml version="1.0" encoding="UTF-8"?><Response><Gather numDigits="1" timeout="10">{say}</Gather>{say}</Response>'
     if settings.public_base_url:
         action = f"{settings.public_base_url}/api/ivr/webhook?call_id={call.id}"
         body = (f'<Gather numDigits="1" timeout="10" action="{escape(action)}" method="POST">{say}</Gather>'
@@ -127,17 +134,35 @@ async def _twilio_dial(call: IvrCall) -> str:
     if not st["ready"]:
         raise RuntimeError("Twilio not configured, missing: " + ", ".join(st["missing"]))
     url = f"https://api.twilio.com/2010-04-01/Accounts/{settings.twilio_account_sid}/Calls.json"
-    data = {"To": e164(call.phone), "From": settings.twilio_from_number, "Twiml": twiml(call)}
+    base = {"To": e164(call.phone), "From": settings.twilio_from_number}
+    callbacks = {}
     if settings.public_base_url:
-        data["StatusCallback"] = f"{settings.public_base_url}/api/ivr/status-callback?call_id={call.id}"
-        data["StatusCallbackEvent"] = "completed"
+        callbacks = {"StatusCallback": f"{settings.public_base_url}/api/ivr/status-callback?call_id={call.id}",
+                     "StatusCallbackEvent": "completed"}
+    # Trial accounts reject some optional parameters ("limited parameter access"). Try the full request
+    # first, then simpler ones, ending with exactly what the original working script sent.
+    attempts = [{**base, **callbacks, "Twiml": twiml(call, 0)}, {**base, "Twiml": twiml(call, 0)},
+                {**base, "Twiml": twiml(call, 1)}, {**base, "Twiml": twiml(call, 2)}]
+    seen, unique = set(), []
+    for a in attempts:
+        k = tuple(sorted(a.items()))
+        if k not in seen:
+            seen.add(k)
+            unique.append(a)
     async with httpx.AsyncClient(timeout=15.0) as client:
-        resp = await client.post(url, auth=(settings.twilio_account_sid, settings.twilio_auth_token), data=data)
-        if resp.status_code >= 400 and "StatusCallback" in data:
-            # Trial accounts reject optional parameters ("limited parameter access"): retry with the basics.
-            log.warning("Twilio rejected the call with callbacks (%s); retrying without them", resp.status_code)
-            data = {k: v for k, v in data.items() if not k.startswith("StatusCallback")}
+        for i, data in enumerate(unique):
             resp = await client.post(url, auth=(settings.twilio_account_sid, settings.twilio_auth_token), data=data)
+            if resp.status_code < 400:
+                if i:
+                    log.warning("Twilio accepted the call only in simplified form #%d (trial account limits)", i)
+                break
+            try:
+                limited = "limited parameter access" in resp.json().get("message", "") or resp.json().get("code") == 0
+            except ValueError:
+                limited = False
+            if not limited:
+                break
+            log.warning("Twilio rejected call form #%d (trial limits); trying a simpler one", i)
     if resp.status_code >= 400:
         try:
             err = resp.json()

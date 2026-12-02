@@ -114,3 +114,29 @@ def test_trial_account_retry_without_callbacks(monkeypatch):
     _patch_httpx(monkeypatch, handler)
     assert asyncio.run(ivr_service._twilio_dial(_call())) == "CA9"
     assert len(bodies) == 2 and "StatusCallback" not in bodies[1] and "Gather" in bodies[1]["Twiml"]
+
+
+
+def test_trial_limits_fall_back_to_old_script_form(monkeypatch):
+    _twilio_settings(monkeypatch)
+    monkeypatch.setattr(settings, "public_base_url", "https://fw.example.com")
+    bodies = []
+
+    def handler(req):
+        body = dict(httpx.QueryParams(req.content.decode()))
+        bodies.append(body)
+        if "action=" in body["Twiml"] or "StatusCallback" in body:
+            return httpx.Response(400, json={"code": 0, "message": "Invalid or disallowed parameters provided - trial accounts have limited parameter access"})
+        return httpx.Response(201, json={"sid": "CA7"})
+    _patch_httpx(monkeypatch, handler)
+    assert asyncio.run(ivr_service._twilio_dial(_call())) == "CA7"
+    assert len(bodies) == 4 and "action=" not in bodies[-1]["Twiml"] and "<Gather" in bodies[-1]["Twiml"]
+
+
+def test_other_errors_do_not_retry(monkeypatch):
+    _twilio_settings(monkeypatch)
+    calls = []
+    _patch_httpx(monkeypatch, lambda req: (calls.append(1), httpx.Response(400, json={"code": 21219, "message": "unverified"}))[1])
+    with pytest.raises(RuntimeError, match="21219"):
+        asyncio.run(ivr_service._twilio_dial(_call()))
+    assert len(calls) == 1
