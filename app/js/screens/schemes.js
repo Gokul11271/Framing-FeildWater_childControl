@@ -54,13 +54,13 @@
   function list() {
     const ta = FW.store.get().lang === "ta";
     return SCHEMES[cat].map((s, i) =>
-      '<article class="scheme-card">' +
+      '<article class="scheme-card" tabindex="0" aria-expanded="false">' +
       '<span class="scheme-no">' + (i + 1) + "</span>" +
       '<div class="scheme-main"><h3>' + esc(ta ? s.ta : s.name) + "</h3>" +
-      (ta ? '<p class="scheme-en">' + esc(s.name) + "</p>" : "") +
-      '<p class="scheme-aid">' + FW.icon("info") + "<span>" + esc(ta ? s.aid_ta : s.aid) + "</span></p>" +
+      '<p class="scheme-aid"><span>' + esc(ta ? s.aid_ta : s.aid) + "</span></p>" +
       '<a class="btn btn-primary scheme-link" href="' + esc(s.link) + '" target="_blank" rel="noopener">' +
-      esc(s.label) + " " + FW.icon("arrow-right") + "</a></div></article>").join("");
+      esc(s.label) + " " + FW.icon("arrow-right") + "</a></div>" +
+      FW.icon("chevron-down", "scheme-more") + "</article>").join("");
   }
 
   function paint(root) {
@@ -89,6 +89,14 @@
       root.querySelector(".scheme-tabs").addEventListener("click", (e) => {
         const b = e.target.closest("[data-cat]");
         if (b) { cat = b.dataset.cat; paint(root); }
+      });
+      // Cards show a 2-line summary; tap a card (not its link) to read the full details
+      root.querySelector("#schemeList").addEventListener("click", (e) => {
+        if (e.target.closest("a")) return;
+        const card = e.target.closest(".scheme-card");
+        if (!card) return;
+        const open = card.classList.toggle("open");
+        card.setAttribute("aria-expanded", open);
       });
     },
   };
