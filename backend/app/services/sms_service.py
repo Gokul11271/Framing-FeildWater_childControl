@@ -137,7 +137,12 @@ def on_timer_end(db: Session, user: User, session: IrrigationSession) -> None:
 
 
 def on_completed(db: Session, user: User, session: IrrigationSession) -> None:
+    """Motor switched OFF: SMS to family on SMS, a short voice call to family on voice call."""
     ctx = _context(db, user, session)
-    for fm in _family(db, user, ("sms", "ivr")):
+    for fm in _family(db, user, ("sms",)):
         queue(db, user=user, phone=fm.phone, language=fm.language, kind="irrigation_completed",
               session_id=session.id, family_member_id=fm.id, **ctx)
+    for fm in _family(db, user, ("ivr",)):
+        # placed by the scheduler within a few seconds; no keypress needed
+        ivr_service.create_call(db, user=user, phone=fm.phone, language=fm.language, session_id=session.id,
+                                family_member_id=fm.id, purpose="motor_off_confirm")

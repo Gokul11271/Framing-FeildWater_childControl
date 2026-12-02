@@ -64,13 +64,16 @@ def test_alerts_on_timer_end_and_motor_off(client):
     assert ("9840066666", "motor_off_reminder", "sent") in sent and ("9000000011", "motor_off_reminder", "sent") in sent
     assert all(st == "sent" for _, _, st in sent)
     calls = client.get("/api/ivr/history", headers=h).json()
-    assert [c["phone"] for c in calls if c["session_id"] == sid] == ["9000000012"]
+    assert sorted(c["phone"] for c in calls if c["session_id"] == sid) == ["9000000012", "9840066666"]  # family + registered farmer
 
-    # Farmer switches the motor off in the app -> SMS + voice-call family get "completed"
+    # Farmer switches the motor off in the app -> SMS family get an SMS, voice-call family get a short call
     client.post("/api/irrigation/complete", headers=h, json={"session_id": sid})
     asyncio.run(scheduler.tick())
     done = [(p, k) for p, k, st in _sms(sid) if k == "irrigation_completed"]
-    assert sorted(done) == [("9000000011", "irrigation_completed"), ("9000000012", "irrigation_completed")]
+    assert done == [("9000000011", "irrigation_completed")]
+    calls = client.get("/api/ivr/history", headers=h).json()
+    confirm = [c for c in calls if c["session_id"] == sid and c["purpose"] == "motor_off_confirm"]
+    assert [c["phone"] for c in confirm] == ["9000000012"] and confirm[0]["call_status"] == "ringing"
 
     # Tamil text for the Tamil-speaking farmer
     db = SessionLocal()
@@ -79,7 +82,7 @@ def test_alerts_on_timer_end_and_motor_off(client):
     assert "மோட்டாரை" in body and "East Field" in body
 
     # History + test SMS endpoints
-    assert len(client.get("/api/sms/history", headers=h).json()) >= 5
+    assert len(client.get("/api/sms/history", headers=h).json()) >= 4
     assert client.post("/api/sms/test", headers=h, json={"phone": "9000000011", "language": "en"}).json()["status"] == "sent"
 
 
