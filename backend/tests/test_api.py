@@ -100,7 +100,9 @@ def test_full_flow(client, auth):
     asyncio.run(scheduler.tick())
 
     calls = client.get("/api/ivr/history", headers=auth).json()
-    assert len(calls) == 1 and calls[0]["call_status"] == "ringing" and calls[0]["phone"] == "9000000001"
+    assert sorted(c["phone"] for c in calls) == ["9000000001", "9876543210"]  # grandfather + registered farmer
+    calls = [c for c in calls if c["phone"] == "9000000001"]
+    assert calls[0]["call_status"] == "ringing"
     assert "மோட்டாரை" in calls[0]["script"]
 
     # Grandfather presses 2 (extend), then 1 (motor off)

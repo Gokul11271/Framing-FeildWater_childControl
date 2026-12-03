@@ -118,6 +118,7 @@ class IvrScheduleIn(BaseModel):
     session_client_id: str | None = None   # the phone's id for a running irrigation
     scheduled_at: str | None = None
     language: Lang | None = None
+    purpose: Literal["motor_off", "motor_off_confirm"] = "motor_off"
 
 
 class IvrWebhookIn(BaseModel):

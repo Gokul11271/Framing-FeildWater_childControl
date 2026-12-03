@@ -77,8 +77,9 @@
   function ivrTargets() {
     const s = S();
     const out = [];
-    if (s.profile.reminder_channel === "ivr") out.push({ name: s.profile.name, phone: s.profile.phone, language: s.profile.language, self: true });
-    s.family.filter((m) => m.channel === "ivr").forEach((m) => out.push(m));
+    // The registered farmer is always called when the timer ends (the server does the same).
+    if (s.profile.phone) out.push({ name: s.profile.name, phone: s.profile.phone, language: s.profile.language, self: true });
+    s.family.filter((m) => m.channel === "ivr" && m.phone !== s.profile.phone).forEach((m) => out.push(m));
     return out;
   }
 
@@ -125,6 +126,17 @@
     FW.mascot.cheer(FW.t("mascot_done"));
     FW.events.emit("session-changed");
     FW.sync.now();
+    if ((via || "app") === "app") confirmCall();
+  }
+
+  /** Short "motor OFF recorded" call to the registered farmer after Motor OFF is tapped.
+   *  (Family members on voice call get theirs from the server - sms_service.on_completed.) */
+  function confirmCall() {
+    const p = S().profile;
+    if (!p.phone || !FW.api.realIvr()) return;
+    FW.api.post("/ivr/call", { phone: p.phone, language: p.language || "ta", purpose: "motor_off_confirm" }, { timeout: 25000 })
+      .then(() => FW.ui.toast(FW.t("ivr_real_placed", { name: p.name }), "ok"))
+      .catch((e) => FW.ui.toast(e.offline ? FW.t("server_unreachable") : FW.t("ivr_failed", { err: e.message }), "error"));
   }
 
   function cancel(session) {
